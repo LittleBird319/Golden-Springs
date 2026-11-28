@@ -54,7 +54,27 @@ public sealed class GameWindow : Form
     private void LoadGame(SaveGame save)
     {
         _character = save.Character;
+        if (!_character.OpeningDone)
+        {
+            StartOpening(_character);
+            return;
+        }
         ShowGameMenu($"Welcome back, {_character.Name}");
+    }
+
+    private void StartOpening(Character character)
+    {
+        _character = character;
+        Go(new OpeningScreen(_speech, character, OnOpeningFinished));
+    }
+
+    private void OnOpeningFinished(Character character)
+    {
+        _character = character;
+        var problem = SaveStore.Save(character);
+        ShowGameMenu(problem == null
+            ? $"{character.Name} has arrived in Golden Springs, and the game is saved"
+            : $"{character.Name} has arrived in Golden Springs, but the game could not be saved");
     }
 
     /// <summary>Placeholder until the world exists: shows where the game will pick up.</summary>
@@ -92,10 +112,8 @@ public sealed class GameWindow : Form
         _creation = null;
         // The opening sequence comes next; for now return to the menu so the flow can be tested.
         _character = character;
-        var problem = SaveStore.Save(character);
-        ShowGameMenu(problem == null
-            ? $"{character.Name} is ready and saved"
-            : $"{character.Name} is ready, but the game could not be saved");
+        SaveStore.Save(character); // saved now, so closing during the opening never loses the character
+        StartOpening(character);
     }
 
     private async void CheckForUpdates()

@@ -25,4 +25,18 @@ public sealed class Character
     public Gender Gender { get; set; } = Gender.Female;
     public int Age { get; set; } = 18;
     public Stats Stats { get; set; } = new();
+
+    /// <summary>The reason the player chose for leaving home (an id from OpeningContent).</summary>
+    public string LeftHomeBecause { get; set; } = "";
+
+    /// <summary>Money in cents, so there are never rounding surprises.</summary>
+    public int MoneyCents { get; set; }
+
+    /// <summary>True when the character arrived in Golden Springs with a child.</summary>
+    public bool HasChild { get; set; }
+
+    public List<string> Skills { get; set; } = new();
+
+    /// <summary>False until the opening sequence has been played, so a save made earlier resumes it.</summary>
+    public bool OpeningDone { get; set; }
 }
