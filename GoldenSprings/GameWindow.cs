@@ -25,6 +25,7 @@ public sealed class GameWindow : Form
         Go(new MenuScreen(_speech, "Golden Springs: From Gold to the Stars", new()
         {
             ("New game", StartNewGame),
+            ("Check for updates", CheckForUpdates),
             ("Quit", Close),
         }));
     }
@@ -41,6 +42,27 @@ public sealed class GameWindow : Form
         // The opening sequence comes next; for now return to the menu so the flow can be tested.
         _speech.Speak($"{character.Name} is ready. The opening is not built yet.", interrupt: false);
         ShowMainMenu();
+    }
+
+    private async void CheckForUpdates()
+    {
+        _speech.Speak("Checking for updates.");
+        try
+        {
+            var update = await Updater.CheckAsync();
+            if (update == null)
+            {
+                _speech.Speak($"You have the latest version, {Updater.Describe(Updater.CurrentVersion)}.");
+                return;
+            }
+            _speech.Speak($"Version {Updater.Describe(update.Version)} is available. Downloading and installing it now. The game will close and reopen.");
+            await Updater.DownloadAndRunAsync(update);
+            Close();
+        }
+        catch (Exception)
+        {
+            _speech.Speak("I couldn't reach GitHub to check for updates. Please try again later.");
+        }
     }
 
     private void Go(IScreen screen)
