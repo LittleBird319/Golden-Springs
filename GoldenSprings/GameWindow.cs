@@ -1,5 +1,6 @@
 using GoldenSprings.Audio;
 using GoldenSprings.Characters;
+using GoldenSprings.Saving;
 using GoldenSprings.Screens;
 using GoldenSprings.Speech;
 
@@ -10,6 +11,8 @@ public sealed class GameWindow : Form
 {
     private readonly GameAudio _audio = new();
     private readonly Announcer _speech;
+    private readonly Settings _settings = Settings.Load();
+    private Character? _character;
     private IScreen _screen = null!;
     private CharacterCreationScreen? _creation;
 
@@ -26,17 +29,61 @@ public sealed class GameWindow : Form
     private void ShowMainMenu()
     {
         _creation = null;
-        Go(new MenuScreen(_speech, "Golden Springs: From Gold to the Stars", new()
+        var saves = SaveStore.List();
+        var items = new List<(string, Action)>();
+        if (saves.Count > 0)
         {
-            ("New game", StartNewGame),
-            ("Check for updates", CheckForUpdates),
-            ("Quit", Close),
-        }));
+            items.Add(($"Continue as {saves[0].Save.Character.Name}", () => LoadGame(saves[0].Save)));
+            items.Add(("Load game", () => ShowLoadMenu(saves)));
+        }
+        items.Add(("New game", StartNewGame));
+        items.Add(("Settings", () => Go(new SettingsScreen(_speech, _settings, ShowMainMenu))));
+        items.Add(("Check for updates", CheckForUpdates));
+        items.Add(("Quit", Close));
+        Go(new MenuScreen(_speech, "Golden Springs: From Gold to the Stars", items));
+    }
+
+    private void ShowLoadMenu(List<SaveStore.Entry> saves)
+    {
+        var items = saves.Select(e => (
+            $"{e.Save.Character.Name}, saved {e.Save.SavedAt:MMMM d} at {e.Save.SavedAt:h:mm tt}",
+            (Action)(() => LoadGame(e.Save)))).ToList();
+        Go(new MenuScreen(_speech, "Load game", items, ShowMainMenu));
+    }
+
+    private void LoadGame(SaveGame save)
+    {
+        _character = save.Character;
+        ShowGameMenu($"Welcome back, {_character.Name}");
+    }
+
+    /// <summary>Placeholder until the world exists: shows where the game will pick up.</summary>
+    private void ShowGameMenu(string title)
+    {
+        Go(new MenuScreen(_speech, $"{title}. The game world is not built yet", new()
+        {
+            ("Save game", () => SaveCurrentGame()),
+            ("Back to the main menu", ShowMainMenu),
+        }, ShowMainMenu));
+    }
+
+    /// <summary>Saves the current character. Ctrl+S does the same from anywhere in the game.</summary>
+    private void SaveCurrentGame()
+    {
+        if (_character == null)
+        {
+            _speech.Speak("There is no game to save yet.");
+            return;
+        }
+        var problem = SaveStore.Save(_character);
+        _speech.Speak(problem == null
+            ? $"Game saved, {_character.Name}."
+            : $"The game could not be saved. {problem}");
     }
 
     private void StartNewGame()
     {
-        _creation = new CharacterCreationScreen(_speech, OnCharacterReady, ShowMainMenu);
+        _creation = new CharacterCreationScreen(_speech, _settings, OnCharacterReady, ShowMainMenu);
         Go(_creation);
     }
 
@@ -44,10 +91,11 @@ public sealed class GameWindow : Form
     {
         _creation = null;
         // The opening sequence comes next; for now return to the menu so the flow can be tested.
-        Go(new MenuScreen(_speech, $"{character.Name} is ready. The opening is not built yet", new()
-        {
-            ("Back to the main menu", ShowMainMenu),
-        }, ShowMainMenu));
+        _character = character;
+        var problem = SaveStore.Save(character);
+        ShowGameMenu(problem == null
+            ? $"{character.Name} is ready and saved"
+            : $"{character.Name} is ready, but the game could not be saved");
     }
 
     private async void CheckForUpdates()
@@ -81,6 +129,12 @@ public sealed class GameWindow : Form
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.KeyCode == Keys.S && e.Control && !e.Shift && !e.Alt && _creation == null)
+        {
+            SaveCurrentGame();
+            e.Handled = e.SuppressKeyPress = true;
+            return;
+        }
         if (_screen.HandleKey(e.KeyCode, e.Modifiers))
         {
             e.Handled = true;

@@ -1,4 +1,5 @@
 using GoldenSprings.Characters;
+using GoldenSprings.Saving;
 using GoldenSprings.Speech;
 
 namespace GoldenSprings.Screens;
@@ -15,6 +16,7 @@ public sealed class CharacterCreationScreen : IScreen
     private const int EvenSplitPool = 20;
 
     private readonly Announcer _announcer;
+    private readonly Settings _settings;
     private readonly Action<Character> _onFinished;
     private readonly Action _onBackToMenu;
     private readonly Random _rng = new();
@@ -24,9 +26,10 @@ public sealed class CharacterCreationScreen : IScreen
     private string _name = "";
     private int _pickedRoll;
 
-    public CharacterCreationScreen(Announcer announcer, Action<Character> onFinished, Action onBackToMenu)
+    public CharacterCreationScreen(Announcer announcer, Settings settings, Action<Character> onFinished, Action onBackToMenu)
     {
         _announcer = announcer;
+        _settings = settings;
         _onFinished = onFinished;
         _onBackToMenu = onBackToMenu;
     }
@@ -36,7 +39,7 @@ public sealed class CharacterCreationScreen : IScreen
         _step = Step.Name;
         _name = "";
         _rolls.Clear();
-        _announcer.Speak("Create your character. Type a name, then press Enter. Escape goes back to the main menu.");
+        _announcer.Speak("Create your character. Type a name, then press Enter. F1 reads the name back. Escape goes back to the main menu.");
     }
 
     public bool HandleKey(Keys key, Keys modifiers)
@@ -62,7 +65,7 @@ public sealed class CharacterCreationScreen : IScreen
     {
         if (_step != Step.Name || char.IsControl(c)) return;
         _name += c;
-        _announcer.Speak(c.ToString());
+        if (_settings.KeyboardEcho) _announcer.Speak(c.ToString());
     }
 
     private void GoBack()
@@ -96,7 +99,7 @@ public sealed class CharacterCreationScreen : IScreen
         {
             char removed = _name[^1];
             _name = _name[..^1];
-            _announcer.Speak($"{removed} deleted");
+            if (_settings.KeyboardEcho) _announcer.Speak($"{removed} deleted");
             return true;
         }
         if (key == Keys.F1)

@@ -7,7 +7,7 @@ public sealed class Stats
     public const int Count = 4;
     public static readonly string[] Names = { "Strength", "Endurance", "Wits", "Charm" };
 
-    public int[] Values { get; } = new int[Count];
+    public int[] Values { get; set; } = new int[Count];
 
     public Stats Clone()
     {
