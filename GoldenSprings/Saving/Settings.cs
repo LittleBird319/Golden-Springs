@@ -23,6 +23,9 @@ public sealed class Settings
     /// <summary>Volume of background music, 0 to 100. Lower than effects so it never competes with speech.</summary>
     public int MusicVolume { get; set; } = 40;
 
+    /// <summary>Volume of looping background sounds such as the creek, 0 to 100.</summary>
+    public int AmbienceVolume { get; set; } = 50;
+
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public SpeechOutput SpeechOutput { get; set; } = SpeechOutput.Automatic;
 

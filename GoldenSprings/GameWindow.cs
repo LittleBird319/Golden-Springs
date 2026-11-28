@@ -165,12 +165,44 @@ public sealed class GameWindow : Form
         _speech.Speak("Back to the game.");
     }
 
+    /// <summary>Page Up/Down: sound effects. Ctrl+Page Up/Down: music. Alt+Page Up/Down: background sounds.</summary>
+    private void AdjustVolume(int delta, bool music, bool ambience)
+    {
+        static int Clamp(int v) => Math.Clamp(v, 0, 100);
+        string label;
+        int value;
+        if (ambience)
+        {
+            _settings.AmbienceVolume = Clamp(_settings.AmbienceVolume + delta);
+            (label, value) = ("Background sound volume", _settings.AmbienceVolume);
+        }
+        else if (music)
+        {
+            _settings.MusicVolume = Clamp(_settings.MusicVolume + delta);
+            (label, value) = ("Music volume", _settings.MusicVolume);
+        }
+        else
+        {
+            _settings.EffectsVolume = Clamp(_settings.EffectsVolume + delta);
+            (label, value) = ("Sound effects volume", _settings.EffectsVolume);
+        }
+        _audio.ApplyVolumes();
+        _settings.Save();
+        _speech.Speak($"{label}, {value} percent");
+    }
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
         if (e.KeyCode == Keys.R && e.Control && !e.Shift && !e.Alt)
         {
             e.Handled = e.SuppressKeyPress = true;
             ShowReadWindow();
+            return;
+        }
+        if ((e.KeyCode == Keys.PageUp || e.KeyCode == Keys.PageDown) && !e.Shift)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            AdjustVolume(e.KeyCode == Keys.PageUp ? 10 : -10, e.Control, e.Alt);
             return;
         }
         if (e.KeyCode == Keys.S && e.Control && !e.Shift && !e.Alt && _creation == null)

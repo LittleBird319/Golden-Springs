@@ -32,6 +32,10 @@ public sealed class SettingsScreen : IScreen
                 () => $"{_settings.EffectsVolume} percent",
                 () => ChangeEffects(10, wrap: true),
                 dir => ChangeEffects(dir * 10, wrap: false)),
+            ("Background sound volume",
+                () => $"{_settings.AmbienceVolume} percent",
+                () => ChangeAmbience(10, wrap: true),
+                dir => ChangeAmbience(dir * 10, wrap: false)),
             ("Music volume",
                 () => $"{_settings.MusicVolume} percent",
                 () => ChangeMusic(10, wrap: true),
@@ -91,6 +95,13 @@ public sealed class SettingsScreen : IScreen
         _settings.EffectsVolume = Step(_settings.EffectsVolume, delta, wrap);
         _audio.ApplyVolumes();
         _audio.Play("dice-roll");
+    }
+
+    private void ChangeAmbience(int delta, bool wrap)
+    {
+        _settings.AmbienceVolume = Step(_settings.AmbienceVolume, delta, wrap);
+        _audio.ApplyVolumes();
+        _audio.Play("creek");
     }
 
     private void ChangeMusic(int delta, bool wrap)
