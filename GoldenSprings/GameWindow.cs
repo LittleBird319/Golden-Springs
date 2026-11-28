@@ -95,6 +95,7 @@ public sealed class GameWindow : Form
         if (saves.Count > 0)
             items.Add(("Delete a character", () => ShowDeleteMenu(saves)));
         items.Add(("Settings", () => Go(new SettingsScreen(_speech, _settings, _router, _audio, ShowMainMenu))));
+        items.Add(("Help", ShowHelpMenu));
         items.Add(("Learn game sounds", () => Go(new LearnSoundsScreen(_speech, _audio, ShowMainMenu))));
         items.Add(("Check for updates", CheckForUpdates));
         items.Add(("Quit", Close));
@@ -415,6 +416,24 @@ public sealed class GameWindow : Form
         _speech.Speak("Back to the game.");
     }
 
+    private void ShowHelpMenu()
+    {
+        _speech.Stop();
+        _speech.Speak("Help. Up and Down choose a topic, Enter opens it, Escape closes.");
+        using var dialog = new HelpDialog();
+        dialog.ShowDialog(this);
+        _speech.Speak("Back to the game.");
+    }
+
+    private void ShowHelpFile(int topic)
+    {
+        var t = HelpDialog.Topics[topic];
+        _speech.Stop();
+        using var window = new TextWindow(t.Title, HelpDialog.Load(t.File));
+        window.ShowDialog(this);
+        _speech.Speak("Back to the game.");
+    }
+
     /// <summary>Ctrl+H: everything the game has said this session, newest first.</summary>
     private void ShowHistory()
     {
@@ -502,6 +521,13 @@ public sealed class GameWindow : Form
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.KeyCode is Keys.F1 or Keys.F2 or Keys.F3 or Keys.F4 && !e.Control && !e.Alt && !e.Shift)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            if (e.KeyCode == Keys.F1) ShowHelpMenu();
+            else ShowHelpFile(e.KeyCode - Keys.F2);
+            return;
+        }
         if (e.KeyCode == Keys.H && e.Control && !e.Shift && !e.Alt)
         {
             e.Handled = e.SuppressKeyPress = true;

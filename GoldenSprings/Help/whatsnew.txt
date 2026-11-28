@@ -1,0 +1,24 @@
+WHAT'S NEW
+
+VERSION 0.12.0
+The help menu: F1 for the menu, F2 for how to play and keys, F3 for the read me, F4 for what's new.
+History: Ctrl+H shows everything the game has said this session, newest first.
+The game now takes keyboard focus when it starts, including after an update.
+Hattie Mercer's general store: buy a tin pan, a shovel, dry boots, a roomier poke, and bread and bacon for the road.
+Things happen at the creek while you pan: nuggets, strangers, rain, and more.
+Talk to Widow Bell, Ezra Penny and Hattie Mercer, as well as Dusty.
+Goals: press G to hear your current goal.
+Stake a claim with Ezra Penny and pan your own ground.
+The creek drink item is now "Kneel and drink from the creek" so the G key stays free.
+
+VERSION 0.11.0
+Becky now learns where the boarding house, assayer and general store are by talking to Dusty, instead of knowing them from the start. M lists the places you know.
+
+VERSION 0.10.0
+Your poke has a limit, so you can only carry so much gold. Delete a character from the main menu. F5, F6 and F7 turn sound effects, background sounds and music on and off.
+
+VERSION 0.9.0
+Panning works in sessions, with hunger and thirst. H checks how you feel, T tests a spot, D gives the date and time, F gives your facing, C gives your cash, and P pauses.
+
+EARLIER VERSIONS
+Character creation, the opening story with music, sound effects and volume controls, learn game sounds, saving and loading, and automatic updates.

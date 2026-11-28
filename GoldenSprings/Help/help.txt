@@ -1,0 +1,43 @@
+GOLDEN SPRINGS: HOW TO PLAY AND KEYS
+
+Everything in the game is done with the keyboard. The game speaks through your screen reader.
+
+MOVING AROUND MENUS
+Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene.
+
+KEYS THAT WORK ANYWHERE IN THE GAME
+F1: the help menu.
+F2: this help file.
+F3: the read me.
+F4: what's new.
+Ctrl+R: shows what was just said in a window, so you can read it with your screen reader's own keys. Escape closes it.
+Ctrl+H: the history, everything the game has said this session, newest first.
+Ctrl+S: saves your game.
+P: pauses and resumes the game and all its sounds.
+D: the date and time of day.
+C: the cash in your pocket, and the gold in your poke.
+F: the direction you are facing.
+G: your current goal.
+H: how you feel: hunger, thirst, and what they cost you.
+M: the places you know about, nearest first.
+
+SOUND KEYS
+F5: sound effects on or off.
+F6: background sounds on or off.
+F7: music on or off.
+Page Up and Page Down: sound effects volume.
+Control with Page Up or Page Down: music volume.
+Alt with Page Up or Page Down: background sound volume.
+
+PLAYING
+You start at the creek. In town, choose "Work the creek, panning for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is. Each session uses part of the day: morning, midday, then afternoon, and then night falls.
+
+Sell your gold to Ezra Penny at the assayer's office. Eat at Widow Bell's boarding house or from bread and bacon in your pack. Drink from the creek for free. Buy better tools from Hattie Mercer at the general store. Talk to people in town. They tell you things worth knowing.
+
+Your poke only holds so much gold, so sell it before it is full. Your money stays in your pocket.
+
+HUNGER AND THIRST
+They build up as you work. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Weaker stats mean fewer pans and less gold.
+
+STATS
+Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you a better price for your gold.
