@@ -40,6 +40,7 @@ public sealed class GameWindow : Form
         }
         items.Add(("New game", StartNewGame));
         items.Add(("Settings", () => Go(new SettingsScreen(_speech, _settings, _router, ShowMainMenu))));
+        items.Add(("Learn game sounds", () => Go(new LearnSoundsScreen(_speech, _audio, ShowMainMenu))));
         items.Add(("Check for updates", CheckForUpdates));
         items.Add(("Quit", Close));
         Go(new MenuScreen(_speech, "Golden Springs: From Gold to the Stars", items));

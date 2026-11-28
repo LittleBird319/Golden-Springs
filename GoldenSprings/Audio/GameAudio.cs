@@ -9,6 +9,8 @@ public sealed class GameAudio : IDisposable
     private WaveOutEvent? _output;
     private AudioFileReader? _reader;
 
+    public bool Exists(string name) => File.Exists(Path.Combine(_folder, name + ".wav"));
+
     /// <summary>Starts the sound and returns how long it lasts (zero if it can't be played).</summary>
     public TimeSpan Play(string name)
     {
