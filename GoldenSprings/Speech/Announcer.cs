@@ -33,6 +33,13 @@ public sealed class Announcer : ISpeech
     /// <summary>Speaks a menu item while the player moves about a list. It is not kept in the history.</summary>
     public void Browse(string text)
     {
+        if (_leadSound != null && text.Length > 1)
+        {
+            var lead = _leadSound;
+            _leadSound = null;
+            SoundThenSpeak(lead, text);
+            return;
+        }
         if (text.Length > 1) LastSpoken = text;
         CancelPending();
         _speech.Speak(text, true);
@@ -44,8 +51,31 @@ public sealed class Announcer : ISpeech
         _audio = audio;
     }
 
+    private string? _leadSound;
+
+    /// <summary>The next thing spoken waits for this sound to finish first. Used for the goal chime.</summary>
+    public void LeadWith(string sound) => _leadSound = sound;
+
+    public bool EffectsOn => _audio.EffectsOn;
+
+    /// <summary>Plays a sound with no speech. The text is kept for Ctrl+R and the history.</summary>
+    public void SoundOnly(string sound, string text)
+    {
+        Remember(text);
+        CancelPending();
+        _speech.Stop();
+        _audio.Play(sound);
+    }
+
     public void Speak(string text, bool interrupt = true)
     {
+        if (_leadSound != null && text.Length > 1)
+        {
+            var lead = _leadSound;
+            _leadSound = null;
+            SoundThenSpeak(lead, text);
+            return;
+        }
         Remember(text);
         if (interrupt) CancelPending();
         _speech.Speak(text, interrupt);

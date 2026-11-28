@@ -11,6 +11,13 @@ public enum SpeechOutput
     WindowsVoice,
 }
 
+public enum ScoopFeedback
+{
+    SoundAndSpeech,
+    SoundOnly,
+    SpeechOnly,
+}
+
 /// <summary>Player settings, kept in the user's AppData folder so they survive updates.</summary>
 public sealed class Settings
 {
@@ -34,6 +41,10 @@ public sealed class Settings
 
     /// <summary>Music on or off (F7).</summary>
     public bool MusicOn { get; set; } = true;
+
+    /// <summary>What the T test scoop gives: a sound, speech, or both.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public ScoopFeedback ScoopFeedback { get; set; } = ScoopFeedback.SoundAndSpeech;
 
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public SpeechOutput SpeechOutput { get; set; } = SpeechOutput.Automatic;

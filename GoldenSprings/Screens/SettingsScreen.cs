@@ -28,6 +28,14 @@ public sealed class SettingsScreen : IScreen
             ("Speech output",
                 router.Describe,
                 () => _settings.SpeechOutput = (SpeechOutput)(((int)_settings.SpeechOutput + 1) % 3), null),
+            ("Test scoop, T",
+                () => _settings.ScoopFeedback switch
+                {
+                    ScoopFeedback.SoundAndSpeech => "sound and speech",
+                    ScoopFeedback.SoundOnly => "sound only, the more glints you hear, the richer the spot",
+                    _ => "speech only",
+                },
+                () => _settings.ScoopFeedback = (ScoopFeedback)(((int)_settings.ScoopFeedback + 1) % 3), null),
             ("Sound effects, F5",
                 () => _settings.SoundsOn ? "on" : "off",
                 () => { _settings.SoundsOn = !_settings.SoundsOn; _audio.ApplyToggles(); }, null),

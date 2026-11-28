@@ -1,4 +1,5 @@
 using GoldenSprings.Characters;
+using GoldenSprings.Saving;
 using GoldenSprings.Speech;
 using GoldenSprings.World;
 
@@ -10,6 +11,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     private enum Phase { ChooseSpot, Panning }
 
     private readonly Announcer _speech;
+    private readonly Settings _settings;
     private readonly Character _character;
     private readonly Action<string> _onDone;
     private readonly Action _onBack;
@@ -26,9 +28,10 @@ public sealed class PanningScreen : IScreen, IReadableScreen
 
     /// <param name="onDone">Called with a summary when the session is over, after time has passed.</param>
     /// <param name="onBack">Called when she leaves without panning.</param>
-    public PanningScreen(Announcer speech, Character character, Action<string> onDone, Action onBack)
+    public PanningScreen(Announcer speech, Settings settings, Character character, Action<string> onDone, Action onBack)
     {
         _speech = speech;
+        _settings = settings;
         _character = character;
         _onDone = onDone;
         _onBack = onBack;
@@ -64,8 +67,12 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         switch (key)
         {
             case Keys.T:
-                _lastText = Rules.TestPan(_character, _spots[_spotIndex], _rng);
-                _speech.Speak(_lastText);
+                var (text, level) = Rules.TestPan(_character, _spots[_spotIndex], _rng);
+                _lastText = text;
+                var mode = _settings.ScoopFeedback;
+                if (mode == ScoopFeedback.SpeechOnly || !_speech.EffectsOn) _speech.Speak(text);
+                else if (mode == ScoopFeedback.SoundOnly) _speech.SoundOnly($"test-scoop-{level}", text);
+                else _speech.SoundThenSpeak($"test-scoop-{level}", text);
                 return true;
             case Keys.Escape:
                 _onBack();

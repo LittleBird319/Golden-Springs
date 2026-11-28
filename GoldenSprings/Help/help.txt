@@ -30,7 +30,7 @@ Control with Page Up or Page Down: music volume.
 Alt with Page Up or Page Down: background sound volume.
 
 PLAYING
-You start at the creek. In town, choose "Work the creek, panning for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is. Each session uses part of the day: morning, midday, then afternoon, and then night falls.
+You start at the creek. In town, choose "Work the creek, panning for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is. A swish of water plays, then glints: the more glints you hear, the richer the spot. In Settings you can choose sound and speech, sound only, or speech only for the test scoop. Each session uses part of the day: morning, midday, then afternoon, and then night falls.
 
 Sell your gold to Ezra Penny at the assayer's office. Eat at Widow Bell's boarding house or from bread and bacon in your pack. Drink from the creek for free. Buy better tools from Hattie Mercer at the general store. Talk to people in town. They tell you things worth knowing.
 

@@ -80,7 +80,7 @@ public static class Rules
         $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} in your pocket. {PokeText(c)}";
 
     /// <summary>The T key: a free test scoop that says roughly how rich a spot is. Sharp Wits make it reliable.</summary>
-    public static string TestPan(Character c, Spot spot, Random rng)
+    public static (string Text, int Level) TestPan(Character c, Spot spot, Random rng)
     {
         double average = (spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0);
         double perPan = FindChance(c, spot) / 100.0 * average;
@@ -88,7 +88,7 @@ public static class Rules
         if (Effective(c).Wits <= 4 && rng.Next(100) < 30)
             level = Math.Clamp(level + (rng.Next(2) == 0 ? -1 : 1), 0, 4);
         var words = new[] { "very poor", "poor", "fair", "good", "rich" };
-        return $"You swirl a small test scoop from the {spot.Name.ToLowerInvariant()}. The sand looks {words[level]}.";
+        return ($"You swirl a small test scoop from the {spot.Name.ToLowerInvariant()}. The sand looks {words[level]}.", level);
     }
 
     public static string Clock(Character c) => $"Day {c.Day}, {DayParts[c.DayPart]}";

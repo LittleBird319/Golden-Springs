@@ -5,3 +5,5 @@
 - footsteps.wav: Kenney "RPG Audio" (footstep00, 03, 05, 08 joined), CC0, kenney.nl
 - creek.wav: "Creek 06 (loop)" by VKProduktion, freesound.org/s/231536, CC0 (first 8 seconds, faded)
 - opening-music.mp3: original music generated for this game with ElevenLabs Music (created by the developer)
+
+- goal-chime.wav and test-scoop-0 to 4.wav: made for this game with synthesized tones and filtered noise (no outside sources).

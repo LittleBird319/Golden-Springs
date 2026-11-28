@@ -35,43 +35,55 @@ public sealed class GameWindow : Form
         Height = 240;
         Shown += (_, _) =>
         {
-            ForceForeground();
             ShowMainMenu();
-            // The installer may still be closing when the game restarts after an update, and Windows
-            // won't hand focus to a window started in the background. Ask again once it has gone.
-            var retry = new System.Windows.Forms.Timer { Interval = 800 };
+            // After an update the installer is still closing when the game starts, and Windows won't hand
+            // focus to a window that starts in the background. Keep asking until it works (or for 15 seconds).
+            var retry = new System.Windows.Forms.Timer { Interval = 300 };
             var tries = 0;
             retry.Tick += (_, _) =>
             {
-                ForceForeground();
-                if (++tries >= 3) { retry.Stop(); retry.Dispose(); }
+                tries++;
+                if (ForceForeground() || tries >= 50) { retry.Stop(); retry.Dispose(); }
             };
             retry.Start();
         };
     }
 
-    [DllImport("user32.dll")]
-    private static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern IntPtr SetFocus(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int cmd);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr pid);
+    [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint from, uint to, bool attach);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
 
-    [DllImport("user32.dll")]
-    private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
-
-    /// <summary>Brings the game to the front. A quick tap of Alt lets Windows allow the focus change.</summary>
-    private void ForceForeground()
+    /// <summary>Brings the game to the front and gives it the keyboard. Returns true once it has the foreground.</summary>
+    private bool ForceForeground()
     {
         try
         {
-            if (ContainsFocus && GetForegroundWindow() == Handle) return;
+            if (GetForegroundWindow() == Handle) return true;
+            if (WindowState == FormWindowState.Minimized) ShowWindow(Handle, 9);
+            var front = GetForegroundWindow();
+            uint frontThread = front == IntPtr.Zero ? 0 : GetWindowThreadProcessId(front, IntPtr.Zero);
+            uint ourThread = GetCurrentThreadId();
+            bool attached = frontThread != 0 && frontThread != ourThread && AttachThreadInput(frontThread, ourThread, true);
+            // A tap of Alt tells Windows a person is at the keyboard, which lets the focus change through.
             keybd_event(0x12, 0, 0, UIntPtr.Zero);
             keybd_event(0x12, 0, 2, UIntPtr.Zero);
+            TopMost = true;
+            TopMost = false;
+            BringWindowToTop(Handle);
             SetForegroundWindow(Handle);
+            SetFocus(Handle);
             Activate();
+            if (attached) AttachThreadInput(frontThread, ourThread, false);
+            return GetForegroundWindow() == Handle;
         }
-        catch (Exception) { /* focus is a convenience; never stop the game over it */ }
+        catch (Exception) { return true; /* focus is a convenience; never stop the game over it */ }
     }
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
 
     private void ShowMainMenu() => ShowMainMenu(null);
 
@@ -248,6 +260,7 @@ public sealed class GameWindow : Form
         c.Items.Add(item.Id);
         if (item.Id == Gear.Poke) c.PokeCapacityGrains += 100;
         var goal = Goals.Advance(c);
+        if (goal.Length > 0) _speech.LeadWith("goal-chime");
         SaveStore.Save(c);
         ShowStore($"You buy the {item.Name.ToLowerInvariant()}. {goal}".Trim());
     }
@@ -286,6 +299,7 @@ public sealed class GameWindow : Form
         c.MoneyCents -= Gear.ClaimCents;
         c.Items.Add(Gear.Claim);
         var goal = Goals.Advance(c);
+        if (goal.Length > 0) _speech.LeadWith("goal-chime");
         SaveStore.Save(c);
         ShowGameMenu($"Ezra Penny writes your name in his book. The claim is yours. Your claim is now a place to pan at the creek. {goal}".Trim());
     }
@@ -298,7 +312,7 @@ public sealed class GameWindow : Form
             ShowGameMenu("Your poke is full. Sell your gold first");
             return;
         }
-        Go(new PanningScreen(_speech, _character!,
+        Go(new PanningScreen(_speech, _settings, _character!,
             summary =>
             {
                 SaveStore.Save(_character!);
@@ -338,6 +352,7 @@ public sealed class GameWindow : Form
         c.MoneyCents += cents;
         c.EarnedCents += cents;
         var goal = Goals.Advance(c);
+        if (goal.Length > 0) _speech.LeadWith("goal-chime");
         SaveStore.Save(c);
         ShowGameMenu($"At the assayer's office, Ezra Penny weighs your gold twice and buys {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}".Trim());
     }
