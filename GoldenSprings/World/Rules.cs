@@ -3,10 +3,10 @@ using GoldenSprings.Opening;
 
 namespace GoldenSprings.World;
 
-/// <summary>The numbers that make the early game tick. Prices here are placeholders until the 1848 research is done.</summary>
+/// <summary>The numbers that make the early game tick. Prices and their sources are written up in docs/PRICES-1848.md.</summary>
 public static class Rules
 {
-    public const int MealCents = 25;
+    public const int MealCents = 12;
     public const int MealRelief = 50;
     public const int HungerPerSession = 15;
     public const int ThirstPerSession = 20;

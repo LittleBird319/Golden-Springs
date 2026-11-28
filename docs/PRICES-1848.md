@@ -1,0 +1,35 @@
+# 1848 prices used in Golden Springs
+
+Golden Springs is a small town far from California, so these are ordinary Eastern and Midwestern prices, not the
+inflated Gold Rush prices of San Francisco and the diggings (a pan that cost about 20 cents before 1849 later sold for
+many dollars out west).
+
+## In the game now
+
+| Thing | Value in game | Why |
+|---|---|---|
+| Gold dust, per troy ounce | $16 (3 1/3 cents a grain, 480 grains to the ounce) | San Francisco merchants settled on $16 an ounce in September 1848, though good unrefined gold fetched $18 or more in the East. A local store is a middleman, so it pays $16. |
+| Charm bonus when selling | +1% per point of Charm | A Charm of 10 to 15 haggles her up toward the Eastern $18 rate. |
+| Plain meal at the boarding house | 12 cents | Boarding with meals ran about $1.25 to $2.25 a week (21 meals) in the 1840s, so 6 to 11 cents a meal, plus a little extra for a single meal. |
+| Water from the creek | Free | |
+| Day's earnings from panning | About $1 | Common laborers earned 50 cents to $1 a day, and skilled trades $1 to $2. Panning pays like good day labor, with luck on top. |
+
+## Researched for later (store, tools, lodging)
+
+- Tin gold pan: about 20 cents before 1849 (only inflated by the Gold Rush).
+- Shovel: about $1 to $2. Pick: about $1.50. Axe: $2.00. Boots: $2.50 a pair.
+- Bacon: about 6 cents a pound (1845). Cheese: about 15 cents a pound. Coffee: about 10 to 25 cents a pound. Brown sugar: about 10 to 17 cents a pound. Molasses: about 33 cents a gallon. Flour: about $4 to $4.50 a barrel.
+- Haircut: 25 cents. Shave: about 6 cents.
+- Good hotel: the Revere House in Boston charged $2 a day in 1848, so a village inn would be much cheaper.
+- Farm labor: 25 to 50 cents a day plus board. Women in mills: 30 to 33 cents a day.
+
+## Sources
+
+- Garrett Collection, History of United States Coinage, chapter 11 (gold dust at $16 in San Francisco, $18 or more in the East, September 1848): pcgs.com/books/garret/chapter11
+- University of Missouri library guide, Prices and Wages 1840-1849: libraryguides.missouri.edu/pricesandwages/1840-1849
+- Old Stone Fort wage data, 18th and 19th century wages: theoldstonefort.org
+- NBER, Wage Trends 1800-1900: nber.org/system/files/chapters/c2486/c2486.pdf
+- National Park Service, Fort Scott sutler prices, 1845: nps.gov/fosc/learn/education/sutler9.htm
+- Colby College, Maine general store records of the 1840s: web.colby.edu/csc-home
+- Lowell mill boarding-house rates, 1845: uml.edu
+- History Daily, Gold Rush prices (pans at 20 cents before 1849): historydaily.org/california-gold-rush

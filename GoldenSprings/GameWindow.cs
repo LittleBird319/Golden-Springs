@@ -90,7 +90,7 @@ public sealed class GameWindow : Form
         var items = new List<(string, Action)>
         {
             ("Pan for gold at the creek", StartPanning),
-            ($"Eat a meal, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal),
+            ($"Eat a plain meal at the boarding house, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal),
             ("Drink from the creek", DrinkFromCreek),
         };
         if (c.GoldGrains > 0)
@@ -123,7 +123,7 @@ public sealed class GameWindow : Form
         c.MoneyCents -= Rules.MealCents;
         c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
         SaveStore.Save(c);
-        ShowGameMenu($"You eat a hot meal and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
+        ShowGameMenu($"You eat a plain, hot meal at the boarding house and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
     }
 
     private void DrinkFromCreek()
