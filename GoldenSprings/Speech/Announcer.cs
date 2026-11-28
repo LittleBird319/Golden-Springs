@@ -15,9 +15,27 @@ public sealed class Announcer : ISpeech
     /// <summary>The last full sentence spoken (single letters from typing echo don't count). Ctrl+R shows it.</summary>
     public string LastSpoken { get; private set; } = "";
 
+    private readonly List<string> _history = new();
+    private const int HistoryLimit = 300;
+
+    /// <summary>What the game has said this session, oldest first. Ctrl+H shows it.</summary>
+    public IReadOnlyList<string> History => _history;
+
     private void Remember(string text)
     {
+        if (text.Length <= 1) return;
+        LastSpoken = text;
+        if (_history.Count > 0 && _history[^1] == text) return;
+        _history.Add(text);
+        if (_history.Count > HistoryLimit) _history.RemoveAt(0);
+    }
+
+    /// <summary>Speaks a menu item while the player moves about a list. It is not kept in the history.</summary>
+    public void Browse(string text)
+    {
         if (text.Length > 1) LastSpoken = text;
+        CancelPending();
+        _speech.Speak(text, true);
     }
 
     public Announcer(ISpeech speech, GameAudio audio)
@@ -87,5 +105,15 @@ public sealed class Announcer : ISpeech
     {
         _pending.Cancel();
         _pending = new CancellationTokenSource();
+    }
+}
+
+public static class SpeechBrowse
+{
+    /// <summary>Speaks list navigation without filling the history.</summary>
+    public static void Browse(this ISpeech speech, string text)
+    {
+        if (speech is Announcer a) a.Browse(text);
+        else speech.Speak(text);
     }
 }

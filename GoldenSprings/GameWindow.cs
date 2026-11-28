@@ -322,6 +322,22 @@ public sealed class GameWindow : Form
         _speech.Speak("Back to the game.");
     }
 
+    /// <summary>Ctrl+H: everything the game has said this session, newest first.</summary>
+    private void ShowHistory()
+    {
+        var items = _speech.History;
+        if (items.Count == 0)
+        {
+            _speech.Speak("Nothing has happened yet.");
+            return;
+        }
+        _speech.Stop();
+        var text = string.Join("\n\n", items.Reverse());
+        using var window = new TextWindow("History, newest first", text);
+        window.ShowDialog(this);
+        _speech.Speak("Back to the game.");
+    }
+
     /// <summary>F5 sound effects, F6 background sounds, F7 music: switch each kind on or off.</summary>
     private void ToggleSound(Keys key)
     {
@@ -393,6 +409,12 @@ public sealed class GameWindow : Form
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.KeyCode == Keys.H && e.Control && !e.Shift && !e.Alt)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            ShowHistory();
+            return;
+        }
         if (e.KeyCode == Keys.R && e.Control && !e.Shift && !e.Alt)
         {
             e.Handled = e.SuppressKeyPress = true;

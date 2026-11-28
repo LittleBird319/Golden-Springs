@@ -64,7 +64,7 @@ public sealed class SettingsScreen : IScreen
         if (moved != null)
         {
             _index = moved.Value;
-            _speech.Speak(Describe());
+            _speech.Browse(Describe());
             return true;
         }
 
@@ -72,7 +72,7 @@ public sealed class SettingsScreen : IScreen
         {
             _items[_index].Adjust!(key == Keys.Right ? 1 : -1);
             _settings.Save();
-            _speech.Speak(Describe());
+            _speech.Browse(Describe());
             return true;
         }
 
@@ -82,7 +82,7 @@ public sealed class SettingsScreen : IScreen
             case Keys.Space:
                 _items[_index].Change();
                 _settings.Save();
-                _speech.Speak(Describe());
+                _speech.Browse(Describe());
                 return true;
             case Keys.Escape:
                 _onBack();

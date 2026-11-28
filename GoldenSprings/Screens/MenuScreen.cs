@@ -23,7 +23,7 @@ public class MenuScreen : IScreen, IReadableScreen
     public void Enter()
     {
         _index = 0;
-        _speech.Speak($"{_title}. {Describe()}");
+        _speech.Browse($"{_title}. {Describe()}");
     }
 
     public string? ReadableText =>
@@ -35,7 +35,7 @@ public class MenuScreen : IScreen, IReadableScreen
         if (moved != null)
         {
             _index = moved.Value;
-            _speech.Speak(Describe());
+            _speech.Browse(Describe());
             return true;
         }
 

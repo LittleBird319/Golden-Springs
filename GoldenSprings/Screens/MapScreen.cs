@@ -34,7 +34,7 @@ public sealed class MapScreen : IScreen, IReadableScreen
         if (moved != null)
         {
             _index = moved.Value;
-            _speech.Speak(Describe());
+            _speech.Browse(Describe());
             return true;
         }
         switch (key)
