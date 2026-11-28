@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using GoldenSprings.Audio;
 using GoldenSprings.Characters;
 using GoldenSprings.Saving;
@@ -32,8 +33,45 @@ public sealed class GameWindow : Form
         KeyPreview = true;
         Width = 480;
         Height = 240;
-        Shown += (_, _) => ShowMainMenu();
+        Shown += (_, _) =>
+        {
+            ForceForeground();
+            ShowMainMenu();
+            // The installer may still be closing when the game restarts after an update, and Windows
+            // won't hand focus to a window started in the background. Ask again once it has gone.
+            var retry = new System.Windows.Forms.Timer { Interval = 800 };
+            var tries = 0;
+            retry.Tick += (_, _) =>
+            {
+                ForceForeground();
+                if (++tries >= 3) { retry.Stop(); retry.Dispose(); }
+            };
+            retry.Start();
+        };
     }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+
+    /// <summary>Brings the game to the front. A quick tap of Alt lets Windows allow the focus change.</summary>
+    private void ForceForeground()
+    {
+        try
+        {
+            if (ContainsFocus && GetForegroundWindow() == Handle) return;
+            keybd_event(0x12, 0, 0, UIntPtr.Zero);
+            keybd_event(0x12, 0, 2, UIntPtr.Zero);
+            SetForegroundWindow(Handle);
+            Activate();
+        }
+        catch (Exception) { /* focus is a convenience; never stop the game over it */ }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 
     private void ShowMainMenu() => ShowMainMenu(null);
 
