@@ -61,8 +61,10 @@ public sealed class GameWindow : Form
                 _speech.Speak($"You have the latest version, {Updater.Describe(Updater.CurrentVersion)}.");
                 return;
             }
-            _speech.Speak($"Version {Updater.Describe(update.Version)} is available. Downloading and installing it now. The game will close and reopen.");
-            await Updater.DownloadAndRunAsync(update);
+            await _speech.SpeakAndWaitAsync($"Version {Updater.Describe(update.Version)} is available. Downloading it now.");
+            var installer = await Updater.DownloadAsync(update);
+            await _speech.SpeakAndWaitAsync("The update is downloaded. The game will close now, install the update, and open again by itself. This takes a few seconds.");
+            Updater.StartInstaller(installer);
             Close();
         }
         catch (Exception)

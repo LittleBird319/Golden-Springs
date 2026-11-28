@@ -33,17 +33,21 @@ public static class Updater
         return null;
     }
 
-    /// <summary>Downloads the installer and starts it silently. The caller should close the game afterwards.</summary>
-    public static async Task DownloadAndRunAsync(UpdateInfo update)
+    /// <summary>Downloads the installer to a temporary file and returns its path.</summary>
+    public static async Task<string> DownloadAsync(UpdateInfo update)
     {
         using var http = NewClient();
         var path = Path.Combine(Path.GetTempPath(), InstallerName);
         await using (var file = File.Create(path))
         await using (var stream = await http.GetStreamAsync(update.DownloadUrl))
             await stream.CopyToAsync(file);
-
-        Process.Start(new ProcessStartInfo(path, "/SILENT /CLOSEAPPLICATIONS") { UseShellExecute = true });
+        return path;
     }
+
+    /// <summary>Starts the downloaded installer silently. The caller should close the game right afterwards.
+    /// The installer reopens the game when it finishes.</summary>
+    public static void StartInstaller(string path) =>
+        Process.Start(new ProcessStartInfo(path, "/SILENT /CLOSEAPPLICATIONS") { UseShellExecute = true });
 
     public static string Describe(Version v) => v.Build > 0 ? v.ToString(3) : $"{v.Major}.{v.Minor}";
 

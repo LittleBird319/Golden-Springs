@@ -28,4 +28,7 @@ Name: "{group}\Golden Springs"; Filename: "{app}\GoldenSprings.exe"
 Name: "{autodesktop}\Golden Springs"; Filename: "{app}\GoldenSprings.exe"
 
 [Run]
+; Normal install: offer to start the game at the end.
 Filename: "{app}\GoldenSprings.exe"; Description: "Start Golden Springs"; Flags: nowait postinstall skipifsilent
+; Silent install (the in-game update): reopen the game by itself when finished.
+Filename: "{app}\GoldenSprings.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent

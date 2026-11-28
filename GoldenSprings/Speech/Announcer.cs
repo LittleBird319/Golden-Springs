@@ -30,6 +30,12 @@ public sealed class Announcer : ISpeech
         _speech.Stop();
     }
 
+    public Task SpeakAndWaitAsync(string text)
+    {
+        CancelPending();
+        return _speech.SpeakAndWaitAsync(text);
+    }
+
     /// <summary>Plays the sound, then speaks the text once the sound has finished.</summary>
     public void SoundThenSpeak(string sound, string text)
     {
