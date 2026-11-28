@@ -18,6 +18,7 @@ public sealed class GameWindow : Form
     private Character? _character;
     private IScreen _screen = null!;
     private CharacterCreationScreen? _creation;
+    private bool _inWorld;
 
     public GameWindow()
     {
@@ -33,6 +34,7 @@ public sealed class GameWindow : Form
 
     private void ShowMainMenu()
     {
+        _inWorld = false;
         _creation = null;
         var saves = SaveStore.List();
         var items = new List<(string, Action)>();
@@ -86,6 +88,7 @@ public sealed class GameWindow : Form
     /// <summary>The town: where she rests between sessions at the creek.</summary>
     private void ShowGameMenu(string message)
     {
+        _inWorld = true;
         var c = _character!;
         var items = new List<(string, Action)>
         {
@@ -251,6 +254,12 @@ public sealed class GameWindow : Form
         {
             e.Handled = e.SuppressKeyPress = true;
             ShowReadWindow();
+            return;
+        }
+        if (e.KeyCode == Keys.H && !e.Control && !e.Alt && !e.Shift && _inWorld && _character != null)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            _speech.Speak(Rules.Condition(_character));
             return;
         }
         if ((e.KeyCode == Keys.PageUp || e.KeyCode == Keys.PageDown) && !e.Shift)
