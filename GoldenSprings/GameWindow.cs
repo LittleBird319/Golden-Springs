@@ -1,3 +1,4 @@
+using GoldenSprings.Audio;
 using GoldenSprings.Characters;
 using GoldenSprings.Screens;
 using GoldenSprings.Speech;
@@ -7,12 +8,14 @@ namespace GoldenSprings;
 /// <summary>The single window. Keys go to the active screen; everything is spoken.</summary>
 public sealed class GameWindow : Form
 {
-    private readonly ISpeech _speech = new SapiSpeech();
+    private readonly GameAudio _audio = new();
+    private readonly Announcer _speech;
     private IScreen _screen = null!;
     private CharacterCreationScreen? _creation;
 
     public GameWindow()
     {
+        _speech = new Announcer(new SapiSpeech(), _audio);
         Text = "Golden Springs: From Gold to the Stars";
         KeyPreview = true;
         Width = 480;
@@ -22,6 +25,7 @@ public sealed class GameWindow : Form
 
     private void ShowMainMenu()
     {
+        _creation = null;
         Go(new MenuScreen(_speech, "Golden Springs: From Gold to the Stars", new()
         {
             ("New game", StartNewGame),
@@ -32,7 +36,7 @@ public sealed class GameWindow : Form
 
     private void StartNewGame()
     {
-        _creation = new CharacterCreationScreen(_speech, OnCharacterReady);
+        _creation = new CharacterCreationScreen(_speech, OnCharacterReady, ShowMainMenu);
         Go(_creation);
     }
 
@@ -40,8 +44,10 @@ public sealed class GameWindow : Form
     {
         _creation = null;
         // The opening sequence comes next; for now return to the menu so the flow can be tested.
-        _speech.Speak($"{character.Name} is ready. The opening is not built yet.", interrupt: false);
-        ShowMainMenu();
+        Go(new MenuScreen(_speech, $"{character.Name} is ready. The opening is not built yet", new()
+        {
+            ("Back to the main menu", ShowMainMenu),
+        }, ShowMainMenu));
     }
 
     private async void CheckForUpdates()

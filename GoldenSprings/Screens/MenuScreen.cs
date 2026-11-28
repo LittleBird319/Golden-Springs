@@ -8,13 +8,16 @@ public class MenuScreen : IScreen
     private readonly ISpeech _speech;
     private readonly string _title;
     private readonly List<(string Label, Action OnChoose)> _items;
+    private readonly Action? _onBack;
     private int _index;
 
-    public MenuScreen(ISpeech speech, string title, List<(string Label, Action OnChoose)> items)
+    /// <param name="onBack">Run when the player presses Escape. Leave null on the top menu.</param>
+    public MenuScreen(ISpeech speech, string title, List<(string Label, Action OnChoose)> items, Action? onBack = null)
     {
         _speech = speech;
         _title = title;
         _items = items;
+        _onBack = onBack;
     }
 
     public void Enter()
@@ -37,6 +40,9 @@ public class MenuScreen : IScreen
                 return true;
             case Keys.Enter:
                 _items[_index].OnChoose();
+                return true;
+            case Keys.Escape when _onBack != null:
+                _onBack();
                 return true;
         }
         return false;
