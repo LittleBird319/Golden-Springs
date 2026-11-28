@@ -1,0 +1,93 @@
+using GoldenSprings.Characters;
+using GoldenSprings.Opening;
+
+namespace GoldenSprings.World;
+
+/// <summary>The numbers that make the early game tick. Prices here are placeholders until the 1848 research is done.</summary>
+public static class Rules
+{
+    public const int MealCents = 25;
+    public const int MealRelief = 50;
+    public const int HungerPerSession = 15;
+    public const int ThirstPerSession = 20;
+    public const int HungerPerNight = 20;
+    public static readonly string[] DayParts = { "morning", "midday", "afternoon" };
+
+    public sealed record Spot(string Name, string Description, int MinGrains, int MaxGrains, int ChanceBonusPercent);
+
+    public static readonly Spot[] Spots =
+    {
+        new("Shallows", "Easy, sandy water near the bank. Small flecks, but they turn up often.", 2, 6, 10),
+        new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 10, 0),
+        new("Gravel bar", "Cold, deep, heavy work, but the richest pans.", 5, 16, -10),
+    };
+
+    public static int PanningLevel(Character c) => 1 + c.PanningPoints / 4;
+
+    /// <summary>Stats after hunger and thirst have taken their toll: hunger saps Strength and Endurance, thirst saps Endurance and Wits.</summary>
+    public static (int Strength, int Endurance, int Wits, int Charm) Effective(Character c)
+    {
+        int h = Penalty(c.Hunger), t = Penalty(c.Thirst);
+        var v = c.Stats.Values;
+        return (Math.Max(1, v[0] - h), Math.Max(1, v[1] - h - t), Math.Max(1, v[2] - t), v[3]);
+    }
+
+    private static int Penalty(int need) => need >= 80 ? 2 : need >= 50 ? 1 : 0;
+
+    public static string HungerWord(int hunger) =>
+        hunger < 25 ? "not hungry" : hunger < 50 ? "a little hungry" : hunger < 80 ? "hungry" : "starving";
+
+    public static string ThirstWord(int thirst) =>
+        thirst < 25 ? "not thirsty" : thirst < 50 ? "a little thirsty" : thirst < 80 ? "thirsty" : "parched";
+
+    public static int PansPerSession(Character c) => 3 + Effective(c).Endurance / 4;
+
+    /// <summary>Chance, in percent, that a pan holds gold. Wits help her read the sand; practice helps too.</summary>
+    public static int FindChance(Character c, Spot spot) =>
+        Math.Clamp(20 + 2 * Effective(c).Wits + 3 * PanningLevel(c) + spot.ChanceBonusPercent, 5, 90);
+
+    /// <summary>Grains found in a pan that has gold; Strength lets her work more gravel.</summary>
+    public static int Grains(Character c, Spot spot, Random rng) =>
+        rng.Next(spot.MinGrains, spot.MaxGrains + 1) + Effective(c).Strength / 2;
+
+    /// <summary>What the store pays for her gold. Charm talks the price up by that many percent.</summary>
+    public static int SellValueCents(Character c) =>
+        (int)(c.GoldGrains * 10L / 3 * (100 + Effective(c).Charm) / 100);
+
+    public static string SpokenGold(int grains) => $"{grains} {(grains == 1 ? "grain" : "grains")} of gold";
+
+    public static string Clock(Character c) => $"Day {c.Day}, {DayParts[c.DayPart]}";
+
+    /// <summary>One session is done: time moves on, and she gets hungrier and thirstier. Returns what to say.</summary>
+    public static string EndSession(Character c, bool foundGold)
+    {
+        c.PanningPoints += foundGold ? 2 : 1;
+        c.Hunger = Math.Min(100, c.Hunger + HungerPerSession);
+        c.Thirst = Math.Min(100, c.Thirst + ThirstPerSession);
+        var notes = new List<string>();
+        c.DayPart++;
+        if (c.DayPart >= DayParts.Length)
+        {
+            c.DayPart = 0;
+            c.Day++;
+            c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
+            notes.Add($"Night falls, and you rest. It is morning on day {c.Day}.");
+        }
+        if (c.Hunger >= 40) notes.Add($"You are {HungerWord(c.Hunger)}.");
+        if (c.Thirst >= 40) notes.Add($"You are {ThirstWord(c.Thirst)}.");
+        return string.Join(" ", notes);
+    }
+
+    public static string Status(Character c)
+    {
+        var e = Effective(c);
+        var s = c.Stats.Values;
+        string Stat(string n, int baseV, int eff) => eff == baseV ? $"{n} {baseV}" : $"{n} {baseV}, now {eff}";
+        return $"{c.Name}, age {c.Age}. {Clock(c)}. " +
+               $"{Stat("Strength", s[0], e.Strength)}. {Stat("Endurance", s[1], e.Endurance)}. " +
+               $"{Stat("Wits", s[2], e.Wits)}. {Stat("Charm", s[3], e.Charm)}. " +
+               $"You are {HungerWord(c.Hunger)} and {ThirstWord(c.Thirst)}. " +
+               $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} and {SpokenGold(c.GoldGrains)}. " +
+               $"Panning level {PanningLevel(c)}.";
+    }
+}

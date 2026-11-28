@@ -2,7 +2,9 @@ using GoldenSprings.Audio;
 using GoldenSprings.Characters;
 using GoldenSprings.Saving;
 using GoldenSprings.Screens;
+using GoldenSprings.Opening;
 using GoldenSprings.Speech;
+using GoldenSprings.World;
 
 namespace GoldenSprings;
 
@@ -81,14 +83,66 @@ public sealed class GameWindow : Form
             : $"{character.Name} has arrived in Golden Springs, but the game could not be saved");
     }
 
-    /// <summary>Placeholder until the world exists: shows where the game will pick up.</summary>
-    private void ShowGameMenu(string title)
+    /// <summary>The town: where she rests between sessions at the creek.</summary>
+    private void ShowGameMenu(string message)
     {
-        Go(new MenuScreen(_speech, $"{title}. The game world is not built yet", new()
+        var c = _character!;
+        var items = new List<(string, Action)>
         {
-            ("Save game", () => SaveCurrentGame()),
-            ("Back to the main menu", ShowMainMenu),
-        }, ShowMainMenu));
+            ("Pan for gold at the creek", StartPanning),
+            ($"Eat a meal, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal),
+            ("Drink from the creek", DrinkFromCreek),
+        };
+        if (c.GoldGrains > 0)
+            items.Add(($"Sell your gold, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
+        items.Add(("Check how you are doing", () => ShowGameMenu(Rules.Status(c))));
+        items.Add(("Save game", () => SaveCurrentGame()));
+        items.Add(("Back to the main menu", ShowMainMenu));
+        Go(new MenuScreen(_speech, $"{message}. {Rules.Clock(c)}", items, ShowMainMenu));
+    }
+
+    private void StartPanning()
+    {
+        Go(new PanningScreen(_speech, _character!,
+            summary =>
+            {
+                SaveStore.Save(_character!);
+                ShowGameMenu(summary);
+            },
+            () => ShowGameMenu("You decide not to pan just yet")));
+    }
+
+    private void EatMeal()
+    {
+        var c = _character!;
+        if (c.MoneyCents < Rules.MealCents)
+        {
+            ShowGameMenu("You can't afford a meal. Sell some gold first");
+            return;
+        }
+        c.MoneyCents -= Rules.MealCents;
+        c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
+        SaveStore.Save(c);
+        ShowGameMenu($"You eat a hot meal and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
+    }
+
+    private void DrinkFromCreek()
+    {
+        var c = _character!;
+        c.Thirst = 0;
+        SaveStore.Save(c);
+        ShowGameMenu("You kneel at the creek and drink the cold water. You are not thirsty");
+    }
+
+    private void SellGold()
+    {
+        var c = _character!;
+        var cents = Rules.SellValueCents(c);
+        var sold = c.GoldGrains;
+        c.GoldGrains = 0;
+        c.MoneyCents += cents;
+        SaveStore.Save(c);
+        ShowGameMenu($"At the store you sell {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}");
     }
 
     /// <summary>Saves the current character. Ctrl+S does the same from anywhere in the game.</summary>

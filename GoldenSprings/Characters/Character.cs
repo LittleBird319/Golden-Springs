@@ -39,6 +39,24 @@ public sealed class Character
 
     public List<string> Items { get; set; } = new();
 
+    /// <summary>Which day of her adventure it is, starting at 1.</summary>
+    public int Day { get; set; } = 1;
+
+    /// <summary>0 morning, 1 midday, 2 afternoon. Each panning session uses up one.</summary>
+    public int DayPart { get; set; }
+
+    /// <summary>0 (comfortable) to 100 (starving).</summary>
+    public int Hunger { get; set; }
+
+    /// <summary>0 (comfortable) to 100 (parched).</summary>
+    public int Thirst { get; set; }
+
+    /// <summary>Gold dust she carries, in troy grains (480 grains to an ounce).</summary>
+    public int GoldGrains { get; set; }
+
+    /// <summary>Experience with a pan. Every four points is a level.</summary>
+    public int PanningPoints { get; set; }
+
     /// <summary>False until the opening sequence has been played, so a save made earlier resumes it.</summary>
     public bool OpeningDone { get; set; }
 }
