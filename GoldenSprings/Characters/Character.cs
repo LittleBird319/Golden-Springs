@@ -68,6 +68,21 @@ public sealed class Character
 
     public bool Knows(string placeId) => KnownPlaces.Contains(placeId);
 
+    /// <summary>Everything she has been paid for gold, in cents. Goals are measured against it.</summary>
+    public int EarnedCents { get; set; }
+
+    /// <summary>How far along her goals she is (see World/Goals.cs).</summary>
+    public int GoalStage { get; set; }
+
+    /// <summary>Ids of the one-time lines townspeople have already told her.</summary>
+    public List<string> Heard { get; set; } = new();
+
+    /// <summary>How many times she has talked to someone with nothing new to say. Picks the small talk.</summary>
+    public int TalkCount { get; set; }
+
+    /// <summary>Bread and bacon she carries, which she can eat anywhere in town.</summary>
+    public int Provisions { get; set; }
+
     /// <summary>How many grains of gold dust her poke (a small leather pouch) holds.</summary>
     public int PokeCapacityGrains { get; set; } = 100;
 

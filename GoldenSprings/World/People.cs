@@ -1,0 +1,101 @@
+using GoldenSprings.Characters;
+
+namespace GoldenSprings.World;
+
+/// <summary>The people of Golden Springs and what they say. Each line is fixed, heard once, in order, so it can be voiced later.</summary>
+public static class People
+{
+    public const string Dusty = "dusty";
+    public const string WidowBell = "bell";
+    public const string EzraPenny = "ezra";
+    public const string HattieMercer = "hattie";
+
+    private sealed record Line(string Id, string Text, Func<Character, bool>? When = null);
+
+    public sealed record Person(string Id, string Name, string? PlaceId, string[] Grumbles);
+
+    public static readonly Person[] All =
+    {
+        new(Dusty, "Dusty", null, new[]
+        {
+            "I've told you all I know, kid. Creek was better in my day.",
+            "Hm. Gold's heavy. It stays put till you stop paying attention.",
+            "Fill your belly, empty your poke, and keep your eyes on the pan.",
+        }),
+        new(WidowBell, "Widow Bell", Place.BoardingHouse, new[]
+        {
+            "Plates are hot and the bench is hard. Pay first, eat after.",
+            "Mind the stove. And mind your manners.",
+        }),
+        new(EzraPenny, "Ezra Penny", Place.Assayer, new[]
+        {
+            "Weigh it twice. That's the whole trade.",
+            "Gold doesn't lie, but people carrying it do.",
+        }),
+        new(HattieMercer, "Hattie Mercer", Place.GeneralStore, new[]
+        {
+            "Anything else, sugar? I've got more than you can carry.",
+            "Fair prices, honest goods. Ask anyone. Well, ask me.",
+        }),
+    };
+
+    private static readonly Dictionary<string, Line[]> Lines = new()
+    {
+        [Dusty] = new[]
+        {
+            new Line("dusty-bend", "The bend drops the heavy flecks. The gravel bar's the richest water on the creek, but it'll wear you to the bone. Eat before you try it."),
+            new Line("dusty-wits", "Sharp eyes find gold. Dull ones find sand. Same pan, same creek. Funny how that works."),
+            new Line("dusty-claim", "Know what separates a panner from a miner, kid? Ground of your own. Ezra Penny at the assayer's office will sell you a claim on the creek, once he's seen you're serious.",
+                c => c.Knows(Place.Assayer)),
+        },
+        [WidowBell] = new[]
+        {
+            new Line("bell-intro", "Sit, sit. Twelve cents and you won't leave hungry. I don't run a charity, but I don't run a fool's table either."),
+            new Line("bell-rest", "Work hard on an empty belly and the creek takes more than it gives. Eat when you're a little hungry, not when you're starving."),
+            new Line("bell-bread", "If you can't make it to my table, Hattie sells bread and bacon at the store. Not so good as mine, mind. But it keeps."),
+        },
+        [EzraPenny] = new[]
+        {
+            new Line("ezra-intro", "Ezra Penny. I weigh it twice because gold lies once. Sixteen dollars an ounce, and not a cent less, whatever you hear from the East."),
+            new Line("ezra-charm", "A pleasant word shifts the scales, they say. Not mine. But I do notice who smiles. Don't repeat that."),
+            new Line("ezra-claim", "You've sold enough to be taken seriously. Fifteen dollars buys a claim on the creek, a stretch of ground that is yours and nobody else's. I'll write it in my book. Come back when you have the money.",
+                c => c.EarnedCents >= 100),
+        },
+        [HattieMercer] = new[]
+        {
+            new Line("hattie-intro", "Well, look at you, sugar! Hattie Mercer. Pans, shovels, boots, a roomier poke, and bread and bacon for the road. Everything honest, everything fair."),
+            new Line("hattie-pan", "A pan of your own is worth every one of the twenty cents. Borrowed pans never get cleaned, and they never find as much."),
+            new Line("hattie-boots", "Wet boots make for weary diggers. Dry feet, longer work. I don't make the rules."),
+        },
+    };
+
+    public static Person Get(string id) => All.First(p => p.Id == id);
+
+    /// <summary>The next line this person has not told her yet, or null if she has heard them all.</summary>
+    public static string? Next(Character c, string id)
+    {
+        if (!Lines.TryGetValue(id, out var lines)) return null;
+        foreach (var line in lines)
+        {
+            if (c.Heard.Contains(line.Id)) continue;
+            if (line.When != null && !line.When(c)) continue;
+            c.Heard.Add(line.Id);
+            return line.Text;
+        }
+        return null;
+    }
+
+    /// <summary>What a person says to someone they have nothing new to tell.</summary>
+    public static string Grumble(Character c, string id)
+    {
+        var person = Get(id);
+        c.TalkCount++;
+        return person.Grumbles[c.TalkCount % person.Grumbles.Length];
+    }
+
+    public static string Talk(Character c, string id)
+    {
+        if (id == Dusty) return World.Dusty.Next(c).Text;
+        return Next(c, id) ?? Grumble(c, id);
+    }
+}

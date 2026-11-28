@@ -1,0 +1,30 @@
+using GoldenSprings.Characters;
+
+namespace GoldenSprings.World;
+
+/// <summary>What Hattie Mercer sells at the general store. Prices are explained in docs/PRICES-1848.md.</summary>
+public static class Gear
+{
+    public sealed record Item(string Id, string Name, int Cents, string Description);
+
+    public const string TinPan = "tin-pan";
+    public const string Shovel = "shovel";
+    public const string Boots = "boots";
+    public const string Poke = "roomy-poke";
+    public const string Claim = "claim";
+
+    public const int ProvisionCents = 8;
+    public const int ProvisionRelief = 30;
+    public const int MaxProvisions = 4;
+    public const int ClaimCents = 1500;
+
+    public static readonly Item[] ForSale =
+    {
+        new(TinPan, "Tin gold pan", 20, "A pan of your own. It improves your chance of finding gold in every pan."),
+        new(Shovel, "Short digging shovel", 150, "Lets you work more gravel, so every find is two grains bigger."),
+        new(Boots, "Dry leather boots", 250, "Keep your feet dry and your legs steady, so you can make one more pan each session."),
+        new(Poke, "Roomier poke", 50, "A second pouch sewn onto your belt. Your poke carries one hundred grains more."),
+    };
+
+    public static bool Has(Character c, string id) => c.Items.Contains(id);
+}

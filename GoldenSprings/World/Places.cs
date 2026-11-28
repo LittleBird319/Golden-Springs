@@ -13,7 +13,7 @@ public sealed record Place(string Id, string Name, string Description, int WalkS
         new(Creek, "Creek", "Golden Springs creek, where you pan for gold. You are here.", 0),
         new(BoardingHouse, "Boarding house", "Widow Bell's boarding house, where you can eat a plain meal.", 120),
         new(Assayer, "Assayer's office", "Where Ezra Penny weighs your gold and pays you for it.", 150),
-        new(GeneralStore, "General store", "Where Hattie Mercer sells tools, food and supplies. There is nothing there for you to buy yet.", 180),
+        new(GeneralStore, "General store", "Where Hattie Mercer sells tools, food and supplies.", 180),
     };
 
     public static Place Get(string id) => All.First(p => p.Id == id);

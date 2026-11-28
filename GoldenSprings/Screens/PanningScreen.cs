@@ -16,7 +16,9 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     private readonly Random _rng = new();
     private Phase _phase;
     private int _spotIndex;
-    private Rules.Spot _spot = Rules.Spots[0];
+    private readonly Rules.Spot[] _spots;
+    private Rules.Spot _spot;
+    private int _events;
     private int _pansLeft;
     private int _total;
     private int _finds;
@@ -30,6 +32,8 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         _character = character;
         _onDone = onDone;
         _onBack = onBack;
+        _spots = Rules.SpotsFor(character);
+        _spot = _spots[0];
     }
 
     public string? ReadableText => _lastText.Length > 0 ? _lastText : null;
@@ -49,7 +53,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
 
     private bool HandleSpot(Keys key, Keys modifiers)
     {
-        var moved = ListNavigator.Move(key, modifiers, Rules.Spots.Select(s => s.Name).ToList(), _spotIndex);
+        var moved = ListNavigator.Move(key, modifiers, _spots.Select(s => s.Name).ToList(), _spotIndex);
         if (moved != null)
         {
             _spotIndex = moved.Value;
@@ -60,7 +64,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         switch (key)
         {
             case Keys.T:
-                _lastText = Rules.TestPan(_character, Rules.Spots[_spotIndex], _rng);
+                _lastText = Rules.TestPan(_character, _spots[_spotIndex], _rng);
                 _speech.Speak(_lastText);
                 return true;
             case Keys.Escape:
@@ -75,15 +79,15 @@ public sealed class PanningScreen : IScreen, IReadableScreen
 
     private string DescribeSpot()
     {
-        var s = Rules.Spots[_spotIndex];
-        return $"{s.Name}, {_spotIndex + 1} of {Rules.Spots.Length}. {s.Description}";
+        var s = _spots[_spotIndex];
+        return $"{s.Name}, {_spotIndex + 1} of {_spots.Length}. {s.Description}";
     }
 
     private void StartPanning()
     {
-        _spot = Rules.Spots[_spotIndex];
+        _spot = _spots[_spotIndex];
         _pansLeft = Rules.PansPerSession(_character);
-        _total = _finds = 0;
+        _total = _finds = _events = 0;
         _phase = Phase.Panning;
         _lastText = $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {_pansLeft} pans. " +
                     "Press Enter to pan, or Escape to stop early.";
@@ -104,20 +108,22 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         string result;
         if (_rng.Next(100) < Rules.FindChance(_character, _spot))
         {
-            int grains = Rules.Grains(_character, _spot, _rng);
-            int room = Rules.PokeRoom(_character) - _total;
-            int kept = Math.Min(grains, Math.Max(0, room));
-            _total += kept;
-            if (kept > 0) _finds++;
-            result = $"You swirl the pan and gold glints in the black sand. You find {Rules.SpokenGold(grains)}.";
-            if (kept < grains)
-                result += kept == 0
-                    ? " Your poke is full, so you have to leave it in the creek."
-                    : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)} and leave the rest in the creek.";
+            result = "You swirl the pan and gold glints in the black sand. " + AddGold(Rules.Grains(_character, _spot, _rng));
         }
         else
         {
             result = "You swirl the pan, and find only sand and gravel.";
+        }
+
+        if (_events < CreekEvents.MaxPerSession && _rng.Next(100) < CreekEvents.ChancePercent)
+        {
+            _events++;
+            var e = CreekEvents.Roll(_character, _rng);
+            result += " " + e.Text;
+            if (e.Grains > 0) result += " " + AddGold(e.Grains);
+            if (e.Cents > 0) _character.MoneyCents += e.Cents;
+            if (e.Thirst != 0) _character.Thirst = Math.Clamp(_character.Thirst + e.Thirst, 0, 100);
+            _pansLeft = Math.Max(0, _pansLeft + e.Pans);
         }
 
         if (_pansLeft <= 0)
@@ -128,6 +134,21 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         }
         _lastText = $"{result} {_pansLeft} {(_pansLeft == 1 ? "pan" : "pans")} left.";
         _speech.Speak(_lastText);
+    }
+
+    /// <summary>Adds a find to the session total, within what her poke can carry. Returns what to say.</summary>
+    private string AddGold(int grains)
+    {
+        int room = Rules.PokeRoom(_character) - _total;
+        int kept = Math.Min(grains, Math.Max(0, room));
+        _total += kept;
+        if (kept > 0) _finds++;
+        var text = $"You find {Rules.SpokenGold(grains)}.";
+        if (kept < grains)
+            text += kept == 0
+                ? " Your poke is full, so you have to leave it in the creek."
+                : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)} and leave the rest in the creek.";
+        return text;
     }
 
     private void Finish(bool stoppedEarly)

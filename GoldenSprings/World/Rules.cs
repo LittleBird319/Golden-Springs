@@ -22,6 +22,11 @@ public static class Rules
         new("Gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10),
     };
 
+    /// <summary>The spots she can pan. Her own claim joins the list once she has staked one.</summary>
+    public static Spot[] SpotsFor(Character c) => Gear.Has(c, Gear.Claim)
+        ? Spots.Append(new Spot("Your claim", "Your own staked ground, recorded in Ezra Penny's book. Nobody else pans here.", 5, 16, 5)).ToArray()
+        : Spots;
+
     public static int PanningLevel(Character c) => 1 + c.PanningPoints / 4;
 
     /// <summary>Stats after hunger and thirst have taken their toll: hunger saps Strength and Endurance, thirst saps Endurance and Wits.</summary>
@@ -40,15 +45,15 @@ public static class Rules
     public static string ThirstWord(int thirst) =>
         thirst < 25 ? "not thirsty" : thirst < 50 ? "a little thirsty" : thirst < 80 ? "thirsty" : "parched";
 
-    public static int PansPerSession(Character c) => 3 + Effective(c).Endurance / 4;
+    public static int PansPerSession(Character c) => 3 + Effective(c).Endurance / 4 + (Gear.Has(c, Gear.Boots) ? 1 : 0);
 
     /// <summary>Chance, in percent, that a pan holds gold. Wits help her read the sand; practice helps too.</summary>
     public static int FindChance(Character c, Spot spot) =>
-        Math.Clamp(20 + 2 * Effective(c).Wits + 3 * PanningLevel(c) + spot.ChanceBonusPercent, 5, 90);
+        Math.Clamp(20 + 2 * Effective(c).Wits + 3 * PanningLevel(c) + spot.ChanceBonusPercent + (Gear.Has(c, Gear.TinPan) ? 5 : 0), 5, 90);
 
     /// <summary>Grains found in a pan that has gold; Strength lets her work more gravel.</summary>
     public static int Grains(Character c, Spot spot, Random rng) =>
-        rng.Next(spot.MinGrains, spot.MaxGrains + 1) + Effective(c).Strength / 2;
+        rng.Next(spot.MinGrains, spot.MaxGrains + 1) + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0);
 
     /// <summary>What the store pays for her gold. Charm talks the price up by that many percent.</summary>
     public static int SellValueCents(Character c) =>
@@ -77,7 +82,7 @@ public static class Rules
     /// <summary>The T key: a free test scoop that says roughly how rich a spot is. Sharp Wits make it reliable.</summary>
     public static string TestPan(Character c, Spot spot, Random rng)
     {
-        double average = (spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2;
+        double average = (spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0);
         double perPan = FindChance(c, spot) / 100.0 * average;
         int level = perPan < 2.2 ? 0 : perPan < 2.8 ? 1 : perPan < 3.2 ? 2 : perPan < 3.7 ? 3 : 4;
         if (Effective(c).Wits <= 4 && rng.Next(100) < 30)
@@ -132,6 +137,6 @@ public static class Rules
                $"{Stat("Wits", s[2], e.Wits)}. {Stat("Charm", s[3], e.Charm)}. " +
                $"You are {HungerWord(c.Hunger)} and {ThirstWord(c.Thirst)}. " +
                $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} in your pocket. {PokeText(c)} " +
-               $"Panning level {PanningLevel(c)}.";
+               $"Panning level {PanningLevel(c)}. {Goals.Current(c)}";
     }
 }

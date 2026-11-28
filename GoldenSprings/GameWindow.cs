@@ -180,22 +180,113 @@ public sealed class GameWindow : Form
         };
         if (c.Knows(Place.BoardingHouse))
             items.Add(($"Eat a plain meal at the boarding house, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal));
-        items.Add(("Get a drink from the creek", DrinkFromCreek));
+        if (c.Provisions > 0)
+            items.Add(($"Eat bread and bacon from your pack, {c.Provisions} left", EatProvisions));
+        items.Add(("Kneel and drink from the creek", DrinkFromCreek));
         if (c.GoldGrains > 0 && c.Knows(Place.Assayer))
             items.Add(($"Sell your gold at the assayer's office, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
-        items.Add(("Talk to Dusty", TalkToDusty));
+        if (c.Knows(Place.GeneralStore))
+            items.Add(("Visit Hattie Mercer's general store", () => ShowStore("You step into Hattie Mercer's general store")));
+        if (c.Knows(Place.Assayer) && c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
+            items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
+        items.Add(("Talk to someone", ShowPeopleMenu));
         items.Add(("Look at how you are doing", () => ShowGameMenu(Rules.Status(c))));
         items.Add(("Save game", () => SaveCurrentGame()));
         items.Add(("Back to the main menu", ShowMainMenu));
         Go(new MenuScreen(_speech, $"{message}. {Rules.Clock(c)}", items, ShowMainMenu));
     }
 
-    private void TalkToDusty()
+    private void ShowPeopleMenu()
     {
         var c = _character!;
-        var talk = Dusty.Next(c);
-        if (talk.LearnedPlace != null) SaveStore.Save(c);
-        ShowGameMenu(talk.Text);
+        var items = new List<(string, Action)>();
+        foreach (var person in People.All)
+        {
+            if (person.PlaceId != null && !c.Knows(person.PlaceId)) continue;
+            var id = person.Id;
+            items.Add(($"Talk to {person.Name}", () => TalkTo(id)));
+        }
+        items.Add(("Never mind", () => ShowGameMenu("Back in town")));
+        Go(new MenuScreen(_speech, "Who will you talk to?", items, () => ShowGameMenu("Back in town")));
+    }
+
+    private void TalkTo(string personId)
+    {
+        var c = _character!;
+        var text = People.Talk(c, personId);
+        SaveStore.Save(c);
+        ShowGameMenu(text);
+    }
+
+    private void ShowStore(string message)
+    {
+        var c = _character!;
+        var items = new List<(string, Action)>();
+        foreach (var item in Gear.ForSale)
+        {
+            if (Gear.Has(c, item.Id)) continue;
+            var picked = item;
+            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}. {item.Description}", () => BuyGear(picked)));
+        }
+        if (c.Provisions < Gear.MaxProvisions)
+            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger anywhere in town. You carry {c.Provisions}.", BuyProvisions));
+        items.Add(("Leave the store", () => ShowGameMenu("You step back out onto the road")));
+        Go(new MenuScreen(_speech, $"{message}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
+            () => ShowGameMenu("You step back out onto the road")));
+    }
+
+    private void BuyGear(Gear.Item item)
+    {
+        var c = _character!;
+        if (c.MoneyCents < item.Cents)
+        {
+            ShowStore($"Hattie shakes her head. You can't afford the {item.Name.ToLowerInvariant()} yet");
+            return;
+        }
+        c.MoneyCents -= item.Cents;
+        c.Items.Add(item.Id);
+        if (item.Id == Gear.Poke) c.PokeCapacityGrains += 100;
+        var goal = Goals.Advance(c);
+        SaveStore.Save(c);
+        ShowStore($"You buy the {item.Name.ToLowerInvariant()}. {goal}".Trim());
+    }
+
+    private void BuyProvisions()
+    {
+        var c = _character!;
+        if (c.MoneyCents < Gear.ProvisionCents)
+        {
+            ShowStore("You can't afford that yet");
+            return;
+        }
+        c.MoneyCents -= Gear.ProvisionCents;
+        c.Provisions++;
+        SaveStore.Save(c);
+        ShowStore("Hattie wraps bread and bacon in paper for you");
+    }
+
+    private void EatProvisions()
+    {
+        var c = _character!;
+        c.Provisions--;
+        c.Hunger = Math.Max(0, c.Hunger - Gear.ProvisionRelief);
+        SaveStore.Save(c);
+        ShowGameMenu($"You eat bread and bacon from your pack. You are {Rules.HungerWord(c.Hunger)}");
+    }
+
+    private void BuyClaim()
+    {
+        var c = _character!;
+        if (c.MoneyCents < Gear.ClaimCents)
+        {
+            ShowGameMenu($"Ezra Penny shakes his head. A claim costs {OpeningContent.SpokenMoney(Gear.ClaimCents)}, and you have {OpeningContent.SpokenMoney(c.MoneyCents)}");
+            return;
+        }
+        c.MoneyCents -= Gear.ClaimCents;
+        c.Items.Add(Gear.Claim);
+        var goal = Goals.Advance(c);
+        SaveStore.Save(c);
+        ShowGameMenu($"Ezra Penny writes your name in his book. The claim is yours. Your claim is now a place to pan at the creek. {goal}".Trim());
     }
 
     private void StartPanning()
@@ -244,8 +335,10 @@ public sealed class GameWindow : Form
         var sold = c.GoldGrains;
         c.GoldGrains = 0;
         c.MoneyCents += cents;
+        c.EarnedCents += cents;
+        var goal = Goals.Advance(c);
         SaveStore.Save(c);
-        ShowGameMenu($"At the assayer's office, Ezra Penny weighs your gold twice and buys {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}");
+        ShowGameMenu($"At the assayer's office, Ezra Penny weighs your gold twice and buys {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}".Trim());
     }
 
     /// <summary>Saves the current character. Ctrl+S does the same from anywhere in the game.</summary>
@@ -447,13 +540,14 @@ public sealed class GameWindow : Form
             return;
         }
         if (!e.Control && !e.Alt && !e.Shift && _inWorld && _character != null
-            && (e.KeyCode is Keys.D or Keys.C or Keys.F))
+            && (e.KeyCode is Keys.D or Keys.C or Keys.F or Keys.G))
         {
             e.Handled = e.SuppressKeyPress = true;
             _speech.Speak(e.KeyCode switch
             {
                 Keys.D => Rules.DateAndTime(_character),
                 Keys.C => Rules.Cash(_character),
+                Keys.G => Goals.Current(_character),
                 _ => $"You are facing {_character.Facing}.",
             });
             return;

@@ -35,6 +35,8 @@ public static class Dusty
 
         if (id == null)
         {
+            var extra = People.Next(c, People.Dusty);
+            if (extra != null) return new Talk(extra, null);
             c.DustyTalks++;
             return new Talk(Grumbles[c.DustyTalks % Grumbles.Length], null);
         }

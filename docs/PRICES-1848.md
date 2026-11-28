@@ -14,6 +14,13 @@ many dollars out west).
 | Water from the creek | Free | |
 | Day's earnings from panning | About $1 | Common laborers earned 50 cents to $1 a day, and skilled trades $1 to $2. Panning pays like good day labor, with luck on top. |
 
+| Tin gold pan (Hattie's) | 20 cents | Pre-1849 price of a tin pan. |
+| Short shovel | $1.50 | Within the $1 to $2 shovel range. |
+| Dry leather boots | $2.50 | A pair of boots, 1848. |
+| Roomier poke | 50 cents | A guess for a sewn pouch; not researched. |
+| Bread and bacon for the road | 8 cents | About a pound of bacon at 6 cents plus bread. |
+| Claim on the creek | $15 | A game price; there was no standard fee. |
+
 ## Researched for later (store, tools, lodging)
 
 - Tin gold pan: about 20 cents before 1849 (only inflated by the Gold Rush).
