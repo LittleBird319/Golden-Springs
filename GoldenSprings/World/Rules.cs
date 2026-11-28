@@ -116,9 +116,9 @@ public static class Rules
         if (h > 0) parts.Add($"Hunger is lowering your Strength and Endurance by {h}.");
         if (t > 0) parts.Add($"Thirst is lowering your Endurance and Wits by {t}.");
         if (h == 0 && t == 0) parts.Add("You feel fine.");
-        else if (c.Hunger >= 50 && c.Thirst < 50) parts.Add("A meal would help.");
+        else if (c.Hunger >= 50 && c.Thirst < 50) parts.Add(c.Knows(Place.BoardingHouse) ? "A meal would help." : "Maybe Dusty knows where to get a meal.");
         else if (c.Thirst >= 50 && c.Hunger < 50) parts.Add("A drink from the creek would help.");
-        else if (c.Hunger >= 50 && c.Thirst >= 50) parts.Add("You need a meal and a drink.");
+        else if (c.Hunger >= 50 && c.Thirst >= 50) parts.Add(c.Knows(Place.BoardingHouse) ? "You need a meal and a drink." : "You need a drink from the creek, and maybe Dusty knows where to get a meal.");
         return string.Join(" ", parts);
     }
 

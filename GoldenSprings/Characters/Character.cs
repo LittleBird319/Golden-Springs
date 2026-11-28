@@ -57,6 +57,17 @@ public sealed class Character
     /// <summary>Gold dust she carries, in troy grains (480 grains to an ounce).</summary>
     public int GoldGrains { get; set; }
 
+    /// <summary>Ids of the places she has learned about (see World/Places.cs). She starts out knowing only the creek.</summary>
+    public List<string> KnownPlaces { get; set; } = new() { "creek" };
+
+    /// <summary>Set once her places have been sorted out, so characters made before places existed know the whole town.</summary>
+    public bool PlacesMigrated { get; set; }
+
+    /// <summary>How many times she has talked to Dusty after he has run out of places to tell her about.</summary>
+    public int DustyTalks { get; set; }
+
+    public bool Knows(string placeId) => KnownPlaces.Contains(placeId);
+
     /// <summary>How many grains of gold dust her poke (a small leather pouch) holds.</summary>
     public int PokeCapacityGrains { get; set; } = 100;
 

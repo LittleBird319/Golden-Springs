@@ -20,6 +20,7 @@ public sealed class GameWindow : Form
     private CharacterCreationScreen? _creation;
     private bool _inWorld;
     private bool _inOpening;
+    private bool _inTown;
     private bool _paused;
 
     public GameWindow()
@@ -39,6 +40,7 @@ public sealed class GameWindow : Form
     private void ShowMainMenu(string? message)
     {
         _inWorld = false;
+        _inTown = false;
         _inOpening = false;
         _paused = false;
         _audio.StopAmbient(fade: false);
@@ -95,6 +97,12 @@ public sealed class GameWindow : Form
     private void LoadGame(SaveGame save)
     {
         _character = save.Character;
+        if (!_character.PlacesMigrated && _character.OpeningDone)
+        {
+            foreach (var place in Place.All)
+                if (!_character.Knows(place.Id)) _character.KnownPlaces.Add(place.Id);
+            _character.PlacesMigrated = true;
+        }
         if (!_character.OpeningDone)
         {
             StartOpening(_character);
@@ -113,6 +121,7 @@ public sealed class GameWindow : Form
     private void OnOpeningFinished(Character character)
     {
         _character = character;
+        character.PlacesMigrated = true;
         var problem = SaveStore.Save(character);
         ShowGameMenu(problem == null
             ? $"{character.Name} has arrived in Golden Springs, and the game is saved"
@@ -123,25 +132,37 @@ public sealed class GameWindow : Form
     private void ShowGameMenu(string message)
     {
         _inWorld = true;
+        _inTown = true;
         _inOpening = false;
         _audio.PlayAmbient("creek");
         var c = _character!;
         var items = new List<(string, Action)>
         {
             ("Work the creek, panning for gold", StartPanning),
-            ($"Eat a plain meal at the boarding house, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal),
-            ("Get a drink from the creek", DrinkFromCreek),
         };
-        if (c.GoldGrains > 0)
-            items.Add(($"Sell your gold, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
+        if (c.Knows(Place.BoardingHouse))
+            items.Add(($"Eat a plain meal at the boarding house, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal));
+        items.Add(("Get a drink from the creek", DrinkFromCreek));
+        if (c.GoldGrains > 0 && c.Knows(Place.Assayer))
+            items.Add(($"Sell your gold at the assayer's office, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
+        items.Add(("Talk to Dusty", TalkToDusty));
         items.Add(("Look at how you are doing", () => ShowGameMenu(Rules.Status(c))));
         items.Add(("Save game", () => SaveCurrentGame()));
         items.Add(("Back to the main menu", ShowMainMenu));
         Go(new MenuScreen(_speech, $"{message}. {Rules.Clock(c)}", items, ShowMainMenu));
     }
 
+    private void TalkToDusty()
+    {
+        var c = _character!;
+        var talk = Dusty.Next(c);
+        if (talk.LearnedPlace != null) SaveStore.Save(c);
+        ShowGameMenu(talk.Text);
+    }
+
     private void StartPanning()
     {
+        _inTown = false;
         if (Rules.PokeRoom(_character!) == 0)
         {
             ShowGameMenu("Your poke is full. Sell your gold first");
@@ -186,7 +207,7 @@ public sealed class GameWindow : Form
         c.GoldGrains = 0;
         c.MoneyCents += cents;
         SaveStore.Save(c);
-        ShowGameMenu($"At the store you sell {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}");
+        ShowGameMenu($"At the assayer's office, Ezra Penny weighs your gold twice and buys {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}");
     }
 
     /// <summary>Saves the current character. Ctrl+S does the same from anywhere in the game.</summary>
@@ -350,6 +371,13 @@ public sealed class GameWindow : Form
         {
             e.Handled = e.SuppressKeyPress = true;
             TogglePause();
+            return;
+        }
+        if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !e.Shift && _inTown && _character != null)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            _inTown = false;
+            Go(new MapScreen(_speech, _character, () => ShowGameMenu("Back in town")));
             return;
         }
         if (e.KeyCode is Keys.F5 or Keys.F6 or Keys.F7)
