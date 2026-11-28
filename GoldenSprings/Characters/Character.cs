@@ -42,6 +42,9 @@ public sealed class Character
     /// <summary>Which day of her adventure it is, starting at 1.</summary>
     public int Day { get; set; } = 1;
 
+    /// <summary>The compass direction she faces: north, east, south or west.</summary>
+    public string Facing { get; set; } = "north";
+
     /// <summary>0 morning, 1 midday, 2 afternoon. Each panning session uses up one.</summary>
     public int DayPart { get; set; }
 

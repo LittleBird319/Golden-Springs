@@ -36,7 +36,7 @@ public sealed class LearnSoundsScreen : IScreen, IReadableScreen
 
     public bool HandleKey(Keys key, Keys modifiers)
     {
-        if (key == Keys.Escape) { _audio.Stop(); _audio.StopMusic(fade: false); _onBack(); return true; }
+        if (key == Keys.Escape) { _audio.Stop(); _audio.StopMusic(fade: false); _audio.StopAmbient(fade: false); _onBack(); return true; }
         if (_sounds.Count == 0) return false;
 
         var moved = ListNavigator.Move(key, modifiers, _sounds.Select(s => s.Name).ToList(), _index);
@@ -60,7 +60,14 @@ public sealed class LearnSoundsScreen : IScreen, IReadableScreen
         var entry = _sounds[_index];
         var text = $"{entry.Name}, {_index + 1} of {_sounds.Count}. {entry.Description}";
         _audio.StopMusic(fade: false);
-        if (entry.Music)
+        _audio.StopAmbient(fade: false);
+        if (entry.Ambient)
+        {
+            _audio.Stop();
+            _speech.Speak(text);
+            _audio.PlayAmbient(entry.File);
+        }
+        else if (entry.Music)
         {
             // Music is long, so it plays softly under the description instead of before it.
             _audio.Stop();

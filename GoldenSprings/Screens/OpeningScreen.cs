@@ -80,8 +80,8 @@ public sealed class OpeningScreen : IScreen, IReadableScreen
 
     private void SpeakBlock()
     {
-        if (_blockSound != null) _announcer.SoundWithSpeech(_blockSound, _blockText);
-        else _announcer.Speak(_blockText);
+        if (_blockSound != null) _announcer.PlayAmbient(_blockSound);
+        _announcer.Speak(_blockText);
     }
 
     private bool HandleBlock(Keys key)

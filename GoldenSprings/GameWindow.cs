@@ -19,6 +19,8 @@ public sealed class GameWindow : Form
     private IScreen _screen = null!;
     private CharacterCreationScreen? _creation;
     private bool _inWorld;
+    private bool _inOpening;
+    private bool _paused;
 
     public GameWindow()
     {
@@ -35,6 +37,10 @@ public sealed class GameWindow : Form
     private void ShowMainMenu()
     {
         _inWorld = false;
+        _inOpening = false;
+        _paused = false;
+        _audio.StopAmbient(fade: false);
+        _audio.StopMusic(fade: false);
         _creation = null;
         var saves = SaveStore.List();
         var items = new List<(string, Action)>();
@@ -72,6 +78,7 @@ public sealed class GameWindow : Form
 
     private void StartOpening(Character character)
     {
+        _inOpening = true;
         _character = character;
         Go(new OpeningScreen(_speech, character, OnOpeningFinished));
     }
@@ -89,16 +96,18 @@ public sealed class GameWindow : Form
     private void ShowGameMenu(string message)
     {
         _inWorld = true;
+        _inOpening = false;
+        _audio.PlayAmbient("creek");
         var c = _character!;
         var items = new List<(string, Action)>
         {
-            ("Pan for gold at the creek", StartPanning),
+            ("Work the creek, panning for gold", StartPanning),
             ($"Eat a plain meal at the boarding house, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal),
-            ("Drink from the creek", DrinkFromCreek),
+            ("Get a drink from the creek", DrinkFromCreek),
         };
         if (c.GoldGrains > 0)
             items.Add(($"Sell your gold, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
-        items.Add(("Check how you are doing", () => ShowGameMenu(Rules.Status(c))));
+        items.Add(("Look at how you are doing", () => ShowGameMenu(Rules.Status(c))));
         items.Add(("Save game", () => SaveCurrentGame()));
         items.Add(("Back to the main menu", ShowMainMenu));
         Go(new MenuScreen(_speech, $"{message}. {Rules.Clock(c)}", items, ShowMainMenu));
@@ -222,6 +231,23 @@ public sealed class GameWindow : Form
         _speech.Speak("Back to the game.");
     }
 
+    /// <summary>P: stops all sound and ignores every other key until P is pressed again, so she can step away.</summary>
+    private void TogglePause()
+    {
+        _paused = !_paused;
+        if (_paused)
+        {
+            _speech.Stop();
+            _audio.Pause();
+            _speech.Speak("Paused. Press P to continue.");
+        }
+        else
+        {
+            _audio.Resume();
+            _speech.Speak("Back to the game.");
+        }
+    }
+
     /// <summary>Page Up/Down: sound effects. Ctrl+Page Up/Down: music. Alt+Page Up/Down: background sounds.</summary>
     private void AdjustVolume(int delta, bool music, bool ambience)
     {
@@ -254,6 +280,30 @@ public sealed class GameWindow : Form
         {
             e.Handled = e.SuppressKeyPress = true;
             ShowReadWindow();
+            return;
+        }
+        if (_paused)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            if (e.KeyCode == Keys.P && !e.Control && !e.Alt) TogglePause();
+            return;
+        }
+        if (e.KeyCode == Keys.P && !e.Control && !e.Alt && !e.Shift && (_inWorld || _inOpening))
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            TogglePause();
+            return;
+        }
+        if (!e.Control && !e.Alt && !e.Shift && _inWorld && _character != null
+            && (e.KeyCode is Keys.D or Keys.C or Keys.F))
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            _speech.Speak(e.KeyCode switch
+            {
+                Keys.D => Rules.DateAndTime(_character),
+                Keys.C => Rules.Cash(_character),
+                _ => $"You are facing {_character.Facing}.",
+            });
             return;
         }
         if (e.KeyCode == Keys.H && !e.Control && !e.Alt && !e.Shift && _inWorld && _character != null)

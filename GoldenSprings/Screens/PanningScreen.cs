@@ -38,7 +38,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     {
         _phase = Phase.ChooseSpot;
         _spotIndex = 0;
-        _lastText = "Where will you pan? Use Up and Down, Home and End, or the first letter, then press Enter. Escape goes back. " + DescribeSpot();
+        _lastText = "Where will you pan? Use Up and Down, Home and End, or the first letter, then press Enter. T tests a spot for free. Escape goes back. " + DescribeSpot();
         _speech.Speak(_lastText);
     }
 
@@ -59,6 +59,10 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         }
         switch (key)
         {
+            case Keys.T:
+                _lastText = Rules.TestPan(_character, Rules.Spots[_spotIndex], _rng);
+                _speech.Speak(_lastText);
+                return true;
             case Keys.Escape:
                 _onBack();
                 return true;
@@ -83,7 +87,8 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         _phase = Phase.Panning;
         _lastText = $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {_pansLeft} pans. " +
                     "Press Enter to pan, or Escape to stop early.";
-        _speech.SoundWithSpeech("creek", _lastText);
+        _speech.PlayAmbient("creek");
+        _speech.Speak(_lastText);
     }
 
     private bool HandlePanning(Keys key)

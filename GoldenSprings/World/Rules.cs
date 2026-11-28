@@ -18,8 +18,8 @@ public static class Rules
     public static readonly Spot[] Spots =
     {
         new("Shallows", "Easy, sandy water near the bank. Small flecks, but they turn up often.", 2, 6, 10),
-        new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 10, 0),
-        new("Gravel bar", "Cold, deep, heavy work, but the richest pans.", 5, 16, -10),
+        new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 11, 0),
+        new("Gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10),
     };
 
     public static int PanningLevel(Character c) => 1 + c.PanningPoints / 4;
@@ -55,6 +55,29 @@ public static class Rules
         (int)(c.GoldGrains * 10L / 3 * (100 + Effective(c).Charm) / 100);
 
     public static string SpokenGold(int grains) => $"{grains} {(grains == 1 ? "grain" : "grains")} of gold";
+
+    /// <summary>The day she arrived in Golden Springs.</summary>
+    public static readonly DateTime StartDate = new(1848, 4, 3);
+
+    /// <summary>The D key: the calendar date and time of day.</summary>
+    public static string DateAndTime(Character c) =>
+        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {DayParts[c.DayPart]}. Day {c.Day} in Golden Springs.";
+
+    /// <summary>The C key: what she is carrying.</summary>
+    public static string Cash(Character c) =>
+        $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} and {SpokenGold(c.GoldGrains)}.";
+
+    /// <summary>The T key: a free test scoop that says roughly how rich a spot is. Sharp Wits make it reliable.</summary>
+    public static string TestPan(Character c, Spot spot, Random rng)
+    {
+        double average = (spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2;
+        double perPan = FindChance(c, spot) / 100.0 * average;
+        int level = perPan < 2.2 ? 0 : perPan < 2.8 ? 1 : perPan < 3.2 ? 2 : perPan < 3.7 ? 3 : 4;
+        if (Effective(c).Wits <= 4 && rng.Next(100) < 30)
+            level = Math.Clamp(level + (rng.Next(2) == 0 ? -1 : 1), 0, 4);
+        var words = new[] { "very poor", "poor", "fair", "good", "rich" };
+        return $"You swirl a small test scoop from the {spot.Name.ToLowerInvariant()}. The sand looks {words[level]}.";
+    }
 
     public static string Clock(Character c) => $"Day {c.Day}, {DayParts[c.DayPart]}";
 

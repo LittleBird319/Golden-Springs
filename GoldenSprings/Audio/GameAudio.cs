@@ -15,7 +15,11 @@ public sealed class GameAudio : IDisposable
     private AudioFileReader? _reader;
     private WaveOutEvent? _musicOutput;
     private AudioFileReader? _musicReader;
+    private WaveOutEvent? _ambOutput;
+    private AudioFileReader? _ambReader;
+    private string? _ambName;
     private int _musicToken;
+    private int _ambToken;
 
     public GameAudio(Settings settings) => _settings = settings;
 
@@ -91,6 +95,68 @@ public sealed class GameAudio : IDisposable
             reader.Dispose();
             return;
         }
+        FadeAndDispose(output, reader);
+    }
+
+    /// <summary>Starts a looping background sound (like the creek) at the background volume. Does nothing if it is already playing.</summary>
+    public void PlayAmbient(string name)
+    {
+        if (_ambName == name && _ambOutput != null) return;
+        var path = Find(name);
+        if (path == null) return;
+        try
+        {
+            StopAmbient(fade: false);
+            _ambReader = new AudioFileReader(path) { Volume = _settings.AmbienceVolume / 100f };
+            _ambOutput = new WaveOutEvent();
+            _ambOutput.Init(new LoopStream(_ambReader));
+            _ambOutput.Play();
+            _ambName = name;
+        }
+        catch (Exception) { /* silent is fine */ }
+    }
+
+    /// <summary>Stops the background sound, fading it out over about a second and a half if asked.</summary>
+    public void StopAmbient(bool fade = true)
+    {
+        _ambToken++;
+        var reader = _ambReader;
+        var output = _ambOutput;
+        _ambReader = null;
+        _ambOutput = null;
+        _ambName = null;
+        if (output == null || reader == null) return;
+        if (!fade) { output.Dispose(); reader.Dispose(); return; }
+        FadeAndDispose(output, reader);
+    }
+
+    /// <summary>Plays the background sound for a few seconds so the player can judge its volume.</summary>
+    public void PreviewAmbient(string name)
+    {
+        StopAmbient(fade: false);
+        PlayAmbient(name);
+        var token = _ambToken;
+        Task.Delay(3000).ContinueWith(_ =>
+        {
+            if (token == _ambToken) StopAmbient();
+        }, TaskScheduler.Default);
+    }
+
+    /// <summary>Pauses everything that is playing, so the player can step away.</summary>
+    public void Pause()
+    {
+        foreach (var o in new[] { _output, _musicOutput, _ambOutput })
+            if (o?.PlaybackState == PlaybackState.Playing) o.Pause();
+    }
+
+    public void Resume()
+    {
+        foreach (var o in new[] { _output, _musicOutput, _ambOutput })
+            if (o?.PlaybackState == PlaybackState.Paused) o.Play();
+    }
+
+    private static void FadeAndDispose(WaveOutEvent output, AudioFileReader reader)
+    {
         Task.Run(async () =>
         {
             try
@@ -118,6 +184,7 @@ public sealed class GameAudio : IDisposable
         {
             if (_reader != null) _reader.Volume = _settings.EffectsVolume / 100f;
             if (_musicReader != null) _musicReader.Volume = _settings.MusicVolume / 100f;
+            if (_ambReader != null) _ambReader.Volume = _settings.AmbienceVolume / 100f;
         }
         catch (Exception) { /* sound ended while we changed it */ }
     }
@@ -137,5 +204,6 @@ public sealed class GameAudio : IDisposable
     {
         Stop();
         StopMusic(fade: false);
+        StopAmbient(fade: false);
     }
 }

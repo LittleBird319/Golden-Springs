@@ -77,6 +77,10 @@ public sealed class Announcer : ISpeech
 
     public void PlayMusic(string name) => _audio.PlayMusic(name);
 
+    public void PlayAmbient(string name) => _audio.PlayAmbient(name);
+
+    public void StopAmbient() => _audio.StopAmbient();
+
     public void StopMusic() => _audio.StopMusic();
 
     private void CancelPending()

@@ -101,7 +101,7 @@ public sealed class SettingsScreen : IScreen
     {
         _settings.AmbienceVolume = Step(_settings.AmbienceVolume, delta, wrap);
         _audio.ApplyVolumes();
-        _audio.Play("creek");
+        _audio.PreviewAmbient("creek");
     }
 
     private void ChangeMusic(int delta, bool wrap)
