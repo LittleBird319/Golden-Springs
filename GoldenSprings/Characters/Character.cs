@@ -57,6 +57,9 @@ public sealed class Character
     /// <summary>Gold dust she carries, in troy grains (480 grains to an ounce).</summary>
     public int GoldGrains { get; set; }
 
+    /// <summary>How many grains of gold dust her poke (a small leather pouch) holds.</summary>
+    public int PokeCapacityGrains { get; set; } = 100;
+
     /// <summary>Experience with a pan. Every four points is a level.</summary>
     public int PanningPoints { get; set; }
 

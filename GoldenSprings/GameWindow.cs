@@ -34,7 +34,9 @@ public sealed class GameWindow : Form
         Shown += (_, _) => ShowMainMenu();
     }
 
-    private void ShowMainMenu()
+    private void ShowMainMenu() => ShowMainMenu(null);
+
+    private void ShowMainMenu(string? message)
     {
         _inWorld = false;
         _inOpening = false;
@@ -50,11 +52,36 @@ public sealed class GameWindow : Form
             items.Add(("Load game", () => ShowLoadMenu(saves)));
         }
         items.Add(("New game", StartNewGame));
+        if (saves.Count > 0)
+            items.Add(("Delete a character", () => ShowDeleteMenu(saves)));
         items.Add(("Settings", () => Go(new SettingsScreen(_speech, _settings, _router, _audio, ShowMainMenu))));
         items.Add(("Learn game sounds", () => Go(new LearnSoundsScreen(_speech, _audio, ShowMainMenu))));
         items.Add(("Check for updates", CheckForUpdates));
         items.Add(("Quit", Close));
-        Go(new MenuScreen(_speech, "Golden Springs: From Gold to the Stars", items));
+        Go(new MenuScreen(_speech, (message == null ? "" : message + ". ") + "Golden Springs: From Gold to the Stars", items));
+    }
+
+    private void ShowDeleteMenu(List<SaveStore.Entry> saves)
+    {
+        var items = saves.Select(e => (
+            $"{e.Save.Character.Name}, saved {e.Save.SavedAt:MMMM d} at {e.Save.SavedAt:h:mm tt}",
+            (Action)(() => ConfirmDelete(e)))).ToList();
+        Go(new MenuScreen(_speech, "Delete a character. Choose who to delete, or press Escape to go back", items, () => ShowMainMenu()));
+    }
+
+    private void ConfirmDelete(SaveStore.Entry entry)
+    {
+        var name = entry.Save.Character.Name;
+        var items = new List<(string, Action)>
+        {
+            ($"No, keep {name}", () => ShowMainMenu()),
+            ($"Yes, delete {name} for good", () =>
+            {
+                var problem = SaveStore.Delete(entry.Path);
+                ShowMainMenu(problem == null ? $"{name} has been deleted" : $"{name} could not be deleted. {problem}");
+            }),
+        };
+        Go(new MenuScreen(_speech, $"Delete {name}? This cannot be undone", items, () => ShowMainMenu()));
     }
 
     private void ShowLoadMenu(List<SaveStore.Entry> saves)
@@ -115,6 +142,11 @@ public sealed class GameWindow : Form
 
     private void StartPanning()
     {
+        if (Rules.PokeRoom(_character!) == 0)
+        {
+            ShowGameMenu("Your poke is full. Sell your gold first");
+            return;
+        }
         Go(new PanningScreen(_speech, _character!,
             summary =>
             {
@@ -231,6 +263,32 @@ public sealed class GameWindow : Form
         _speech.Speak("Back to the game.");
     }
 
+    /// <summary>F5 sound effects, F6 background sounds, F7 music: switch each kind on or off.</summary>
+    private void ToggleSound(Keys key)
+    {
+        string name;
+        bool on;
+        switch (key)
+        {
+            case Keys.F5:
+                _settings.SoundsOn = !_settings.SoundsOn;
+                (name, on) = ("Sound effects", _settings.SoundsOn);
+                break;
+            case Keys.F6:
+                _settings.AmbienceOn = !_settings.AmbienceOn;
+                (name, on) = ("Background sounds", _settings.AmbienceOn);
+                break;
+            default:
+                _settings.MusicOn = !_settings.MusicOn;
+                (name, on) = ("Music", _settings.MusicOn);
+                break;
+        }
+        _settings.Save();
+        _audio.ApplyToggles();
+        if (on && key == Keys.F6 && _inWorld) _audio.PlayAmbient("creek");
+        _speech.Speak($"{name} {(on ? "on" : "off")}");
+    }
+
     /// <summary>P: stops all sound and ignores every other key until P is pressed again, so she can step away.</summary>
     private void TogglePause()
     {
@@ -292,6 +350,12 @@ public sealed class GameWindow : Form
         {
             e.Handled = e.SuppressKeyPress = true;
             TogglePause();
+            return;
+        }
+        if (e.KeyCode is Keys.F5 or Keys.F6 or Keys.F7)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            ToggleSound(e.KeyCode);
             return;
         }
         if (!e.Control && !e.Alt && !e.Shift && _inWorld && _character != null

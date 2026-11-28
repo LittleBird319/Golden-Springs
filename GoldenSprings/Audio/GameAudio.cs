@@ -33,13 +33,25 @@ public sealed class GameAudio : IDisposable
         return null;
     }
 
+    public bool EffectsOn => _settings.SoundsOn;
+    public bool AmbienceOn => _settings.AmbienceOn;
+    public bool MusicOn => _settings.MusicOn;
+
+    /// <summary>Stops anything that has just been switched off.</summary>
+    public void ApplyToggles()
+    {
+        if (!_settings.SoundsOn) Stop();
+        if (!_settings.AmbienceOn) StopAmbient(fade: false);
+        if (!_settings.MusicOn) StopMusic(fade: false);
+    }
+
     public bool Exists(string name) => Find(name) != null;
 
     /// <summary>Starts the sound effect and returns how long it lasts (zero if it can't be played).</summary>
     public TimeSpan Play(string name)
     {
         var path = Find(name);
-        if (path == null) return TimeSpan.Zero;
+        if (path == null || !_settings.SoundsOn) return TimeSpan.Zero;
         try
         {
             Stop();
@@ -67,7 +79,7 @@ public sealed class GameAudio : IDisposable
     public void PlayMusic(string name)
     {
         var path = Find(name);
-        if (path == null) return;
+        if (path == null || !_settings.MusicOn) return;
         try
         {
             StopMusic(fade: false);
@@ -103,7 +115,7 @@ public sealed class GameAudio : IDisposable
     {
         if (_ambName == name && _ambOutput != null) return;
         var path = Find(name);
-        if (path == null) return;
+        if (path == null || !_settings.AmbienceOn) return;
         try
         {
             StopAmbient(fade: false);

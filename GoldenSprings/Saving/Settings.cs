@@ -26,6 +26,15 @@ public sealed class Settings
     /// <summary>Volume of looping background sounds such as the creek, 0 to 100.</summary>
     public int AmbienceVolume { get; set; } = 50;
 
+    /// <summary>Sound effects on or off (F5).</summary>
+    public bool SoundsOn { get; set; } = true;
+
+    /// <summary>Looping background sounds on or off (F6).</summary>
+    public bool AmbienceOn { get; set; } = true;
+
+    /// <summary>Music on or off (F7).</summary>
+    public bool MusicOn { get; set; } = true;
+
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public SpeechOutput SpeechOutput { get; set; } = SpeechOutput.Automatic;
 

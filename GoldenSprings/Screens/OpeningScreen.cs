@@ -59,6 +59,7 @@ public sealed class OpeningScreen : IScreen, IReadableScreen
                 {
                     _character.OpeningDone = true;
                     if (!_character.Skills.Contains("Panning")) _character.Skills.Add("Panning");
+                    if (!_character.Items.Contains("Leather poke")) _character.Items.Add("Leather poke");
                     if (!_character.Items.Contains("Borrowed pan (Silas Gray)")) _character.Items.Add("Borrowed pan (Silas Gray)");
                     _announcer.StopMusic();
                     _onFinished(_character);

@@ -58,7 +58,9 @@ public sealed class LearnSoundsScreen : IScreen, IReadableScreen
     private void Select()
     {
         var entry = _sounds[_index];
-        var text = $"{entry.Name}, {_index + 1} of {_sounds.Count}. {entry.Description}";
+        var on = entry.Ambient ? _audio.AmbienceOn : entry.Music ? _audio.MusicOn : _audio.EffectsOn;
+        var text = $"{entry.Name}, {_index + 1} of {_sounds.Count}. {entry.Description}" +
+                   (on ? "" : " This kind of sound is turned off right now, so you will not hear it. Turn it on in Settings.");
         _audio.StopMusic(fade: false);
         _audio.StopAmbient(fade: false);
         if (entry.Ambient)

@@ -98,5 +98,5 @@ public static class OpeningContent
         "You tell Dusty you already know how to pan. He grumbles, but lends you his spare pan anyway.";
 
     public const string Ending =
-        "Press Enter to begin.";
+        "A small leather poke hangs from your belt, for carrying gold dust. Press Enter to begin.";
 }

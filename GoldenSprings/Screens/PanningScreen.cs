@@ -105,9 +105,15 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         if (_rng.Next(100) < Rules.FindChance(_character, _spot))
         {
             int grains = Rules.Grains(_character, _spot, _rng);
-            _total += grains;
-            _finds++;
+            int room = Rules.PokeRoom(_character) - _total;
+            int kept = Math.Min(grains, Math.Max(0, room));
+            _total += kept;
+            if (kept > 0) _finds++;
             result = $"You swirl the pan and gold glints in the black sand. You find {Rules.SpokenGold(grains)}.";
+            if (kept < grains)
+                result += kept == 0
+                    ? " Your poke is full, so you have to leave it in the creek."
+                    : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)} and leave the rest in the creek.";
         }
         else
         {

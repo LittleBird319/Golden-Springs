@@ -54,6 +54,8 @@ public static class Rules
     public static int SellValueCents(Character c) =>
         (int)(c.GoldGrains * 10L / 3 * (100 + Effective(c).Charm) / 100);
 
+    public static int PokeRoom(Character c) => Math.Max(0, c.PokeCapacityGrains - c.GoldGrains);
+
     public static string SpokenGold(int grains) => $"{grains} {(grains == 1 ? "grain" : "grains")} of gold";
 
     /// <summary>The day she arrived in Golden Springs.</summary>
@@ -65,7 +67,7 @@ public static class Rules
 
     /// <summary>The C key: what she is carrying.</summary>
     public static string Cash(Character c) =>
-        $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} and {SpokenGold(c.GoldGrains)}.";
+        $"You have {OpeningContent.SpokenMoney(c.MoneyCents)}. Your poke holds {SpokenGold(c.GoldGrains)}, and has room for {c.PokeCapacityGrains} grains in all.";
 
     /// <summary>The T key: a free test scoop that says roughly how rich a spot is. Sharp Wits make it reliable.</summary>
     public static string TestPan(Character c, Spot spot, Random rng)
@@ -124,7 +126,7 @@ public static class Rules
                $"{Stat("Strength", s[0], e.Strength)}. {Stat("Endurance", s[1], e.Endurance)}. " +
                $"{Stat("Wits", s[2], e.Wits)}. {Stat("Charm", s[3], e.Charm)}. " +
                $"You are {HungerWord(c.Hunger)} and {ThirstWord(c.Thirst)}. " +
-               $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} and {SpokenGold(c.GoldGrains)}. " +
+               $"You have {OpeningContent.SpokenMoney(c.MoneyCents)}. Your poke holds {SpokenGold(c.GoldGrains)} of the {c.PokeCapacityGrains} grains it can carry. " +
                $"Panning level {PanningLevel(c)}.";
     }
 }

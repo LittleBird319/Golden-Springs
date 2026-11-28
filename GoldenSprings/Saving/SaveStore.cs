@@ -59,6 +59,20 @@ public static class SaveStore
         return result.OrderByDescending(e => e.Save.SavedAt).ToList();
     }
 
+    /// <summary>Deletes a character's save file. Returns null on success, or a plain-words reason on failure.</summary>
+    public static string? Delete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex.Message;
+        }
+    }
+
     private static string FileNameFor(string name)
     {
         var clean = string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim();
