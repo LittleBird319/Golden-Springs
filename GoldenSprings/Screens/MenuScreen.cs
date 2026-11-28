@@ -3,7 +3,7 @@ using GoldenSprings.Speech;
 namespace GoldenSprings.Screens;
 
 /// <summary>A list the player moves through with Up/Down and chooses with Enter.</summary>
-public class MenuScreen : IScreen
+public class MenuScreen : IScreen, IReadableScreen
 {
     private readonly ISpeech _speech;
     private readonly string _title;
@@ -26,18 +26,21 @@ public class MenuScreen : IScreen
         _speech.Speak($"{_title}. {Describe()}");
     }
 
+    public string? ReadableText =>
+        _title + "\n\n" + string.Join("\n", _items.Select((item, i) => $"{i + 1}. {item.Label}"));
+
     public bool HandleKey(Keys key, Keys modifiers)
     {
+        var moved = ListNavigator.Move(key, modifiers, _items.Select(i => i.Label).ToList(), _index);
+        if (moved != null)
+        {
+            _index = moved.Value;
+            _speech.Speak(Describe());
+            return true;
+        }
+
         switch (key)
         {
-            case Keys.Down:
-                _index = (_index + 1) % _items.Count;
-                _speech.Speak(Describe());
-                return true;
-            case Keys.Up:
-                _index = (_index - 1 + _items.Count) % _items.Count;
-                _speech.Speak(Describe());
-                return true;
             case Keys.Enter:
                 _items[_index].OnChoose();
                 return true;

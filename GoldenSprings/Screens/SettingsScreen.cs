@@ -36,16 +36,16 @@ public sealed class SettingsScreen : IScreen
 
     public bool HandleKey(Keys key, Keys modifiers)
     {
+        var moved = ListNavigator.Move(key, modifiers, _items.Select(i => i.Name).ToList(), _index);
+        if (moved != null)
+        {
+            _index = moved.Value;
+            _speech.Speak(Describe());
+            return true;
+        }
+
         switch (key)
         {
-            case Keys.Down:
-                _index = (_index + 1) % _items.Count;
-                _speech.Speak(Describe());
-                return true;
-            case Keys.Up:
-                _index = (_index - 1 + _items.Count) % _items.Count;
-                _speech.Speak(Describe());
-                return true;
             case Keys.Enter:
             case Keys.Space:
                 _items[_index].Change();

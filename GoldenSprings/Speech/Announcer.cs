@@ -12,6 +12,14 @@ public sealed class Announcer : ISpeech
     private readonly GameAudio _audio;
     private CancellationTokenSource _pending = new();
 
+    /// <summary>The last full sentence spoken (single letters from typing echo don't count). Ctrl+R shows it.</summary>
+    public string LastSpoken { get; private set; } = "";
+
+    private void Remember(string text)
+    {
+        if (text.Length > 1) LastSpoken = text;
+    }
+
     public Announcer(ISpeech speech, GameAudio audio)
     {
         _speech = speech;
@@ -20,6 +28,7 @@ public sealed class Announcer : ISpeech
 
     public void Speak(string text, bool interrupt = true)
     {
+        Remember(text);
         if (interrupt) CancelPending();
         _speech.Speak(text, interrupt);
     }
@@ -32,6 +41,7 @@ public sealed class Announcer : ISpeech
 
     public Task SpeakAndWaitAsync(string text)
     {
+        Remember(text);
         CancelPending();
         return _speech.SpeakAndWaitAsync(text);
     }
@@ -39,6 +49,7 @@ public sealed class Announcer : ISpeech
     /// <summary>Plays the sound, then speaks the text once the sound has finished.</summary>
     public void SoundThenSpeak(string sound, string text)
     {
+        Remember(text);
         CancelPending();
         _speech.Stop();
         var length = _audio.Play(sound);

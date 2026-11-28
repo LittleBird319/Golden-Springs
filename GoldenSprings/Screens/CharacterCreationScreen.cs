@@ -9,7 +9,7 @@ namespace GoldenSprings.Screens;
 /// or from an even point split, and P switches to the split at any time. Escape goes back one step
 /// without losing what was already rolled.
 /// </summary>
-public sealed class CharacterCreationScreen : IScreen
+public sealed class CharacterCreationScreen : IScreen, IReadableScreen
 {
     private enum Step { Name, Gender, StatMethod, StatRolls, Confirm }
 
@@ -33,6 +33,9 @@ public sealed class CharacterCreationScreen : IScreen
         _onFinished = onFinished;
         _onBackToMenu = onBackToMenu;
     }
+
+    /// <summary>While typing the name, Ctrl+R shows it, handy for checking the spelling.</summary>
+    public string? ReadableText => _step == Step.Name ? $"Name so far: {_name}" : null;
 
     public void Enter()
     {

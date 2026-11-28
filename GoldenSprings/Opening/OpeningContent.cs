@@ -17,7 +17,7 @@ public static class OpeningContent
 
     public static List<Line> Intro() => new()
     {
-        new($"Golden Springs: From Gold to the Stars. The year is {Year}. Press Enter to continue, R to hear a line again, or Escape to skip.", "opening-music"),
+        new($"Golden Springs: From Gold to the Stars. The year is {Year}.", "opening-music"),
         new("In January, a carpenter named James Marshall noticed shining flecks in the water at Sutter's Mill, in California."),
         new("In February, a treaty ended the war with Mexico, and California became part of the United States."),
         new("News of gold in California is spreading, and many people are passing through on their way west. A few decide to try their luck closer to home."),
@@ -60,7 +60,20 @@ public static class OpeningContent
 
     public static string ReasonText(Reason r, Gender gender) => gender == Gender.Female ? r.Female : r.Male;
 
-    public static string Money(int cents) => $"${cents / 100}.{cents % 100:00}";
+    /// <summary>Money written the way it should be said, because some voices drop the plural from "$5.00".</summary>
+    public static string SpokenMoney(int cents)
+    {
+        int dollars = cents / 100, rest = cents % 100;
+        string d = $"{dollars} {(dollars == 1 ? "dollar" : "dollars")}";
+        if (rest == 0) return d;
+        string c = $"{rest} {(rest == 1 ? "cent" : "cents")}";
+        return dollars == 0 ? c : $"{d} and {c}";
+    }
+
+    public const string IntroHelp =
+        "Press Enter to continue, R to hear this again, Control R to read it in a window, or Escape to skip.";
+
+    public const string ArrivalHelp = "Press Enter to continue.";
 
     public static List<Line> Arrival(Character c, Reason r)
     {
@@ -69,7 +82,7 @@ public static class OpeningContent
             new(ReasonText(r, c.Gender)),
         };
         if (r.Note != null) lines.Add(new(r.Note));
-        lines.Add(new($"You have {Money(r.Cents)} in your pocket."));
+        lines.Add(new($"You have {SpokenMoney(r.Cents)} in your pocket."));
         lines.Add(new("The road ends at the edge of Golden Springs. Past the last few buildings, you can hear the creek.", "creek"));
         lines.Add(new("An old prospector, Silas Gray, crouches at the water's edge, swirling a flat iron pan. Everyone calls him Dusty. Seeing you, Dusty waves you over."));
         return lines;

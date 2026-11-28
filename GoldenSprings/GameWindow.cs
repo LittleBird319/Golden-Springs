@@ -147,8 +147,30 @@ public sealed class GameWindow : Form
         _screen.Enter();
     }
 
+    /// <summary>Ctrl+R: shows what the screen is saying in a window, so it can be read with navigation keys.</summary>
+    private void ShowReadWindow()
+    {
+        var text = (_screen as IReadableScreen)?.ReadableText;
+        if (string.IsNullOrWhiteSpace(text)) text = _speech.LastSpoken;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _speech.Speak("There is nothing to read yet.");
+            return;
+        }
+        _speech.Stop();
+        using var window = new TextWindow("Read", text);
+        window.ShowDialog(this);
+        _speech.Speak("Back to the game.");
+    }
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.KeyCode == Keys.R && e.Control && !e.Shift && !e.Alt)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            ShowReadWindow();
+            return;
+        }
         if (e.KeyCode == Keys.S && e.Control && !e.Shift && !e.Alt && _creation == null)
         {
             SaveCurrentGame();

@@ -5,10 +5,10 @@ using GoldenSprings.Speech;
 namespace GoldenSprings.Screens;
 
 /// <summary>
-/// The opening: scene lines (Enter continues, R repeats, Escape skips the scene), the player's choice of
-/// why they left home, the arrival in town, and the offer to learn panning.
+/// The opening. Scenes are read in one go (R hears them again, Ctrl+R shows them in a window, Enter continues,
+/// Escape skips), then the player chooses why they left home, arrives in town, and is offered a panning lesson.
 /// </summary>
-public sealed class OpeningScreen : IScreen
+public sealed class OpeningScreen : IScreen, IReadableScreen
 {
     private enum Phase { Intro, Reason, Arrival, Lesson, Finish }
 
@@ -16,9 +16,10 @@ public sealed class OpeningScreen : IScreen
     private readonly Character _character;
     private readonly Action<Character> _onFinished;
     private Phase _phase;
-    private List<OpeningContent.Line> _lines = new();
-    private int _lineIndex;
+    private string _blockText = "";
+    private string? _blockSound;
     private int _reasonIndex;
+    private bool _learned;
 
     public OpeningScreen(Announcer announcer, Character character, Action<Character> onFinished)
     {
@@ -27,10 +28,18 @@ public sealed class OpeningScreen : IScreen
         _onFinished = onFinished;
     }
 
+    public string? ReadableText => _phase switch
+    {
+        Phase.Reason => ReasonList(),
+        Phase.Lesson => OpeningContent.LessonPrompt,
+        Phase.Finish => FinishText(),
+        _ => _blockText,
+    };
+
     public void Enter()
     {
         _phase = Phase.Intro;
-        StartLines(OpeningContent.Intro());
+        StartBlock(OpeningContent.Intro(), OpeningContent.IntroHelp);
     }
 
     public bool HandleKey(Keys key, Keys modifiers)
@@ -39,9 +48,9 @@ public sealed class OpeningScreen : IScreen
         {
             case Phase.Intro:
             case Phase.Arrival:
-                return HandleLines(key);
+                return HandleBlock(key);
             case Phase.Reason:
-                return HandleReason(key);
+                return HandleReason(key, modifiers);
             case Phase.Lesson:
                 return HandleLesson(key);
             case Phase.Finish:
@@ -59,46 +68,43 @@ public sealed class OpeningScreen : IScreen
         return false;
     }
 
-    private void StartLines(List<OpeningContent.Line> lines)
+    /// <summary>Joins a scene's lines into one block that is spoken in one go.</summary>
+    private void StartBlock(List<OpeningContent.Line> lines, string help)
     {
-        _lines = lines;
-        _lineIndex = 0;
-        SpeakLine();
+        _blockText = string.Join(" ", lines.Select(l => l.Text)) + " " + help;
+        _blockSound = lines.FirstOrDefault(l => l.Sound != null)?.Sound;
+        SpeakBlock();
     }
 
-    private void SpeakLine()
+    private void SpeakBlock()
     {
-        var line = _lines[_lineIndex];
-        if (line.Sound != null) _announcer.SoundThenSpeak(line.Sound, line.Text);
-        else _announcer.Speak(line.Text);
+        if (_blockSound != null) _announcer.SoundThenSpeak(_blockSound, _blockText);
+        else _announcer.Speak(_blockText);
     }
 
-    private bool HandleLines(Keys key)
+    private bool HandleBlock(Keys key)
     {
         switch (key)
         {
             case Keys.Enter:
-                if (_lineIndex + 1 < _lines.Count) { _lineIndex++; SpeakLine(); }
-                else EndOfLines();
+            case Keys.Escape:
+                EndOfBlock();
                 return true;
             case Keys.R:
-                SpeakLine();
-                return true;
-            case Keys.Escape:
-                EndOfLines();
+                SpeakBlock();
                 return true;
         }
         return false;
     }
 
-    private void EndOfLines()
+    private void EndOfBlock()
     {
         if (_phase == Phase.Intro)
         {
             _phase = Phase.Reason;
             _reasonIndex = 0;
             _announcer.Speak($"You are {_character.Name}, eighteen years old. Why did you leave home? " +
-                             $"Use Up and Down, then Enter. {DescribeReason()}");
+                             $"Use Up and Down, Home and End, or the first letter, then press Enter. {DescribeReason()}");
         }
         else
         {
@@ -107,27 +113,25 @@ public sealed class OpeningScreen : IScreen
         }
     }
 
-    private bool HandleReason(Keys key)
+    private bool HandleReason(Keys key, Keys modifiers)
     {
         var reasons = OpeningContent.Reasons;
-        switch (key)
+        var moved = ListNavigator.Move(key, modifiers, reasons.Select(r => r.Label).ToList(), _reasonIndex);
+        if (moved != null)
         {
-            case Keys.Down:
-                _reasonIndex = (_reasonIndex + 1) % reasons.Count;
-                _announcer.Speak(DescribeReason());
-                return true;
-            case Keys.Up:
-                _reasonIndex = (_reasonIndex - 1 + reasons.Count) % reasons.Count;
-                _announcer.Speak(DescribeReason());
-                return true;
-            case Keys.Enter:
-                var reason = reasons[_reasonIndex];
-                _character.LeftHomeBecause = reason.Id;
-                _character.MoneyCents = reason.Cents;
-                _character.HasChild = reason.WithChild;
-                _phase = Phase.Arrival;
-                StartLines(OpeningContent.Arrival(_character, reason));
-                return true;
+            _reasonIndex = moved.Value;
+            _announcer.Speak(DescribeReason());
+            return true;
+        }
+        if (key == Keys.Enter)
+        {
+            var reason = reasons[_reasonIndex];
+            _character.LeftHomeBecause = reason.Id;
+            _character.MoneyCents = reason.Cents;
+            _character.HasChild = reason.WithChild;
+            _phase = Phase.Arrival;
+            StartBlock(OpeningContent.Arrival(_character, reason), OpeningContent.ArrivalHelp);
+            return true;
         }
         return false;
     }
@@ -135,17 +139,19 @@ public sealed class OpeningScreen : IScreen
     private string DescribeReason() =>
         $"{OpeningContent.Reasons[_reasonIndex].Label}, {_reasonIndex + 1} of {OpeningContent.Reasons.Count}";
 
+    private string ReasonList() =>
+        "Why did you leave home?\n\n" +
+        string.Join("\n", OpeningContent.Reasons.Select((r, i) => $"{i + 1}. {r.Label}"));
+
     private bool HandleLesson(Keys key)
     {
         if (key != Keys.Y && key != Keys.N && key != Keys.Escape) return false;
+        _learned = key == Keys.Y;
         _phase = Phase.Finish;
-        _announcer.Speak($"{(key == Keys.Y ? OpeningContent.LessonYes : OpeningContent.LessonNo)} {OpeningContent.Ending}");
-        _lastLesson = key == Keys.Y;
+        _announcer.Speak(FinishText());
         return true;
     }
 
-    private bool _lastLesson;
-
     private string FinishText() =>
-        $"{(_lastLesson ? OpeningContent.LessonYes : OpeningContent.LessonNo)} {OpeningContent.Ending}";
+        $"{(_learned ? OpeningContent.LessonYes : OpeningContent.LessonNo)} {OpeningContent.Ending}";
 }
