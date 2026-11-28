@@ -39,6 +39,7 @@ public sealed class OpeningScreen : IScreen, IReadableScreen
     public void Enter()
     {
         _phase = Phase.Intro;
+        _announcer.PlayMusic("opening-music");
         StartBlock(OpeningContent.Intro(), OpeningContent.IntroHelp);
     }
 
@@ -59,6 +60,7 @@ public sealed class OpeningScreen : IScreen, IReadableScreen
                     _character.OpeningDone = true;
                     if (!_character.Skills.Contains("Panning")) _character.Skills.Add("Panning");
                     if (!_character.Items.Contains("Borrowed pan (Silas Gray)")) _character.Items.Add("Borrowed pan (Silas Gray)");
+                    _announcer.StopMusic();
                     _onFinished(_character);
                     return true;
                 }
@@ -78,7 +80,7 @@ public sealed class OpeningScreen : IScreen, IReadableScreen
 
     private void SpeakBlock()
     {
-        if (_blockSound != null) _announcer.SoundThenSpeak(_blockSound, _blockText);
+        if (_blockSound != null) _announcer.SoundWithSpeech(_blockSound, _blockText);
         else _announcer.Speak(_blockText);
     }
 

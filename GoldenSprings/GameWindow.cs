@@ -9,16 +9,17 @@ namespace GoldenSprings;
 /// <summary>The single window. Keys go to the active screen; everything is spoken.</summary>
 public sealed class GameWindow : Form
 {
-    private readonly GameAudio _audio = new();
     private readonly SpeechRouter _router;
     private readonly Announcer _speech;
     private readonly Settings _settings = Settings.Load();
+    private readonly GameAudio _audio;
     private Character? _character;
     private IScreen _screen = null!;
     private CharacterCreationScreen? _creation;
 
     public GameWindow()
     {
+        _audio = new GameAudio(_settings);
         _router = new SpeechRouter(_settings, this);
         _speech = new Announcer(_router, _audio);
         Text = "Golden Springs: From Gold to the Stars";
@@ -39,7 +40,7 @@ public sealed class GameWindow : Form
             items.Add(("Load game", () => ShowLoadMenu(saves)));
         }
         items.Add(("New game", StartNewGame));
-        items.Add(("Settings", () => Go(new SettingsScreen(_speech, _settings, _router, ShowMainMenu))));
+        items.Add(("Settings", () => Go(new SettingsScreen(_speech, _settings, _router, _audio, ShowMainMenu))));
         items.Add(("Learn game sounds", () => Go(new LearnSoundsScreen(_speech, _audio, ShowMainMenu))));
         items.Add(("Check for updates", CheckForUpdates));
         items.Add(("Quit", Close));

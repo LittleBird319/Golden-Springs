@@ -1,3 +1,4 @@
+using GoldenSprings.Audio;
 using GoldenSprings.Saving;
 using GoldenSprings.Speech;
 
@@ -9,29 +10,39 @@ public sealed class SettingsScreen : IScreen
     private readonly ISpeech _speech;
     private readonly Settings _settings;
     private readonly Action _onBack;
-    private readonly List<(string Name, Func<string> Value, Action Change)> _items;
+    private readonly List<(string Name, Func<string> Value, Action Change, Action<int>? Adjust)> _items;
+    private readonly GameAudio _audio;
     private int _index;
 
-    public SettingsScreen(ISpeech speech, Settings settings, SpeechRouter router, Action onBack)
+    public SettingsScreen(ISpeech speech, Settings settings, SpeechRouter router, GameAudio audio, Action onBack)
     {
         _speech = speech;
         _settings = settings;
         _onBack = onBack;
+        _audio = audio;
         _items = new()
         {
             ("Keyboard echo when typing",
                 () => _settings.KeyboardEcho ? "on" : "off",
-                () => _settings.KeyboardEcho = !_settings.KeyboardEcho),
+                () => _settings.KeyboardEcho = !_settings.KeyboardEcho, null),
             ("Speech output",
                 router.Describe,
-                () => _settings.SpeechOutput = (SpeechOutput)(((int)_settings.SpeechOutput + 1) % 3)),
+                () => _settings.SpeechOutput = (SpeechOutput)(((int)_settings.SpeechOutput + 1) % 3), null),
+            ("Sound effects volume",
+                () => $"{_settings.EffectsVolume} percent",
+                () => ChangeEffects(10, wrap: true),
+                dir => ChangeEffects(dir * 10, wrap: false)),
+            ("Music volume",
+                () => $"{_settings.MusicVolume} percent",
+                () => ChangeMusic(10, wrap: true),
+                dir => ChangeMusic(dir * 10, wrap: false)),
         };
     }
 
     public void Enter()
     {
         _index = 0;
-        _speech.Speak($"Settings. {Describe()}. Enter changes a setting. Escape goes back.");
+        _speech.Speak($"Settings. {Describe()}. Enter changes a setting. For volume, Left and Right lower and raise it. Escape goes back.");
     }
 
     public bool HandleKey(Keys key, Keys modifiers)
@@ -40,6 +51,14 @@ public sealed class SettingsScreen : IScreen
         if (moved != null)
         {
             _index = moved.Value;
+            _speech.Speak(Describe());
+            return true;
+        }
+
+        if ((key == Keys.Left || key == Keys.Right) && _items[_index].Adjust != null)
+        {
+            _items[_index].Adjust!(key == Keys.Right ? 1 : -1);
+            _settings.Save();
             _speech.Speak(Describe());
             return true;
         }
@@ -57,6 +76,28 @@ public sealed class SettingsScreen : IScreen
                 return true;
         }
         return false;
+    }
+
+    private static int Step(int value, int delta, bool wrap)
+    {
+        var next = value + delta;
+        if (next > 100) return wrap ? 0 : 100;
+        if (next < 0) return 0;
+        return next;
+    }
+
+    private void ChangeEffects(int delta, bool wrap)
+    {
+        _settings.EffectsVolume = Step(_settings.EffectsVolume, delta, wrap);
+        _audio.ApplyVolumes();
+        _audio.Play("dice-roll");
+    }
+
+    private void ChangeMusic(int delta, bool wrap)
+    {
+        _settings.MusicVolume = Step(_settings.MusicVolume, delta, wrap);
+        _audio.ApplyVolumes();
+        _audio.PreviewMusic("opening-music");
     }
 
     private string Describe() =>

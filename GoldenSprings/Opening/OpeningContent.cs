@@ -17,7 +17,7 @@ public static class OpeningContent
 
     public static List<Line> Intro() => new()
     {
-        new($"Golden Springs: From Gold to the Stars. The year is {Year}.", "opening-music"),
+        new($"Golden Springs: From Gold to the Stars. The year is {Year}."),
         new("In January, a carpenter named James Marshall noticed shining flecks in the water at Sutter's Mill, in California."),
         new("In February, a treaty ended the war with Mexico, and California became part of the United States."),
         new("News of gold in California is spreading, and many people are passing through on their way west. A few decide to try their luck closer to home."),

@@ -17,6 +17,12 @@ public sealed class Settings
     /// <summary>Speak each letter as the player types a name.</summary>
     public bool KeyboardEcho { get; set; } = true;
 
+    /// <summary>Volume of sound effects, 0 to 100.</summary>
+    public int EffectsVolume { get; set; } = 80;
+
+    /// <summary>Volume of background music, 0 to 100. Lower than effects so it never competes with speech.</summary>
+    public int MusicVolume { get; set; } = 40;
+
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public SpeechOutput SpeechOutput { get; set; } = SpeechOutput.Automatic;
 

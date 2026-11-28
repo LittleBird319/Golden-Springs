@@ -65,6 +65,20 @@ public sealed class Announcer : ISpeech
         }, TaskScheduler.Default);
     }
 
+    /// <summary>Plays a sound and speaks at the same time (for ambience under the words).</summary>
+    public void SoundWithSpeech(string sound, string text)
+    {
+        Remember(text);
+        CancelPending();
+        _speech.Stop();
+        _audio.Play(sound);
+        _speech.Speak(text);
+    }
+
+    public void PlayMusic(string name) => _audio.PlayMusic(name);
+
+    public void StopMusic() => _audio.StopMusic();
+
     private void CancelPending()
     {
         _pending.Cancel();
