@@ -49,6 +49,7 @@ public sealed class OpeningScreen : IScreen
                 {
                     _character.OpeningDone = true;
                     if (!_character.Skills.Contains("Panning")) _character.Skills.Add("Panning");
+                    if (!_character.Items.Contains("Borrowed pan (Silas Gray)")) _character.Items.Add("Borrowed pan (Silas Gray)");
                     _onFinished(_character);
                     return true;
                 }

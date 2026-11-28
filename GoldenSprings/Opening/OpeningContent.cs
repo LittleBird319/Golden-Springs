@@ -20,28 +20,36 @@ public static class OpeningContent
         new($"Golden Springs: From Gold to the Stars. The year is {Year}. Press Enter to continue, R to hear a line again, or Escape to skip.", "opening-music"),
         new("In January, a carpenter named James Marshall noticed shining flecks in the water at Sutter's Mill, in California."),
         new("In February, a treaty ended the war with Mexico, and California became part of the United States."),
-        new("News of gold travels slowly, by letter, by ship, and by word of mouth. Most of the country has not heard of it yet."),
+        new("News of gold in California is spreading, and many people are passing through on their way west. A few decide to try their luck closer to home."),
         new("Far from California, a creek winds out of the hills past a small town called Golden Springs. People have found a few flecks in its sand, enough to give the town its name, but no one has made a living from it.", "creek"),
     };
 
     public static readonly List<Reason> Reasons = new()
     {
-        new("fresh-start", "Looking for work and a fresh start",
-            "Work back home dried up, and there was nothing to keep you there.",
-            "Work back home dried up, and there was nothing to keep you there.",
-            1000),
-        new("no-room", "No room left on the family farm",
-            "The farm will pass to your brother, and the only place left for you was a marriage you didn't want.",
-            "The farm will pass to your eldest brother, and there was no living left in it for you.",
+        new("fortune", "Seeking a fortune",
+            "You heard about gold and came to try your luck, with a little savings in your pocket.",
+            "You heard about gold and came to try your luck, with a little savings in your pocket.",
+            1500),
+        new("no-inheritance", "No inheritance",
+            "The family farm will go to your oldest sibling, and your family sent you off with a small sum.",
+            "The family farm will go to your oldest sibling, and your family sent you off with a small sum.",
             800),
-        new("gold-rumor", "Chasing word of gold",
-            "A traveler passing through told stories of gold found in creeks, and you couldn't stop thinking about it.",
-            "A traveler passing through told stories of gold found in creeks, and you couldn't stop thinking about it.",
-            1000),
-        new("disaster", "Starting over after a disaster",
+        new("family-debt", "Family debt",
+            "Your family owes more than the farm can pay, so you came to earn money to send home. You have just enough for the trip.",
+            "Your family owes more than the farm can pay, so you came to earn money to send home. You have just enough for the trip.",
+            300),
+        new("hard-times", "Hard times back home",
+            "A failed business and a financial panic left almost nothing back home, and you left with a little money.",
+            "A failed business and a financial panic left almost nothing back home, and you left with a little money.",
+            600),
+        new("disaster", "Disaster",
             "A fire took the house and nearly everything in it. You left with what you could carry.",
             "A fire took the house and nearly everything in it. You left with what you could carry.",
             100),
+        new("fresh-start", "A fresh start",
+            "Home held nothing but hard memories, and you needed a place where no one knew you.",
+            "Home held nothing but hard memories, and you needed a place where no one knew you.",
+            1000),
         new("with-child", "Leaving with a child",
             "You are expecting a baby and have no husband, and your family turned you out. You took the child's future with you and walked away.",
             "You are a young widower with a small child, and with no one left to help raise the little one, you took the road.",
@@ -63,18 +71,18 @@ public static class OpeningContent
         if (r.Note != null) lines.Add(new(r.Note));
         lines.Add(new($"You have {Money(r.Cents)} in your pocket."));
         lines.Add(new("The road ends at the edge of Golden Springs. Past the last few buildings, you can hear the creek.", "creek"));
-        lines.Add(new("An old-timer crouches at the water's edge, swirling a flat iron pan. Seeing you, the old-timer waves you over."));
+        lines.Add(new("An old prospector, Silas Gray, crouches at the water's edge, swirling a flat iron pan. Everyone calls him Dusty. Seeing you, Dusty waves you over."));
         return lines;
     }
 
     public const string LessonPrompt =
-        "The old-timer offers to show you how to pan for gold. Press Y to learn, or N or Escape if you already know how.";
+        "Dusty offers to show you how to pan for gold, and to lend you his spare pan until you can afford your own. Press Y to learn, or N or Escape if you already know how.";
 
     public const string LessonYes =
-        "The old-timer shows you how to tilt the pan, let the creek carry the sand away, and watch for what stays behind. You learn panning.";
+        "Dusty mutters that the creek was better in his day, then shows you how to tilt the pan, let the creek carry the sand away, and watch for what stays behind. You learn panning, and you borrow his spare pan.";
 
     public const string LessonNo =
-        "You nod to the old-timer and head for the creek on your own. You already know how to pan.";
+        "You tell Dusty you already know how to pan. He grumbles, but lends you his spare pan anyway.";
 
     public const string Ending =
         "Press Enter to begin.";

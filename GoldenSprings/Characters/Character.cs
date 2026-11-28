@@ -37,6 +37,8 @@ public sealed class Character
 
     public List<string> Skills { get; set; } = new();
 
+    public List<string> Items { get; set; } = new();
+
     /// <summary>False until the opening sequence has been played, so a save made earlier resumes it.</summary>
     public bool OpeningDone { get; set; }
 }

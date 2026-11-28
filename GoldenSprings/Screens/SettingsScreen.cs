@@ -3,30 +3,35 @@ using GoldenSprings.Speech;
 
 namespace GoldenSprings.Screens;
 
-/// <summary>Up/Down to move, Enter (or Space) to switch a setting, Escape to go back.</summary>
+/// <summary>Up/Down to move, Enter (or Space) to change a setting, Escape to go back.</summary>
 public sealed class SettingsScreen : IScreen
 {
     private readonly ISpeech _speech;
     private readonly Settings _settings;
     private readonly Action _onBack;
-    private readonly List<(string Name, Func<bool> Get, Action<bool> Set)> _items;
+    private readonly List<(string Name, Func<string> Value, Action Change)> _items;
     private int _index;
 
-    public SettingsScreen(ISpeech speech, Settings settings, Action onBack)
+    public SettingsScreen(ISpeech speech, Settings settings, SpeechRouter router, Action onBack)
     {
         _speech = speech;
         _settings = settings;
         _onBack = onBack;
         _items = new()
         {
-            ("Keyboard echo when typing", () => _settings.KeyboardEcho, v => _settings.KeyboardEcho = v),
+            ("Keyboard echo when typing",
+                () => _settings.KeyboardEcho ? "on" : "off",
+                () => _settings.KeyboardEcho = !_settings.KeyboardEcho),
+            ("Speech output",
+                router.Describe,
+                () => _settings.SpeechOutput = (SpeechOutput)(((int)_settings.SpeechOutput + 1) % 3)),
         };
     }
 
     public void Enter()
     {
         _index = 0;
-        _speech.Speak($"Settings. {Describe()}. Enter switches a setting. Escape goes back.");
+        _speech.Speak($"Settings. {Describe()}. Enter changes a setting. Escape goes back.");
     }
 
     public bool HandleKey(Keys key, Keys modifiers)
@@ -43,8 +48,7 @@ public sealed class SettingsScreen : IScreen
                 return true;
             case Keys.Enter:
             case Keys.Space:
-                var item = _items[_index];
-                item.Set(!item.Get());
+                _items[_index].Change();
                 _settings.Save();
                 _speech.Speak(Describe());
                 return true;
@@ -56,5 +60,5 @@ public sealed class SettingsScreen : IScreen
     }
 
     private string Describe() =>
-        $"{_items[_index].Name}, {(_items[_index].Get() ? "on" : "off")}, {_index + 1} of {_items.Count}";
+        $"{_items[_index].Name}, {_items[_index].Value()}, {_index + 1} of {_items.Count}";
 }
