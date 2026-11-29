@@ -40,10 +40,17 @@ public sealed class GameWindow : Form
             // focus to a window that starts in the background. Keep asking until it works (or for 15 seconds).
             var retry = new System.Windows.Forms.Timer { Interval = 300 };
             var tries = 0;
+            var held = 0;
             retry.Tick += (_, _) =>
             {
                 tries++;
-                if (ForceForeground() || tries >= 50) { retry.Stop(); retry.Dispose(); }
+                // The Windows notification area can pop up over the game after an update, and takes the
+                // keyboard with it. Close it, then take focus back. Stop once the game has held focus for a
+                // second, or as soon as the player starts using the game, or after 20 seconds.
+                if (_keyUsed || tries >= 66) { retry.Stop(); retry.Dispose(); return; }
+                DismissShellPopups();
+                held = ForceForeground() ? held + 1 : 0;
+                if (held >= 4) { retry.Stop(); retry.Dispose(); }
             };
             retry.Start();
         };
@@ -54,10 +61,31 @@ public sealed class GameWindow : Form
     [DllImport("user32.dll")] private static extern IntPtr SetFocus(IntPtr hWnd);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int cmd);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr pid);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll", EntryPoint = "GetWindowThreadProcessId")] private static extern uint GetWindowThread(IntPtr hWnd, IntPtr pid);
     [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint from, uint to, bool attach);
     [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
     [DllImport("user32.dll")] private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+
+    private bool _keyUsed;
+
+    /// <summary>If the notification centre (or similar shell pop-up) has the foreground, closes it with Escape.</summary>
+    private static void DismissShellPopups()
+    {
+        try
+        {
+            var front = GetForegroundWindow();
+            if (front == IntPtr.Zero) return;
+            GetWindowThreadProcessId(front, out var pid);
+            using var process = System.Diagnostics.Process.GetProcessById((int)pid);
+            if (process.ProcessName is "ShellExperienceHost" or "StartMenuExperienceHost" or "SearchHost" or "SearchApp")
+            {
+                keybd_event(0x1B, 0, 0, UIntPtr.Zero);
+                keybd_event(0x1B, 0, 2, UIntPtr.Zero);
+            }
+        }
+        catch (Exception) { /* nothing to dismiss */ }
+    }
 
     /// <summary>Brings the game to the front and gives it the keyboard. Returns true once it has the foreground.</summary>
     private bool ForceForeground()
@@ -67,7 +95,7 @@ public sealed class GameWindow : Form
             if (GetForegroundWindow() == Handle) return true;
             if (WindowState == FormWindowState.Minimized) ShowWindow(Handle, 9);
             var front = GetForegroundWindow();
-            uint frontThread = front == IntPtr.Zero ? 0 : GetWindowThreadProcessId(front, IntPtr.Zero);
+            uint frontThread = front == IntPtr.Zero ? 0 : GetWindowThread(front, IntPtr.Zero);
             uint ourThread = GetCurrentThreadId();
             bool attached = frontThread != 0 && frontThread != ourThread && AttachThreadInput(frontThread, ourThread, true);
             // A tap of Alt tells Windows a person is at the keyboard, which lets the focus change through.
@@ -536,6 +564,7 @@ public sealed class GameWindow : Form
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        _keyUsed = true;
         if (e.KeyCode is Keys.F1 or Keys.F2 or Keys.F3 or Keys.F4 && !e.Control && !e.Alt && !e.Shift)
         {
             e.Handled = e.SuppressKeyPress = true;

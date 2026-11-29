@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.13.1
+After an update, the game closes the Windows notification area if it pops up over the game, and takes focus back.
+
 VERSION 0.13.0
 A chime plays when you finish a goal.
 The T test scoop has a sound: a swish of water and then glints, more for a richer spot. Choose sound and speech, sound only, or speech only in Settings.
