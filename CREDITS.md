@@ -13,3 +13,6 @@
 - snore-male.wav: "Man Snoring" by Joseph Sardin, BigSoundBank.com (S0170), CC0, levelled. The night loops mix it with quiet crickets.
 
 - snore-female.wav (woman's snore), the crickets under both snores, the rooster and birds in morning.wav, wade-in.wav and wade-out.wav: made with Eleven Labs sound effects, then trimmed and levelled. Free recordings for these could not be downloaded, so they were generated.
+
+- door-open.wav, door-close.wav and axe-hit.wav: Kenney "RPG Audio" (doorOpen_1, doorClose_1, chop), CC0, kenney.nl
+- axe-miss.wav: "swing.mp3" by GaussTheWizard, freesound.org/s/367182, CC0

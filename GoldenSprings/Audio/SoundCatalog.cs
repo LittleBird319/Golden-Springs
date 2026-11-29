@@ -30,6 +30,10 @@ public static class SoundCatalog
         new("morning", "Morning", "A rooster crows and birds sing. You hear this when you wake up."),
         new("wade-in", "Wading in", "Boots splashing into the creek. You hear this when you start panning."),
         new("wade-out", "Climbing out", "Dripping boots climbing out of the creek. You hear this when you stop panning."),
+        new("door-open", "Door opening", "A wooden door swinging open. You hear this when a door opens."),
+        new("door-close", "Door closing", "A wooden door shutting. You hear this when a door closes."),
+        new("axe-hit", "Axe hit", "A sharp chop as the axe bites into wood. You hear this when your swing lands."),
+        new("axe-miss", "Axe miss", "A deep whoosh of an axe swinging through the air. You hear this when your swing misses."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };
 }
