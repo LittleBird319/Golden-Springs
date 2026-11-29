@@ -136,6 +136,8 @@ public sealed class GameWindow : Form
         items.Add(("New game", StartNewGame));
         if (saves.Count > 0)
             items.Add(("Delete a character", () => ShowDeleteMenu(saves)));
+        if (saves.Count > 0)
+            items.Add(("Reset a character to the beginning", () => ShowResetMenu(saves)));
         items.Add(("Settings", () => Go(new SettingsScreen(_speech, _settings, _router, _audio, ShowMainMenu))));
         items.Add(("Help", ShowHelpMenu));
         items.Add(("Learn game sounds", () => Go(new LearnSoundsScreen(_speech, _audio, ShowMainMenu))));
@@ -150,6 +152,40 @@ public sealed class GameWindow : Form
             $"{e.Save.Character.Name}, saved {e.Save.SavedAt:MMMM d} at {e.Save.SavedAt:h:mm tt}",
             (Action)(() => ConfirmDelete(e)))).ToList();
         Go(new MenuScreen(_speech, "Delete a character. Choose who to delete, or press Escape to go back", items, () => ShowMainMenu()));
+    }
+
+    private void ShowResetMenu(List<SaveStore.Entry> saves)
+    {
+        var items = saves.Select(e => (
+            $"{e.Save.Character.Name}, saved {e.Save.SavedAt:MMMM d} at {e.Save.SavedAt:h:mm tt}",
+            (Action)(() => ConfirmReset(e)))).ToList();
+        Go(new MenuScreen(_speech, "Reset a character to the beginning. Choose who to reset, or press Escape to go back", items,
+            () => ShowMainMenu(), instantLetters: false));
+    }
+
+    private void ConfirmReset(SaveStore.Entry entry)
+    {
+        var old = entry.Save.Character;
+        var name = old.Name;
+        var items = new List<(string, Action)>
+        {
+            ($"No, keep {name} as she is", () => ShowMainMenu()),
+            ($"Yes, start {name} over", () =>
+            {
+                // The same person starts again: name, gender and stats stay, and everything she has done goes.
+                var fresh = new Character { Name = old.Name, Gender = old.Gender, Stats = old.Stats.Clone() };
+                var problem = SaveStore.Save(fresh);
+                if (problem != null)
+                {
+                    ShowMainMenu($"{name} could not be reset. {problem}");
+                    return;
+                }
+                StartOpening(fresh);
+            }),
+        };
+        Go(new MenuScreen(_speech,
+            $"Start {name} over? Her name, gender and stats stay as they are. Her money, gold, points, tools, places, days and everything else go, and the opening story plays again. This cannot be undone",
+            items, () => ShowMainMenu(), instantLetters: false));
     }
 
     private void ConfirmDelete(SaveStore.Entry entry)

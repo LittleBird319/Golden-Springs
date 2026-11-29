@@ -32,6 +32,9 @@ Page Up and Page Down: sound effects volume.
 Control with Page Up or Page Down: music volume.
 Alt with Page Up or Page Down: background sound volume.
 
+STARTING A CHARACTER OVER
+In the main menu, "Reset a character to the beginning" starts a character over. Her name, gender and stats stay, but her money, gold, points, tools, places and days all go, and the opening story plays again. It asks you to confirm first.
+
 PLAYING
 You start at the creek. In town, choose "Work the creek, panning for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is. A swish of water plays, then glints: the more glints you hear, the richer the spot. In Settings you can choose sound and speech, sound only, or speech only for the test scoop. Each session uses part of the day: morning, midday, then afternoon, and then night falls. If you press Escape to climb out of the creek early, the part of the day does not pass. You keep the pans you still have strength for, and can pan again, eat, rest or sell first.
 

@@ -6,6 +6,7 @@ Every pan tires you a little more, so a day of twelve pans leaves you worn out b
 In a menu, a letter that starts only one item chooses it right away. Choosing a panning spot works the same way. Quit and the delete confirmation still need Enter.
 F8 opens the settings and F9 opens learn game sounds from anywhere in the game, and Escape takes you back to where you were.
 The game holds on to the keyboard focus for longer after an update.
+The main menu has "Reset a character to the beginning," which keeps her name, gender and stats and starts everything else over, with the opening story again.
 
 VERSION 0.15.0
 Tiredness: panning tires you, and a tired character is weaker, but nothing ever stops you from working. Sit in the shade to rest, or eat, drink or sleep.
