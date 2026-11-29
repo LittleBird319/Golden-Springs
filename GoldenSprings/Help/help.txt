@@ -33,12 +33,18 @@ Control with Page Up or Page Down: music volume.
 Alt with Page Up or Page Down: background sound volume.
 
 STARTING A CHARACTER OVER
-In the main menu, "Reset a character to the beginning" starts a character over. Her name, gender and stats stay, but her money, gold, points, tools, places and days all go, and the opening story plays again. It asks you to confirm first.
+In the main menu, "Reset a character to the beginning" starts a character over. Her name and gender stay. Her stats go back to zero, and you roll them again or press P for an even split. Her money, gold, points, tools, places and days all go, and the opening story plays again. It asks you to confirm first.
 
 PLAYING
 You start at the creek. In town, choose "Work the creek, panning for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is. A swish of water plays, then glints: the more glints you hear, the richer the spot. In Settings you can choose sound and speech, sound only, or speech only for the test scoop. Each session uses part of the day: morning, midday, then afternoon, and then night falls. If you press Escape to climb out of the creek early, the part of the day does not pass. You keep the pans you still have strength for, and can pan again, eat, rest or sell first.
 
 Sell your gold to Ezra Penny at the assayer's office. Eat at Widow Bell's boarding house or from bread and bacon in your pack. Drink from the creek for free. Buy better tools from Hattie Mercer at the general store. Talk to people in town. They tell you things worth knowing.
+
+PANNING BY EAR
+Each nugget, flake or sandy pan sounds to your left, straight ahead, or to your right, so you can play by ear. In Settings you can turn that placement off. How-to hints, such as how to pan, are spoken while you are new, and stop by themselves once you reach panning level 3. You can also turn them off in Settings. Settings can also check for a new version each time the game starts. That is off unless you turn it on, and it only tells you. You still choose when to install.
+
+MINING
+At panning level 5 the rock face opens up, and Hattie Mercer sells a miner's pick for 4 dollars. You also need Strength 8. In town, choose "Work the rock face with a pick." Each swing tires you twice as much as a pan, but a find is bigger.
 
 PRACTICE BOOST
 Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. The boost raises the points you earn, your chance of finding gold, and the size of your finds. At the limit you unlock auto pan: while panning, press A and you pan all your remaining pans at once. L tells you how close you are.
@@ -52,7 +58,7 @@ RESTING
 In town, "Sit in the shade and rest a while" gives back some of your strength. It costs a little hunger and thirst, and no time of day. A meal, bread and bacon, and a drink from the creek also take the edge off tiredness. A full night's sleep restores you completely.
 
 SLEEP
-When the afternoon session ends, night falls and you sleep. A soft snore plays with crickets and the creek far off, for about half a minute. Press P to pause the scene, and nothing is lost while it is paused. Press Escape to skip it. Skipping costs you nothing: you still wake rested, and your stats still rise in the morning.
+When the afternoon session ends, night falls and you sleep. Before you sleep, you choose where. A bed at Widow Bell's boarding house costs 50 cents and makes you grow one and a half times as much overnight. Sleeping rough by the creek is free and is never penalized, but you rest less well, and now and then the creek rises in the night and halves your growth. Later there will be thieves and claim jumpers too. Then a snore plays with crickets, for about half a minute, and a rooster and birds wake you. Press P to pause the scene, and nothing is lost while it is paused. Press Escape to skip it. Skipping costs you nothing: you still wake rested, and your stats still rise in the morning.
 
 STATS
 Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you a better price for your gold.

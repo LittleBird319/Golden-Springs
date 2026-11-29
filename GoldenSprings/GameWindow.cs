@@ -36,6 +36,7 @@ public sealed class GameWindow : Form
         Shown += (_, _) =>
         {
             ShowMainMenu();
+            if (_settings.AutoCheckUpdates) _ = QuietUpdateCheck();
             // After an update the installer is still closing when the game starts, and Windows won't hand
             // focus to a window that starts in the background. Keep asking until it works (or for 15 seconds).
             var retry = new System.Windows.Forms.Timer { Interval = 300 };
@@ -555,6 +556,19 @@ public sealed class GameWindow : Form
         _character = character;
         SaveStore.Save(character); // saved now, so closing during the opening never loses the character
         StartOpening(character);
+    }
+
+    /// <summary>Runs at start-up when the player has turned on automatic checking. It only tells them; installing stays their choice.</summary>
+    private async Task QuietUpdateCheck()
+    {
+        try
+        {
+            await Task.Delay(4000);
+            var update = await Updater.CheckAsync();
+            if (update != null && !_inWorld && !_inOpening)
+                _speech.Speak($"Version {Updater.Describe(update.Version)} is available. Choose Check for updates in the main menu to install it.");
+        }
+        catch (Exception) { /* offline or GitHub is busy: stay quiet */ }
     }
 
     private async void CheckForUpdates()

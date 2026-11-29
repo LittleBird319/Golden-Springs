@@ -10,4 +10,6 @@
 
 - pan-swirl, find-nugget, find-flake, find-sand, cheer-female, sigh-female, cheer-male, sigh-male, eat, drink: made with Eleven Labs sound effects, then trimmed and levelled.
 
-- snore-male.wav: "Man Snoring" by Joseph Sardin, BigSoundBank.com (S0170), CC0, levelled. snore-female.wav is the same recording raised in pitch (temporary until a woman's snore is made).
+- snore-male.wav: "Man Snoring" by Joseph Sardin, BigSoundBank.com (S0170), CC0, levelled. The night loops mix it with quiet crickets.
+
+- snore-female.wav (woman's snore), the crickets under both snores, the rooster and birds in morning.wav, wade-in.wav and wade-out.wav: made with Eleven Labs sound effects, then trimmed and levelled. Free recordings for these could not be downloaded, so they were generated.

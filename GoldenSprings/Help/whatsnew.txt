@@ -1,5 +1,14 @@
 WHAT'S NEW
 
+VERSION 0.17.0
+Resetting a character now sets her stats back to zero. You roll again, or press P for an even split.
+Each find now sounds to your left, straight ahead, or to your right, so you can play by ear. You can turn that off in Settings.
+How-to hints can be turned off in Settings, and stop by themselves once you reach panning level 3.
+Settings can check for updates when the game starts. It is off by default and only tells you.
+Real sounds: wading into the creek, climbing out, a real man's snore with crickets, and a rooster and birds in the morning.
+Beds: at night you can pay 50 cents for a bed at the boarding house, which gives one and a half times as much overnight growth. Sleeping rough is free and never penalized, but the creek may rise and halve your growth.
+Mining: at panning level 5, with Strength 8 and a miner's pick from the general store, you can work the rock face for bigger finds.
+
 VERSION 0.16.0
 Pressing Escape to climb out of the creek early no longer moves the day on. You keep your remaining pans and can pan again.
 Every pan tires you a little more, so a day of twelve pans leaves you worn out by night. Tiredness has finer words: fresh, a little winded, tired, very tired, worn out.

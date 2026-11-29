@@ -42,7 +42,10 @@ public sealed class Settings
     /// <summary>Music on or off (F7).</summary>
     public bool MusicOn { get; set; } = true;
 
-    /// <summary>Place sounds to the left, centre or right (the creek, finds, wading). On by default.</summary>
+    /// <summary>Look for a new version when the game starts, and say so if there is one. Off by default; the player still chooses when to install.</summary>
+    public bool AutoCheckUpdates { get; set; } = false;
+
+    /// <summary>Place each find (nugget, flake, sand) to the left, centre or right. On by default.</summary>
     public bool SoundPanning { get; set; } = true;
 
     /// <summary>Speak how-to hints (how to pan, what keys do). They also fade out by themselves as she gains experience.</summary>

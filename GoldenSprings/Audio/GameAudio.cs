@@ -27,19 +27,11 @@ public sealed class GameAudio : IDisposable
     /// <summary>Where the scene is: -1 hard left, 0 centre, 1 hard right. Sounds that belong to a place in the scene use it.</summary>
     public float ScenePan { get; set; }
 
-    /// <summary>Moves the scene left or right. A background sound that is already playing is restarted so it moves too.</summary>
-    public void SetScenePan(float pan)
-    {
-        if (Math.Abs(ScenePan - pan) < 0.001f) return;
-        ScenePan = pan;
-        var playing = _ambName;
-        if (playing == null) return;
-        StopAmbient(fade: false);
-        PlayAmbient(playing);
-    }
+    /// <summary>Sets where the next finds sound: -1 left, 0 centre, 1 right.</summary>
+    public void SetScenePan(float pan) => ScenePan = pan;
 
     private static bool IsPositional(string name) =>
-        name is "creek" or "pan-swirl" or "find-nugget" or "find-flake" or "find-sand" or "wade-in" or "wade-out" || name.StartsWith("test-scoop");
+        name is "find-nugget" or "find-flake" or "find-sand";
 
     /// <summary>Wraps a source so it sits left or right when panning is on; centre sounds are left alone.</summary>
     private ISampleProvider Place(ISampleProvider source, string name)

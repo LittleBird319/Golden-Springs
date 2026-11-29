@@ -79,7 +79,6 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         switch (key)
         {
             case Keys.T:
-                _speech.SetScenePan(_spots[_spotIndex].Pan);
                 var (text, level) = Rules.TestPan(_character, _spots[_spotIndex], _rng);
                 _lastText = text;
                 var mode = _settings.ScoopFeedback;
@@ -116,7 +115,6 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         _lastText = ShowHints
             ? $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {Say.Count(_pansLeft, "pan")}. Press Enter to pan, or Escape to stop early."
             : $"{_spot.Name}. {Say.Count(_pansLeft, "pan")}.";
-        _speech.SetScenePan(_spot.Pan);
         _speech.LeadWith("wade-in");
         _speech.PlayAmbient("creek");
         _speech.Speak(_lastText);
@@ -168,6 +166,8 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     {
         _pansLeft--;
         Rules.Tire(_character);
+        // Each find lands somewhere different in the pan: to her left, straight ahead, or to her right.
+        _speech.SetScenePan(_rng.Next(3) switch { 0 => -0.8f, 1 => 0f, _ => 0.8f });
         string result;
         string[] sounds;
         int kind;

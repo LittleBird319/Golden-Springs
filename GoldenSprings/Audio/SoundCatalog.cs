@@ -25,9 +25,11 @@ public static class SoundCatalog
         new("sigh-male", "Male sigh", "A tired, disappointed sigh from a man. It plays after a pan with no gold, if your character is a man."),
         new("eat", "Eating", "Chewing and swallowing. You hear this when you eat a meal or bread and bacon."),
         new("drink", "Drinking", "Gulping cold creek water. You hear this when you drink from the creek."),
-        new("snore-female", "Sleeping, woman", "A slow, steady snore. It loops while a woman sleeps at night.", Ambient: true),
-        new("snore-male", "Sleeping, man", "A deep, slow snore. It loops while a man sleeps at night.", Ambient: true),
-        new("morning", "Morning", "Birds greeting the day. You hear this when you wake up."),
+        new("snore-female", "Sleeping, woman", "A slow, steady snore with crickets. It loops while a woman sleeps at night.", Ambient: true),
+        new("snore-male", "Sleeping, man", "A deep, slow snore with crickets. It loops while a man sleeps at night.", Ambient: true),
+        new("morning", "Morning", "A rooster crows and birds sing. You hear this when you wake up."),
+        new("wade-in", "Wading in", "Boots splashing into the creek. You hear this when you start panning."),
+        new("wade-out", "Climbing out", "Dripping boots climbing out of the creek. You hear this when you stop panning."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };
 }

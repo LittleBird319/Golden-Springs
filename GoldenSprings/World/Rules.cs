@@ -17,24 +17,24 @@ public static class Rules
     public const int DrinkFatigueRelief = 5;
     public const int MaxStat = 20;
     public const int BedCents = 50;
-    /// <summary>Overnight stat effort kept, in percent of the day's effort: a bed adds half again, a night soaked by a flood halves it.</summary>
+    /// <summary>Overnight stat effort kept, in percent of the day's effort: a bed gives one and a half times as much, a night soaked by a flood gives half.</summary>
     public const int BedEffortPercent = 150, FloodEffortPercent = 50;
     public const int FloodChancePercent = 10;
     public const int ProgressEffort = 5;
     public static readonly string[] DayParts = { "morning", "midday", "afternoon" };
 
-    public sealed record Spot(string Name, string Description, int MinGrains, int MaxGrains, int ChanceBonusPercent, float Pan = 0f);
+    public sealed record Spot(string Name, string Description, int MinGrains, int MaxGrains, int ChanceBonusPercent);
 
     public static readonly Spot[] Spots =
     {
-        new("Shallows", "Easy, sandy water near the bank. Small flecks, but they turn up often.", 2, 6, 10, -0.6f),
-        new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 11, 0, 0f),
-        new("Rocky gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10, 0.6f),
+        new("Shallows", "Easy, sandy water near the bank. Small flecks, but they turn up often.", 2, 6, 10),
+        new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 11, 0),
+        new("Rocky gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10),
     };
 
     /// <summary>The spots she can pan. Her own claim joins the list once she has staked one.</summary>
     public static Spot[] SpotsFor(Character c) => Gear.Has(c, Gear.Claim)
-        ? Spots.Append(new Spot("Your claim", "Your own staked ground, recorded in Ezra Penny's book. Nobody else pans here.", 5, 16, 5, 0.3f)).ToArray()
+        ? Spots.Append(new Spot("Your claim", "Your own staked ground, recorded in Ezra Penny's book. Nobody else pans here.", 5, 16, 5)).ToArray()
         : Spots;
 
     public const int MiningLevel = 5;
