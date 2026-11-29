@@ -55,6 +55,53 @@ public static class Rules
             : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}";
     }
 
+    /// <summary>
+    /// How much she can carry, in pounds. Army guidance is about 30 percent of body weight for a long day on foot, which is
+    /// about 40 pounds for an average woman, so an average Strength of 5 gives 40 and each point adds 2.
+    /// </summary>
+    public static double CarryLimitLb(Character c) => 30 + 2 * c.Stats.Values[0];
+
+    /// <summary>A grain is 1/7000 of a pound, so gold dust weighs next to nothing.</summary>
+    public static double GoldWeightLb(int grains) => grains / 7000.0;
+
+    /// <summary>Everything she carries, with weights. Boots and clothes are worn, so they do not count.</summary>
+    public static List<(string Name, double Lb)> CarriedItems(Character c)
+    {
+        var list = new List<(string, double)>();
+        foreach (var item in Gear.ForSale)
+        {
+            if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim) continue;
+            list.Add((item.Name, item.WeightLb));
+        }
+        if (c.Provisions > 0) list.Add((c.Provisions == 1 ? "1 bread and bacon" : $"{c.Provisions} bread and bacon", c.Provisions * Gear.ProvisionWeightLb));
+        if (c.GoldGrains > 0) list.Add(($"gold, {SpokenGold(c.GoldGrains)}", GoldWeightLb(c.GoldGrains)));
+        return list;
+    }
+
+    public static double CarriedLb(Character c) => CarriedItems(c).Sum(i => i.Lb);
+
+    public static string SpokenPounds(double lb)
+    {
+        if (lb <= 0) return "weighs nothing";
+        if (lb < 0.1) return "less than a tenth of a pound";
+        double r = Math.Round(lb, 1);
+        return r == 1 ? "1 pound" : $"{r:0.#} pounds";
+    }
+
+    /// <summary>The short line for the I key.</summary>
+    public static string CarryingLine(Character c)
+    {
+        var items = CarriedItems(c);
+        var limit = CarryLimitLb(c);
+        var weight = Math.Round(CarriedLb(c), 1);
+        string load = $"{weight:0.#} of {limit:0.#} pounds";
+        return items.Count == 0 ? $"You are carrying nothing, 0 of {limit:0.#} pounds."
+            : $"You are carrying {load}: {string.Join(", ", items.Select(i => i.Name.ToLowerInvariant()))}.";
+    }
+
+    public static string WearingText(Character c) =>
+        "Wearing: " + (Gear.Has(c, Gear.Boots) ? "stout dry boots and " : "") + "plain work clothes. Worn things do not count toward what you carry.";
+
     public const int MiningLevel = 5;
     public const int MiningStrength = 8;
     public static bool MiningUnlocked(Character c) => PanningLevel(c) >= MiningLevel;

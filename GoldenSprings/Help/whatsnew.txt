@@ -1,6 +1,7 @@
 WHAT'S NEW
 
 VERSION 0.17.1
+Everything now has a weight, and stores say it with the price. You can carry 30 pounds plus 2 for each point of Strength. Press I for a short line about what you carry, and Control plus I for a menu with each weight.
 Gold that does not fit in your poke now stays in the creek, up to 300 grains, and you can gather it in town once you have room. It takes no pan, no time and no strength.
 The help now has a section on updating, with what to do if a notification takes the keyboard away from the game.
 

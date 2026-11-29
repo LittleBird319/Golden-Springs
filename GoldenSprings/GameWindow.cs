@@ -395,10 +395,10 @@ public sealed class GameWindow : Form
             if (Gear.Has(c, item.Id)) continue;
             if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
             var picked = item;
-            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}. {item.Description}", () => BuyGear(picked)));
+            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}, {Rules.SpokenPounds(item.WeightLb)}. {item.Description}", () => BuyGear(picked)));
         }
         if (c.Provisions < Gear.MaxProvisions)
-            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger anywhere in town. You carry {c.Provisions}.", BuyProvisions));
+            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger anywhere in town. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
         items.Add(("Walk out of the store", () => ShowGameMenu("You step back out onto the road")));
         Go(new MenuScreen(_speech, $"{message}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
             () => ShowGameMenu("You step back out onto the road")));
@@ -410,6 +410,11 @@ public sealed class GameWindow : Form
         if (c.MoneyCents < item.Cents)
         {
             ShowStore($"Hattie shakes her head. You can't afford the {item.Name.ToLowerInvariant()} yet");
+            return;
+        }
+        if (Rules.CarriedLb(c) + item.WeightLb > Rules.CarryLimitLb(c))
+        {
+            ShowStore($"That is too heavy for you to carry right now. You carry {Rules.CarriedLb(c):0.#} of {Rules.CarryLimitLb(c):0.#} pounds, and the {item.Name.ToLowerInvariant()} {Rules.SpokenPounds(item.WeightLb)}");
             return;
         }
         c.MoneyCents -= item.Cents;
@@ -427,6 +432,11 @@ public sealed class GameWindow : Form
         if (c.MoneyCents < Gear.ProvisionCents)
         {
             ShowStore("You can't afford that yet");
+            return;
+        }
+        if (Rules.CarriedLb(c) + Gear.ProvisionWeightLb > Rules.CarryLimitLb(c))
+        {
+            ShowStore("You can't carry any more right now");
             return;
         }
         c.MoneyCents -= Gear.ProvisionCents;
@@ -478,6 +488,21 @@ public sealed class GameWindow : Form
                 else ShowGameMenu(summary);
             },
             () => ShowGameMenu("You decide not to pan just yet")));
+    }
+
+    /// <summary>Ctrl+I: everything she carries and wears, with weights. Escape returns to where she was.</summary>
+    private void ShowInventory()
+    {
+        var c = _character!;
+        var back = _screen;
+        var items = new List<(string, Action)>();
+        foreach (var (name, lb) in Rules.CarriedItems(c))
+            items.Add(($"{name}, {Rules.SpokenPounds(lb)}", () => { }));
+        items.Add((Rules.WearingText(c), () => { }));
+        items.Add(("Back to the game", () => { _screen = back; _speech.Speak("Back to the game."); }));
+        Go(new MenuScreen(_speech,
+            $"Inventory. You carry {Math.Round(Rules.CarriedLb(c), 1):0.#} of {Rules.CarryLimitLb(c):0.#} pounds. Escape goes back",
+            items, () => { _screen = back; _speech.Speak("Back to the game."); }, instantLetters: false));
     }
 
     private void StartMining()
@@ -787,6 +812,13 @@ public sealed class GameWindow : Form
         {
             e.Handled = e.SuppressKeyPress = true;
             ToggleSound(e.KeyCode);
+            return;
+        }
+        if (e.KeyCode == Keys.I && !e.Alt && !e.Shift && _inWorld && _character != null && _screen is not SleepScreen)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            if (e.Control) ShowInventory();
+            else _speech.Speak(Rules.CarryingLine(_character));
             return;
         }
         if (!e.Control && !e.Alt && !e.Shift && _inWorld && _character != null

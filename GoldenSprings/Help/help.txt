@@ -43,6 +43,9 @@ You start at the creek. In town, choose "Work the creek, panning for gold." Pick
 
 Sell your gold to Ezra Penny at the assayer's office. Eat at Widow Bell's boarding house or from bread and bacon in your pack. Drink from the creek for free. Buy better tools from Hattie Mercer at the general store. Talk to people in town. They tell you things worth knowing.
 
+WHAT YOU CARRY
+Everything has a weight, and a store tells you the weight with the price. You can carry 30 pounds plus 2 for each point of Strength, so an average Strength of 5 is 40 pounds. Boots and clothes are worn, so they don't count. Gold dust weighs almost nothing: 7,000 grains make one pound. Press I for a short line, such as "You are carrying 8 of 40 pounds: tin gold pan, shovel." Press Control plus I for a menu listing each thing with its weight and what you are wearing. Escape goes back. If something is too heavy, a store won't sell it to you until you are stronger.
+
 PANNING BY EAR
 Each nugget, flake or sandy pan sounds to your left, straight ahead, or to your right, so you can play by ear. In Settings you can turn that placement off. How-to hints, such as how to pan, are spoken while you are new, and stop by themselves once you reach panning level 3. You can also turn them off in Settings. Settings can also check for a new version each time the game starts. That is off unless you turn it on, and it only tells you. You still choose when to install.
 
