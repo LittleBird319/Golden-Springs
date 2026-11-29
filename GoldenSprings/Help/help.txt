@@ -52,7 +52,7 @@ At panning level 5 the rock face opens up, and Hattie Mercer sells a miner's pic
 PRACTICE BOOST
 Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. The boost raises the points you earn, your chance of finding gold, and the size of your finds. At the limit you unlock auto pan: while panning, press A and you pan all your remaining pans at once. L tells you how close you are.
 
-Your poke only holds so much gold, so sell it before it is full. Your money stays in your pocket.
+Your poke only holds so much gold, so sell it before it is full. Gold that does not fit stays in the creek, up to 300 grains. Once you have sold some gold and have room, choose "Gather the gold you left in the creek" in town. It takes no pan, no time and no strength. Your money stays in your pocket.
 
 HUNGER, THIRST AND TIREDNESS
 They build up as you work, and every pan tires you a little. Four pans in each of three sessions leaves a character with average Endurance worn out by night. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Weaker stats mean fewer pans and less gold. Nothing ever stops you from working, so you decide when to rest.

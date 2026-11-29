@@ -83,6 +83,9 @@ public sealed class Character
     /// <summary>Bread and bacon she carries, which she can eat anywhere in town.</summary>
     public int Provisions { get; set; }
 
+    /// <summary>Grains of gold she found but could not fit in her poke. They stay at the creek until she gathers them.</summary>
+    public int LeftInCreek { get; set; }
+
     /// <summary>How many grains of gold dust her poke (a small leather pouch) holds.</summary>
     public int PokeCapacityGrains { get; set; } = 100;
 

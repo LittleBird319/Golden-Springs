@@ -329,6 +329,13 @@ public sealed class GameWindow : Form
         {
             ("Work the creek, panning for gold", StartPanning),
         };
+        if (c.LeftInCreek > 0 && Rules.PokeRoom(c) > 0)
+            items.Add((Rules.GatherText(c), () =>
+            {
+                var said = Rules.Gather(c);
+                SaveStore.Save(c);
+                ShowGameMenu(said);
+            }));
         if (Rules.MiningUnlocked(c))
             items.Add(("Work the rock face with a pick", StartMining));
         if (c.Knows(Place.BoardingHouse))

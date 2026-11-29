@@ -221,9 +221,13 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         if (kept > 0) _finds++;
         var text = $"You find {Rules.SpokenGold(grains)}.";
         if (kept < grains)
+        {
+            // What does not fit stays where she found it. She can gather it once there is room, without panning again.
+            _character.LeftInCreek = Math.Min(Rules.MaxLeftInCreek, _character.LeftInCreek + (grains - kept));
             text += kept == 0
-                ? " Your poke is full, so you have to leave it in the creek."
-                : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)} and leave the rest in the creek.";
+                ? " Your poke is full, so the gold stays in the creek for you to gather later."
+                : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)} and the rest stays in the creek for you to gather later.";
+        }
         return text;
     }
 

@@ -37,6 +37,24 @@ public static class Rules
         ? Spots.Append(new Spot("Your claim", "Your own staked ground, recorded in Ezra Penny's book. Nobody else pans here.", 5, 16, 5)).ToArray()
         : Spots;
 
+    /// <summary>The most gold that can lie waiting at the creek. Anything more than this washes away downstream.</summary>
+    public const int MaxLeftInCreek = 300;
+
+    public static string GatherText(Character c) =>
+        $"Gather the gold you left in the creek, {SpokenGold(c.LeftInCreek)}";
+
+    /// <summary>Moves the gold left at the creek into her poke, as much as fits. Returns what to say.</summary>
+    public static string Gather(Character c)
+    {
+        int take = Math.Min(c.LeftInCreek, PokeRoom(c));
+        if (take <= 0) return "Your poke is full. Sell some gold first.";
+        c.GoldGrains += take;
+        c.LeftInCreek -= take;
+        return c.LeftInCreek > 0
+            ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInCreek)} still waits in the creek. {PokeText(c)}"
+            : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}";
+    }
+
     public const int MiningLevel = 5;
     public const int MiningStrength = 8;
     public static bool MiningUnlocked(Character c) => PanningLevel(c) >= MiningLevel;
