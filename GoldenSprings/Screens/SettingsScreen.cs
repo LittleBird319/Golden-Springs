@@ -40,6 +40,9 @@ public sealed class SettingsScreen : IScreen
             ("How-to hints",
                 () => _settings.HintsOn ? "on, they fade out as you gain experience" : "off, no how-to hints are spoken",
                 () => _settings.HintsOn = !_settings.HintsOn, null),
+            ("Character voices",
+                () => _settings.CharacterVoices ? "on, you hear Dusty and Tom speak" : "off, their words are spoken by your screen reader or the Windows voice",
+                () => _settings.CharacterVoices = !_settings.CharacterVoices, null),
             ("Test scoop, T",
                 () => _settings.ScoopFeedback switch
                 {

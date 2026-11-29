@@ -73,6 +73,7 @@ public static class Rules
             if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim) continue;
             list.Add((item.Name, item.WeightLb));
         }
+        if (c.Logs > 0) list.Add((c.Logs == 1 ? "1 log" : $"{c.Logs} logs", c.Logs * LogWeightLb));
         if (c.Provisions > 0) list.Add((c.Provisions == 1 ? "1 bread and bacon" : $"{c.Provisions} bread and bacon", c.Provisions * Gear.ProvisionWeightLb));
         if (c.GoldGrains > 0) list.Add(($"gold, {SpokenGold(c.GoldGrains)}", GoldWeightLb(c.GoldGrains)));
         return list;
@@ -115,6 +116,24 @@ public static class Rules
         if (c.Stats.Values[0] < MiningStrength) return $"You are not strong enough to swing a pick yet. You need Strength {MiningStrength}, and you have {c.Stats.Values[0]}.";
         return "";
     }
+
+    // ---- Woodcutting
+
+    public const string WoodcuttingSkill = "woodcutting";
+    public const double LogWeightLb = 8;
+    public const int LogCents = 20;
+    public const int PointsPerWoodLevel = 25;
+
+    public static int WoodcuttingLevel(Character c) => 1 + c.WoodcuttingPoints / PointsPerWoodLevel;
+
+    /// <summary>How many axe blows a tree takes before it falls. Better woodcutters need fewer.</summary>
+    public static int HitsPerTree(Character c) => Math.Max(3, 6 - (WoodcuttingLevel(c) - 1) / 2);
+
+    public static int ChopSwingsPerSession(Character c) => 8 + Effective(c).Endurance / 2 + (Gear.Has(c, Gear.Boots) ? 1 : 0);
+
+    public static int ChopChance(Character c) => Math.Clamp(40 + 3 * Effective(c).Strength + 3 * (WoodcuttingLevel(c) - 1), 25, 92);
+
+    public static string[] Directions = { "north", "east", "south", "west" };
 
     public static int SwingsPerSession(Character c) => Math.Max(3, PansPerSession(c) - 1);
 

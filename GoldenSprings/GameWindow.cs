@@ -24,6 +24,9 @@ public sealed class GameWindow : Form
     private bool _inTown;
     private bool _paused;
 
+    /// <summary>How many windows (history, help, read) are open. The game clock stands still while any is.</summary>
+    private int _dialogsOpen;
+
     public GameWindow()
     {
         _audio = new GameAudio(_settings);
@@ -288,7 +291,7 @@ public sealed class GameWindow : Form
 
     private void BeginSleepScene(string before)
     {
-        Go(new SleepScreen(_speech, _character!, before, () => _paused, report => ShowGameMenu(report)));
+        Go(new SleepScreen(_speech, _character!, before, () => _paused || _dialogsOpen > 0, report => ShowGameMenu(report)));
     }
 
     private void RestAwhile()
@@ -338,6 +341,12 @@ public sealed class GameWindow : Form
             }));
         if (Rules.MiningUnlocked(c))
             items.Add(("Work the rock face with a pick", StartMining));
+        if (Gear.Has(c, Gear.Axe) && !c.Skills.Contains(Rules.WoodcuttingSkill))
+            items.Add(("Ask Dusty to show you how to swing your axe", AxeLesson));
+        if (c.Skills.Contains(Rules.WoodcuttingSkill))
+            items.Add(("Chop wood at the woodlot", StartChopping));
+        if (c.Logs > 0 && c.Knows(Place.Sawmill))
+            items.Add(($"Sell your logs to Tom Ashby at the sawmill, {Say.Count(c.Logs, "log")}", SellLogs));
         if (c.Knows(Place.BoardingHouse))
             items.Add(($"Eat a plain meal at the boarding house, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal));
         if (c.Provisions > 0)
@@ -348,7 +357,11 @@ public sealed class GameWindow : Form
         if (c.GoldGrains > 0 && c.Knows(Place.Assayer))
             items.Add(($"Sell your gold at the assayer's office, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
         if (c.Knows(Place.GeneralStore))
-            items.Add(("Visit Hattie Mercer's general store", () => ShowStore("You step into Hattie Mercer's general store")));
+            items.Add(("Visit Hattie Mercer's general store", () =>
+            {
+                _speech.LeadWith("door-open");
+                ShowStore("You step into Hattie Mercer's general store");
+            }));
         if (c.Knows(Place.Assayer) && c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
         items.Add(("Talk to someone", ShowPeopleMenu));
@@ -383,7 +396,64 @@ public sealed class GameWindow : Form
             Rules.AddEffort(c, 3, 1); // and talking with people is practice for her Charm
         }
         SaveStore.Save(c);
-        ShowGameMenu(text);
+        var spoken = PlayVoice(text);
+        ShowGameMenu(spoken.Length > 0 ? spoken : "Back in town");
+    }
+
+    /// <summary>
+    /// If the text starts with a line Dusty or Tom has a recording for, queues the recording to play first and returns
+    /// what is still left to say. With character voices off, or no sound, the whole text comes back to be spoken.
+    /// </summary>
+    private string PlayVoice(string text)
+    {
+        var (file, rest) = VoiceLines.Split(text);
+        if (file == null || !_settings.CharacterVoices || !_audio.EffectsOn || !_audio.Exists(file)) return text;
+        _speech.Note(text);
+        _speech.AlsoLeadWith(file);
+        return rest;
+    }
+
+    private void AxeLesson()
+    {
+        var c = _character!;
+        c.Skills.Add(Rules.WoodcuttingSkill);
+        c.Heard.Add("axe-lesson");
+        Rules.AddEffort(c, 2, 3);
+        SaveStore.Save(c);
+        var spoken = PlayVoice(VoiceLines.DustyAxeLesson +
+            " Dusty walks you through your first swings, and you learn woodcutting. At the woodlot, press Enter to swing and listen to the tree. A log is heavy, so mind how much you can carry.");
+        ShowGameMenu(spoken);
+    }
+
+    private void StartChopping()
+    {
+        var c = _character!;
+        if (Rules.CarriedLb(c) + Rules.LogWeightLb > Rules.CarryLimitLb(c))
+        {
+            ShowGameMenu("You can't carry another log right now. Sell the ones you have first");
+            return;
+        }
+        _inTown = false;
+        Go(new ChoppingScreen(_speech, _settings, c, summary =>
+        {
+            SaveStore.Save(c);
+            if (c.SleepPending) StartSleep(summary);
+            else ShowGameMenu(summary);
+        }));
+    }
+
+    private void SellLogs()
+    {
+        var c = _character!;
+        var count = c.Logs;
+        var cents = count * Rules.LogCents;
+        c.Logs = 0;
+        c.MoneyCents += cents;
+        Rules.AddEffort(c, 3, 2); // dealing fairly with a sawyer is practice for her Charm
+        SaveStore.Save(c);
+        _speech.LeadWith("door-open");
+        var spoken = PlayVoice($"{VoiceLines.TomLogs} Tom Ashby counts {Say.Count(count, "log")} twice and pays you {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}.");
+        ShowGameMenu(spoken);
     }
 
     private void ShowStore(string message)
@@ -399,9 +469,9 @@ public sealed class GameWindow : Form
         }
         if (c.Provisions < Gear.MaxProvisions)
             items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger anywhere in town. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
-        items.Add(("Walk out of the store", () => ShowGameMenu("You step back out onto the road")));
+        items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         Go(new MenuScreen(_speech, $"{message}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
-            () => ShowGameMenu("You step back out onto the road")));
+            () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
     }
 
     private void BuyGear(Gear.Item item)
@@ -531,7 +601,7 @@ public sealed class GameWindow : Form
         c.MoneyCents -= Rules.MealCents;
         c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
-        _speech.LeadWith("eat");
+        _speech.LeadWith("door-open", "eat");
         SaveStore.Save(c);
         ShowGameMenu($"You eat a plain, hot meal at the boarding house and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
     }
@@ -556,7 +626,8 @@ public sealed class GameWindow : Form
         c.EarnedCents += cents;
         Rules.AddEffort(c, 3, 4); // haggling over the weight and price is practice at dealing with people
         var goal = Goals.Advance(c);
-        if (goal.Length > 0) _speech.LeadWith("goal-chime");
+        _speech.LeadWith("door-open");
+        if (goal.Length > 0) _speech.AlsoLeadWith("goal-chime");
         var gathered = _settings.AutoGatherGold && c.LeftInCreek > 0 ? " " + Rules.Gather(c) : "";
         SaveStore.Save(c);
         ShowGameMenu($"At the assayer's office, Ezra Penny weighs your gold twice and buys {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}{gathered}".Trim());
@@ -645,8 +716,16 @@ public sealed class GameWindow : Form
         }
         _speech.Stop();
         using var window = new TextWindow("Read", text);
-        window.ShowDialog(this);
+        ShowModal(window);
         _speech.Speak("Back to the game.");
+    }
+
+    /// <summary>Opens a window over the game. Anything running on the clock waits until it closes.</summary>
+    private void ShowModal(Form form)
+    {
+        _dialogsOpen++;
+        try { form.ShowDialog(this); }
+        finally { _dialogsOpen--; }
     }
 
     private void ShowHelpMenu()
@@ -654,7 +733,7 @@ public sealed class GameWindow : Form
         _speech.Stop();
         _speech.Speak("Help. Up and Down choose a topic, Enter opens it, Escape closes.");
         using var dialog = new HelpDialog();
-        dialog.ShowDialog(this);
+        ShowModal(dialog);
         _speech.Speak("Back to the game.");
     }
 
@@ -663,7 +742,7 @@ public sealed class GameWindow : Form
         var t = HelpDialog.Topics[topic];
         _speech.Stop();
         using var window = new TextWindow(t.Title, HelpDialog.Load(t.File));
-        window.ShowDialog(this);
+        ShowModal(window);
         _speech.Speak("Back to the game.");
     }
 
@@ -679,7 +758,7 @@ public sealed class GameWindow : Form
         _speech.Stop();
         var text = string.Join("\n\n", items.Reverse());
         using var window = new TextWindow("History, newest first", text);
-        window.ShowDialog(this);
+        ShowModal(window);
         _speech.Speak("Back to the game.");
     }
 

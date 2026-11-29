@@ -1,5 +1,12 @@
 WHAT'S NEW
 
+VERSION 0.18.0
+Woodcutting. Buy a felling axe at the general store for 2 dollars, then ask Dusty to show you how to swing it. Chop wood at the woodlot: press Enter to swing, and listen to the tree weaken. Each log weighs 8 pounds, so your carrying limit decides how many you can bring home.
+Tom Ashby's sawmill. Once you have learned woodcutting, Dusty tells you where the sawmill is. Tom buys logs for 20 cents each, and he has things to say.
+Dusty and Tom now speak in their own voices. You can turn that off in Settings, and their words are spoken by your screen reader instead.
+Doors creak open and shut when you step into the general store, the boarding house and the assayer's office.
+The sleep scene now waits while the history, help or read window is open.
+
 VERSION 0.17.1
 Everything now has a weight, and stores say it with the price. You can carry 30 pounds plus 2 for each point of Strength. Press I for a short line about what you carry, and Control plus I for a menu with each weight.
 Gold that does not fit in your poke now stays in the creek, up to 300 grains, and you can gather it in town once you have room. It takes no pan, no time and no strength.

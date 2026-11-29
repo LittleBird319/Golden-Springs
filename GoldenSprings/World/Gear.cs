@@ -13,6 +13,7 @@ public static class Gear
     public const string Poke = "roomy-poke";
     public const string Claim = "claim";
     public const string Pick = "miners-pick";
+    public const string Axe = "felling-axe";
 
     public const double ProvisionWeightLb = 1;
     public const int ProvisionCents = 8;
@@ -26,6 +27,7 @@ public static class Gear
         new(Shovel, "Short digging shovel", 150, "Lets you work more gravel, so every find is two grains bigger.", 5),
         new(Boots, "Stout dry boots", 250, "Keep your feet dry and your legs steady, so you can make one more pan each session.", 3),
         new(Poke, "Roomier poke", 50, "A second pouch sewn onto your belt. Your poke carries one hundred grains more.", 0.1),
+        new(Axe, "Felling axe", 200, "A sharp, well-balanced axe for chopping wood. Dusty can show you how to swing it, and Tom Ashby at the sawmill buys the logs.", 5),
         new(Pick, "Miner's pick", 400, "A heavy iron pick for working the rock face above the creek. You need panning level 5 and Strength 8 to swing it well.", 5),
     };
 

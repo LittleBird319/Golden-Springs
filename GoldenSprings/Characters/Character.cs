@@ -92,6 +92,12 @@ public sealed class Character
     /// <summary>Nuggets found while panning, over her whole life. Every ten raises the panning boost.</summary>
     public int PanningNuggets { get; set; }
 
+    /// <summary>Logs she is carrying, cut at the woodlot and sold to Tom Ashby.</summary>
+    public int Logs { get; set; }
+
+    /// <summary>Experience with an axe. Every few points is a level.</summary>
+    public int WoodcuttingPoints { get; set; }
+
     /// <summary>Set once old panning points have been converted to the current point scale.</summary>
     public bool PointsMigrated { get; set; }
 
