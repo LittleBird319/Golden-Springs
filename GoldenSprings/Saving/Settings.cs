@@ -11,6 +11,16 @@ public enum SpeechOutput
     WindowsVoice,
 }
 
+public enum UpdateChecking
+{
+    /// <summary>Only when the player chooses Check for updates.</summary>
+    Off,
+    /// <summary>Look when the game starts, say a new version is out, and ask whether to install it.</summary>
+    TellAndAsk,
+    /// <summary>Look when the game starts and install a new version at once.</summary>
+    Automatic,
+}
+
 public enum ScoopFeedback
 {
     SoundAndSpeech,
@@ -42,8 +52,9 @@ public sealed class Settings
     /// <summary>Music on or off (F7).</summary>
     public bool MusicOn { get; set; } = true;
 
-    /// <summary>Look for a new version when the game starts, and say so if there is one. Off by default; the player still chooses when to install.</summary>
-    public bool AutoCheckUpdates { get; set; } = false;
+    /// <summary>Whether the game looks for a new version when it starts, and what it does about one. Off by default.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public UpdateChecking UpdateChecking { get; set; } = UpdateChecking.Off;
 
     /// <summary>After selling gold, gather any gold left at the creek straight away. Off by default.</summary>
     public bool AutoGatherGold { get; set; } = false;

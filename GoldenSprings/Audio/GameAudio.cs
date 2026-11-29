@@ -63,6 +63,18 @@ public sealed class GameAudio : IDisposable
         if (!_settings.MusicOn) StopMusic(fade: false);
     }
 
+    /// <summary>Notes a sound that could not play in Documents\Golden Springs\sound-problems.txt, so a silent sound can be tracked down.</summary>
+    private static void LogProblem(string text)
+    {
+        try
+        {
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Golden Springs");
+            Directory.CreateDirectory(folder);
+            File.AppendAllText(Path.Combine(folder, "sound-problems.txt"), $"{DateTime.Now:g} {text}{Environment.NewLine}");
+        }
+        catch (Exception) { /* never stop the game over a log */ }
+    }
+
     public bool Exists(string name) => Find(name) != null;
 
     /// <summary>Starts the sound effect and returns how long it lasts (zero if it can't be played).</summary>
@@ -143,7 +155,7 @@ public sealed class GameAudio : IDisposable
             _ambOutput.Play();
             _ambName = name;
         }
-        catch (Exception) { /* silent is fine */ }
+        catch (Exception ex) { LogProblem($"Background sound {name}: {ex.Message}"); }
     }
 
     /// <summary>Stops the background sound, fading it out over about a second and a half if asked.</summary>

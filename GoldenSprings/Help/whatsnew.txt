@@ -1,5 +1,12 @@
 WHAT'S NEW
 
+VERSION 0.17.2
+Updates when the game starts now has three choices: off, tell me and ask, or install automatically.
+Your poke now shows in the inventory.
+Choosing a bed no longer repeats what happened at the creek.
+The clock tells the hour, about 6 in the morning to about 6 in the evening, and moves when you climb out of the creek early. After the last session it says night.
+If a background sound cannot play, the game notes it in Documents, Golden Springs, sound-problems.txt.
+
 VERSION 0.17.1
 Everything now has a weight, and stores say it with the price. You can carry 30 pounds plus 2 for each point of Strength. Press I for a short line about what you carry, and Control plus I for a menu with each weight.
 Gold that does not fit in your poke now stays in the creek, up to 300 grains, and you can gather it in town once you have room. It takes no pan, no time and no strength.

@@ -42,8 +42,8 @@ public sealed class SleepScreen : IScreen, IReadableScreen
 
     public void Enter()
     {
-        _lastText = $"{_before} You wrap yourself in your blanket and drift off to sleep. " +
-                    "Press P to pause, or Escape to skip the sleep. Skipping costs you nothing.";
+        _lastText = ((_before.Length > 0 ? _before + " " : "") +
+                    "You lie down and drift off to sleep. Press P to pause, or Escape to skip the sleep. Skipping costs you nothing.");
         _speech.Speak(_lastText);
         _speech.PlayAmbient(_character.Gender == Gender.Female ? "snore-female" : "snore-male");
         _elapsedMs = 0;

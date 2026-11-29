@@ -28,9 +28,14 @@ public sealed class SettingsScreen : IScreen
             ("Speech output",
                 router.Describe,
                 () => _settings.SpeechOutput = (SpeechOutput)(((int)_settings.SpeechOutput + 1) % 3), null),
-            ("Check for updates when the game starts",
-                () => _settings.AutoCheckUpdates ? "on, you are told when a new version is out" : "off",
-                () => _settings.AutoCheckUpdates = !_settings.AutoCheckUpdates, null),
+            ("Updates when the game starts",
+                () => _settings.UpdateChecking switch
+                {
+                    UpdateChecking.TellAndAsk => "tell me when a new version is out and ask whether to install it",
+                    UpdateChecking.Automatic => "install a new version automatically",
+                    _ => "off, only when you choose Check for updates",
+                },
+                () => _settings.UpdateChecking = (UpdateChecking)(((int)_settings.UpdateChecking + 1) % 3), null),
             ("Gather left-behind gold automatically after selling",
                 () => _settings.AutoGatherGold ? "on, gold left at the creek goes into your poke after you sell" : "off, you gather it yourself from the town menu",
                 () => _settings.AutoGatherGold = !_settings.AutoGatherGold, null),

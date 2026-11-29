@@ -36,7 +36,7 @@ public sealed class GameWindow : Form
         Shown += (_, _) =>
         {
             ShowMainMenu();
-            if (_settings.AutoCheckUpdates) _ = QuietUpdateCheck();
+            if (_settings.UpdateChecking != UpdateChecking.Off) _ = QuietUpdateCheck();
             // After an update the installer is still closing when the game starts, and Windows won't hand
             // focus to a window that starts in the background. Keep asking until it works (or for 15 seconds).
             var retry = new System.Windows.Forms.Timer { Interval = 300 };
@@ -275,13 +275,13 @@ public sealed class GameWindow : Form
                 c.MoneyCents -= Rules.BedCents;
                 c.SleepPlace = "bed";
                 SaveStore.Save(c);
-                BeginSleepScene(before);
+                BeginSleepScene("");
             }));
         items.Add(("Sleep rough by the creek, free", () =>
         {
             c.SleepPlace = "rough";
             SaveStore.Save(c);
-            BeginSleepScene(before + " " + Rules.RoughWarning);
+            BeginSleepScene(Rules.RoughWarning);
         }));
         Go(new MenuScreen(_speech, (before.Length > 0 ? before + " " : "") + "Where will you sleep tonight? A bed helps you grow more overnight. Sleeping rough is never penalized, but it carries risks", items, null, instantLetters: false));
     }
@@ -591,17 +591,37 @@ public sealed class GameWindow : Form
         StartOpening(character);
     }
 
-    /// <summary>Runs at start-up when the player has turned on automatic checking. It only tells them; installing stays their choice.</summary>
+    /// <summary>Runs at start-up when the player has turned on update checking. Depending on the setting it asks first or installs at once.</summary>
     private async Task QuietUpdateCheck()
     {
         try
         {
             await Task.Delay(4000);
+            if (_inWorld || _inOpening) return;
             var update = await Updater.CheckAsync();
-            if (update != null && !_inWorld && !_inOpening)
-                _speech.Speak($"Version {Updater.Describe(update.Version)} is available. Choose Check for updates in the main menu to install it.");
+            if (update == null || _inWorld || _inOpening) return;
+            if (_settings.UpdateChecking == UpdateChecking.Automatic)
+            {
+                await InstallUpdate(update);
+                return;
+            }
+            var items = new List<(string, Action)>
+            {
+                ("Yes, install it now", async () => { try { await InstallUpdate(update); } catch (Exception) { _speech.Speak("I couldn't download the update. Please try again later."); } }),
+                ("Not now", () => ShowMainMenu()),
+            };
+            Go(new MenuScreen(_speech, $"Version {Updater.Describe(update.Version)} is available. Do you want to install it now?", items, () => ShowMainMenu(), instantLetters: false));
         }
         catch (Exception) { /* offline or GitHub is busy: stay quiet */ }
+    }
+
+    private async Task InstallUpdate(Updater.UpdateInfo update)
+    {
+        await _speech.SpeakAndWaitAsync($"Version {Updater.Describe(update.Version)} is available. Downloading it now.");
+        var installer = await Updater.DownloadAsync(update);
+        await _speech.SpeakAndWaitAsync("The update is downloaded. The game will close now, install the update, and open again by itself. This takes a few seconds.");
+        Updater.StartInstaller(installer);
+        Close();
     }
 
     private async void CheckForUpdates()
@@ -615,11 +635,7 @@ public sealed class GameWindow : Form
                 _speech.Speak($"You have the latest version, {Updater.Describe(Updater.CurrentVersion)}.");
                 return;
             }
-            await _speech.SpeakAndWaitAsync($"Version {Updater.Describe(update.Version)} is available. Downloading it now.");
-            var installer = await Updater.DownloadAsync(update);
-            await _speech.SpeakAndWaitAsync("The update is downloaded. The game will close now, install the update, and open again by itself. This takes a few seconds.");
-            Updater.StartInstaller(installer);
-            Close();
+            await InstallUpdate(update);
         }
         catch (Exception)
         {
