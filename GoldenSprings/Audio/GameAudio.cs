@@ -1,5 +1,6 @@
 using GoldenSprings.Saving;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 
 namespace GoldenSprings.Audio;
 
