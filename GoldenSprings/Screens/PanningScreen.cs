@@ -45,8 +45,11 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     public void Enter()
     {
         _phase = Phase.ChooseSpot;
+        _speech.SetScenePan(0f);
         _spotIndex = 0;
-        _lastText = "Where will you pan? Use Up and Down, Home and End, or the first letter, then press Enter. T tests a spot for free. Escape goes back. " + DescribeSpot();
+        _lastText = (ShowHints
+            ? "Where will you pan? Use Up and Down, Home and End, or the first letter, then press Enter. T tests a spot for free. Escape goes back. "
+            : "") + DescribeSpot();
         _speech.Speak(_lastText);
     }
 
@@ -76,6 +79,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         switch (key)
         {
             case Keys.T:
+                _speech.SetScenePan(_spots[_spotIndex].Pan);
                 var (text, level) = Rules.TestPan(_character, _spots[_spotIndex], _rng);
                 _lastText = text;
                 var mode = _settings.ScoopFeedback;
@@ -93,6 +97,9 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         return false;
     }
 
+    /// <summary>How-to hints are spoken while she is new to panning, and only if the player hasn't turned them off.</summary>
+    private bool ShowHints => _settings.HintsOn && Rules.PanningLevel(_character) < 3;
+
     private string DescribeSpot()
     {
         var s = _spots[_spotIndex];
@@ -106,8 +113,11 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         _total = _finds = _events = 0;
         _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;
-        _lastText = $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {Say.Count(_pansLeft, "pan")}. " +
-                    "Press Enter to pan, or Escape to stop early.";
+        _lastText = ShowHints
+            ? $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {Say.Count(_pansLeft, "pan")}. Press Enter to pan, or Escape to stop early."
+            : $"{_spot.Name}. {Say.Count(_pansLeft, "pan")}.";
+        _speech.SetScenePan(_spot.Pan);
+        _speech.LeadWith("wade-in");
         _speech.PlayAmbient("creek");
         _speech.Speak(_lastText);
     }
@@ -231,12 +241,14 @@ public sealed class PanningScreen : IScreen, IReadableScreen
             if (Rules.PanningLevel(_character) > levelBefore)
                 early += $"Your panning has improved. You are now level {Rules.PanningLevel(_character)}. ";
             early += $"You still have strength for {Say.Count(_pansLeft, "more pan")} before the day moves on.";
+            _speech.AlsoLeadWith("wade-out");
             _onDone(early);
             return;
         }
         _character.SessionPansLeft = 0;
         var notes = Rules.EndSession(_character, _finds > 0);
         var lead = stoppedEarly ? "You climb out of the creek early. " : (autoSummary ?? _lastText) + " Your arms are tired, so you climb out of the creek. ";
+        _speech.AlsoLeadWith("wade-out");
         var summary = lead + (_total > 0
             ? $"This session you found {Rules.SpokenGold(_total)}."
             : "This session you found no gold.");

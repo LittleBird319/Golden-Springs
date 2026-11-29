@@ -16,22 +16,53 @@ public static class Rules
     public const int ProvisionFatigueRelief = 10;
     public const int DrinkFatigueRelief = 5;
     public const int MaxStat = 20;
+    public const int BedCents = 50;
+    /// <summary>Overnight stat effort kept, in percent of the day's effort: a bed adds half again, a night soaked by a flood halves it.</summary>
+    public const int BedEffortPercent = 150, FloodEffortPercent = 50;
+    public const int FloodChancePercent = 10;
     public const int ProgressEffort = 5;
     public static readonly string[] DayParts = { "morning", "midday", "afternoon" };
 
-    public sealed record Spot(string Name, string Description, int MinGrains, int MaxGrains, int ChanceBonusPercent);
+    public sealed record Spot(string Name, string Description, int MinGrains, int MaxGrains, int ChanceBonusPercent, float Pan = 0f);
 
     public static readonly Spot[] Spots =
     {
-        new("Shallows", "Easy, sandy water near the bank. Small flecks, but they turn up often.", 2, 6, 10),
-        new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 11, 0),
-        new("Rocky gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10),
+        new("Shallows", "Easy, sandy water near the bank. Small flecks, but they turn up often.", 2, 6, 10, -0.6f),
+        new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 11, 0, 0f),
+        new("Rocky gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10, 0.6f),
     };
 
     /// <summary>The spots she can pan. Her own claim joins the list once she has staked one.</summary>
     public static Spot[] SpotsFor(Character c) => Gear.Has(c, Gear.Claim)
-        ? Spots.Append(new Spot("Your claim", "Your own staked ground, recorded in Ezra Penny's book. Nobody else pans here.", 5, 16, 5)).ToArray()
+        ? Spots.Append(new Spot("Your claim", "Your own staked ground, recorded in Ezra Penny's book. Nobody else pans here.", 5, 16, 5, 0.3f)).ToArray()
         : Spots;
+
+    public const int MiningLevel = 5;
+    public const int MiningStrength = 8;
+    public static bool MiningUnlocked(Character c) => PanningLevel(c) >= MiningLevel;
+    public static bool CanMine(Character c) => MiningUnlocked(c) && c.Stats.Values[0] >= MiningStrength && Gear.Has(c, Gear.Pick);
+
+    /// <summary>Why she can't mine yet, or "" if she can.</summary>
+    public static string MiningBlocker(Character c)
+    {
+        if (!MiningUnlocked(c)) return $"The rock face is beyond you for now. Reach panning level {MiningLevel} first.";
+        if (!Gear.Has(c, Gear.Pick)) return "You need a miner's pick. Hattie Mercer's general store sells one.";
+        if (c.Stats.Values[0] < MiningStrength) return $"You are not strong enough to swing a pick yet. You need Strength {MiningStrength}, and you have {c.Stats.Values[0]}.";
+        return "";
+    }
+
+    public static int SwingsPerSession(Character c) => Math.Max(3, PansPerSession(c) - 1);
+
+    /// <summary>A swing is harder work than a pan: twice the tiredness.</summary>
+    public static void TireSwing(Character c)
+    {
+        c.Fatigue = Math.Min(100, c.Fatigue + 2 * FatiguePerPan(c));
+        AddEffort(c, 0, 3);
+        AddEffort(c, 1, 2);
+    }
+
+    public static int SwingChance(Character c) => Math.Clamp(25 + 2 * Effective(c).Wits + (c.Stats.Values[0] - MiningStrength), 15, 80);
+    public static int SwingGrains(Character c, Random rng) => 12 + rng.Next(0, 19) + Effective(c).Strength;
 
     public const int SandPoints = 1;
     public const int FlakePoints = 2;
@@ -155,13 +186,26 @@ public static class Rules
     /// She wakes: a new day, rested, a little hungrier. Stats whose effort has built up rise, and the morning says so.
     /// Whether she watched the sleep scene or skipped it makes no difference to any of this.
     /// </summary>
-    public static string WakeUp(Character c)
+    public static string RoughWarning =>
+        "Sleeping rough by the creek costs nothing and nothing is taken from you, but you rest less well, and the creek can rise in the night and soak you. " +
+        "Later there will be thieves and claim jumpers too.";
+
+    public static string WakeUp(Character c, Random? rng = null)
     {
+        rng ??= Random.Shared;
+        string place = c.SleepPlace;
+        bool flooded = place == "rough" && rng.Next(100) < FloodChancePercent;
+        int percent = place == "bed" ? BedEffortPercent : flooded ? FloodEffortPercent : 100;
+        for (int i = 0; i < Stats.Count; i++)
+            c.StatEffort[i] = Math.Max(0, c.StatEffort[i] + c.DayEffort[i] * (percent - 100) / 100);
+        c.SleepPlace = "";
         c.Day++;
         c.Fatigue = 0;
         c.SleepPending = false;
         c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
         var parts = new List<string> { $"It is morning on day {c.Day}." };
+        if (place == "bed") parts.Add("You slept well in a real bed.");
+        if (flooded) parts.Add("In the night the creek rose and soaked your blankets. You are cold and rested badly, and your body learned less from yesterday.");
         for (int i = 0; i < Stats.Count; i++)
         {
             int gained = 0;

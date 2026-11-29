@@ -56,7 +56,13 @@ public sealed class Announcer : ISpeech
     /// <summary>The next thing spoken waits for this sound to finish first. Used for the goal chime.</summary>
     public void LeadWith(params string[] sounds) => _leadSounds = sounds;
 
+    /// <summary>Adds sounds after any already waiting to lead the next speech.</summary>
+    public void AlsoLeadWith(params string[] sounds) => _leadSounds = (_leadSounds ?? Array.Empty<string>()).Concat(sounds).ToArray();
+
     public bool EffectsOn => _audio.EffectsOn;
+
+    /// <summary>Where place sounds sit: -1 left, 0 centre, 1 right.</summary>
+    public void SetScenePan(float pan) => _audio.SetScenePan(pan);
 
     /// <summary>Plays a sound with no speech. The text is kept for Ctrl+R and the history.</summary>
     public void SoundOnly(string sound, string text)

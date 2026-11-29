@@ -110,6 +110,9 @@ public sealed class Character
     /// <summary>True while night has fallen and she has not woken yet, so a save made then resumes the sleep.</summary>
     public bool SleepPending { get; set; }
 
+    /// <summary>Where she is sleeping tonight: "" (not chosen yet), "bed" or "rough". Cleared when she wakes.</summary>
+    public string SleepPlace { get; set; } = "";
+
     /// <summary>False until the opening sequence has been played, so a save made earlier resumes it.</summary>
     public bool OpeningDone { get; set; }
 }

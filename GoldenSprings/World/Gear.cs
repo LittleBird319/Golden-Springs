@@ -12,6 +12,7 @@ public static class Gear
     public const string Boots = "boots";
     public const string Poke = "roomy-poke";
     public const string Claim = "claim";
+    public const string Pick = "miners-pick";
 
     public const int ProvisionCents = 8;
     public const int ProvisionRelief = 30;
@@ -24,6 +25,7 @@ public static class Gear
         new(Shovel, "Short digging shovel", 150, "Lets you work more gravel, so every find is two grains bigger."),
         new(Boots, "Stout dry boots", 250, "Keep your feet dry and your legs steady, so you can make one more pan each session."),
         new(Poke, "Roomier poke", 50, "A second pouch sewn onto your belt. Your poke carries one hundred grains more."),
+        new(Pick, "Miner's pick", 400, "A heavy iron pick for working the rock face above the creek. You need panning level 5 and Strength 8 to swing it well."),
     };
 
     public static bool Has(Character c, string id) => c.Items.Contains(id);

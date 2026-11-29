@@ -28,6 +28,12 @@ public sealed class SettingsScreen : IScreen
             ("Speech output",
                 router.Describe,
                 () => _settings.SpeechOutput = (SpeechOutput)(((int)_settings.SpeechOutput + 1) % 3), null),
+            ("Sound placement, left and right",
+                () => _settings.SoundPanning ? "on, the creek and finds sit left, centre or right" : "off, everything is centred",
+                () => _settings.SoundPanning = !_settings.SoundPanning, null),
+            ("How-to hints",
+                () => _settings.HintsOn ? "on, they fade out as you gain experience" : "off, no how-to hints are spoken",
+                () => _settings.HintsOn = !_settings.HintsOn, null),
             ("Test scoop, T",
                 () => _settings.ScoopFeedback switch
                 {

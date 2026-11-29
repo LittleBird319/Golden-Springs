@@ -42,6 +42,12 @@ public sealed class Settings
     /// <summary>Music on or off (F7).</summary>
     public bool MusicOn { get; set; } = true;
 
+    /// <summary>Place sounds to the left, centre or right (the creek, finds, wading). On by default.</summary>
+    public bool SoundPanning { get; set; } = true;
+
+    /// <summary>Speak how-to hints (how to pan, what keys do). They also fade out by themselves as she gains experience.</summary>
+    public bool HintsOn { get; set; } = true;
+
     /// <summary>What the T test scoop gives: a sound, speech, or both.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public ScoopFeedback ScoopFeedback { get; set; } = ScoopFeedback.SoundAndSpeech;

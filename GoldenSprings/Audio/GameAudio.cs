@@ -23,6 +23,31 @@ public sealed class GameAudio : IDisposable
 
     public GameAudio(Settings settings) => _settings = settings;
 
+    /// <summary>Where the scene is: -1 hard left, 0 centre, 1 hard right. Sounds that belong to a place in the scene use it.</summary>
+    public float ScenePan { get; set; }
+
+    /// <summary>Moves the scene left or right. A background sound that is already playing is restarted so it moves too.</summary>
+    public void SetScenePan(float pan)
+    {
+        if (Math.Abs(ScenePan - pan) < 0.001f) return;
+        ScenePan = pan;
+        var playing = _ambName;
+        if (playing == null) return;
+        StopAmbient(fade: false);
+        PlayAmbient(playing);
+    }
+
+    private static bool IsPositional(string name) =>
+        name is "creek" or "pan-swirl" or "find-nugget" or "find-flake" or "find-sand" or "wade-in" or "wade-out" || name.StartsWith("test-scoop");
+
+    /// <summary>Wraps a source so it sits left or right when panning is on; centre sounds are left alone.</summary>
+    private ISampleProvider Place(ISampleProvider source, string name)
+    {
+        if (!_settings.SoundPanning || ScenePan == 0f || !IsPositional(name)) return source;
+        var mono = source.WaveFormat.Channels == 1 ? source : new StereoToMonoSampleProvider(source);
+        return new PanningSampleProvider(mono) { Pan = Math.Clamp(ScenePan, -1f, 1f) };
+    }
+
     private string? Find(string name)
     {
         foreach (var ext in new[] { ".wav", ".mp3" })
@@ -57,7 +82,7 @@ public sealed class GameAudio : IDisposable
             Stop();
             _reader = new AudioFileReader(path) { Volume = _settings.EffectsVolume / 100f };
             _output = new WaveOutEvent();
-            _output.Init(_reader);
+            _output.Init(Place(_reader, name).ToWaveProvider());
             _output.Play();
             return _reader.TotalTime;
         }
@@ -121,7 +146,7 @@ public sealed class GameAudio : IDisposable
             StopAmbient(fade: false);
             _ambReader = new AudioFileReader(path) { Volume = _settings.AmbienceVolume / 100f };
             _ambOutput = new WaveOutEvent();
-            _ambOutput.Init(new LoopStream(_ambReader));
+            _ambOutput.Init(Place(new LoopStream(_ambReader).ToSampleProvider(), name).ToWaveProvider());
             _ambOutput.Play();
             _ambName = name;
         }

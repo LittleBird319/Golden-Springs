@@ -25,9 +25,12 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
     private Step _step;
     private string _name = "";
     private int _pickedRoll;
+    private readonly Character? _restarting;
 
-    public CharacterCreationScreen(Announcer announcer, Settings settings, Action<Character> onFinished, Action onBackToMenu)
+    /// <param name="restarting">When a character is being started over, her name and gender stay and the player rolls her stats again.</param>
+    public CharacterCreationScreen(Announcer announcer, Settings settings, Action<Character> onFinished, Action onBackToMenu, Character? restarting = null)
     {
+        _restarting = restarting;
         _announcer = announcer;
         _settings = settings;
         _onFinished = onFinished;
@@ -39,6 +42,16 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
 
     public void Enter()
     {
+        if (_restarting != null)
+        {
+            _character.Name = _restarting.Name;
+            _character.Gender = _restarting.Gender;
+            _name = _restarting.Name;
+            _rolls.Clear();
+            _step = Step.StatMethod;
+            _announcer.Speak($"Starting {_character.Name} over. Her stats are back at zero. {MethodPrompt()}");
+            return;
+        }
         _step = Step.Name;
         _name = "";
         _rolls.Clear();
@@ -83,6 +96,9 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
                 _announcer.Speak(_name.Length == 0
                     ? "Name. Type a name, then press Enter."
                     : $"Name. It is {_name}. Keep typing or press Backspace to change it, then press Enter.");
+                break;
+            case Step.StatMethod when _restarting != null:
+                _onBackToMenu();
                 break;
             case Step.StatMethod:
                 _step = Step.Gender;

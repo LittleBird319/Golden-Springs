@@ -172,19 +172,14 @@ public sealed class GameWindow : Form
             ($"No, keep {name} as she is", () => ShowMainMenu()),
             ($"Yes, start {name} over", () =>
             {
-                // The same person starts again: name, gender and stats stay, and everything she has done goes.
-                var fresh = new Character { Name = old.Name, Gender = old.Gender, Stats = old.Stats.Clone() };
-                var problem = SaveStore.Save(fresh);
-                if (problem != null)
-                {
-                    ShowMainMenu($"{name} could not be reset. {problem}");
-                    return;
-                }
-                StartOpening(fresh);
+                // The same person starts again: name and gender stay, stats go back to zero and are rolled again.
+                _creation = new CharacterCreationScreen(_speech, _settings, OnCharacterReady, () => ShowMainMenu(),
+                    new Character { Name = old.Name, Gender = old.Gender });
+                Go(_creation);
             }),
         };
         Go(new MenuScreen(_speech,
-            $"Start {name} over? Her name, gender and stats stay as they are. Her money, gold, points, tools, places, days and everything else go, and the opening story plays again. This cannot be undone",
+            $"Start {name} over? Her name and gender stay. Her stats go back to zero and you roll them again or pick an even split, and her money, gold, points, tools, places, days and everything else go. The opening story plays again. This cannot be undone",
             items, () => ShowMainMenu(), instantLetters: false));
     }
 
@@ -258,6 +253,40 @@ public sealed class GameWindow : Form
     {
         _inTown = false;
         _inWorld = true;
+        var c = _character!;
+        if (c.SleepPlace == "")
+        {
+            ChooseSleepPlace(before);
+            return;
+        }
+        BeginSleepScene(before);
+    }
+
+    private void ChooseSleepPlace(string before)
+    {
+        var c = _character!;
+        var items = new List<(string, Action)>();
+        bool canAfford = c.MoneyCents >= Rules.BedCents;
+        if (c.Knows(Place.BoardingHouse))
+            items.Add(($"Pay {OpeningContent.SpokenMoney(Rules.BedCents)} for a bed at Widow Bell's boarding house" + (canAfford ? "" : ", you can't afford it"), () =>
+            {
+                if (!canAfford) { ChooseSleepPlace("You do not have enough money for a bed tonight."); return; }
+                c.MoneyCents -= Rules.BedCents;
+                c.SleepPlace = "bed";
+                SaveStore.Save(c);
+                BeginSleepScene(before);
+            }));
+        items.Add(("Sleep rough by the creek, free", () =>
+        {
+            c.SleepPlace = "rough";
+            SaveStore.Save(c);
+            BeginSleepScene(before + " " + Rules.RoughWarning);
+        }));
+        Go(new MenuScreen(_speech, (before.Length > 0 ? before + " " : "") + "Where will you sleep tonight? A bed helps you grow more overnight. Sleeping rough is never penalized, but it carries risks", items, null, instantLetters: false));
+    }
+
+    private void BeginSleepScene(string before)
+    {
         Go(new SleepScreen(_speech, _character!, before, () => _paused, report => ShowGameMenu(report)));
     }
 
@@ -299,6 +328,8 @@ public sealed class GameWindow : Form
         {
             ("Work the creek, panning for gold", StartPanning),
         };
+        if (Rules.MiningUnlocked(c))
+            items.Add(("Work the rock face with a pick", StartMining));
         if (c.Knows(Place.BoardingHouse))
             items.Add(($"Eat a plain meal at the boarding house, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal));
         if (c.Provisions > 0)
@@ -354,6 +385,7 @@ public sealed class GameWindow : Form
         foreach (var item in Gear.ForSale)
         {
             if (Gear.Has(c, item.Id)) continue;
+            if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
             var picked = item;
             items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}. {item.Description}", () => BuyGear(picked)));
         }
@@ -438,6 +470,21 @@ public sealed class GameWindow : Form
                 else ShowGameMenu(summary);
             },
             () => ShowGameMenu("You decide not to pan just yet")));
+    }
+
+    private void StartMining()
+    {
+        var c = _character!;
+        var blocker = Rules.MiningBlocker(c);
+        if (blocker != "") { ShowGameMenu(blocker); return; }
+        if (Rules.PokeRoom(c) == 0) { ShowGameMenu("Your poke is full. Sell your gold first"); return; }
+        _inTown = false;
+        Go(new MiningScreen(_speech, c, summary =>
+        {
+            SaveStore.Save(c);
+            if (c.SleepPending) StartSleep(summary);
+            else ShowGameMenu(summary);
+        }));
     }
 
     private void EatMeal()
