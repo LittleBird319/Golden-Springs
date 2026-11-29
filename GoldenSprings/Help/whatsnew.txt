@@ -6,6 +6,7 @@ Your poke now shows in the inventory.
 Choosing a bed no longer repeats what happened at the creek.
 The clock tells the hour, about 6 in the morning to about 6 in the evening, and moves when you climb out of the creek early. After the last session it says night.
 If a background sound cannot play, the game notes it in Documents, Golden Springs, sound-problems.txt.
+The crickets under the man's and woman's snores are now loud enough to hear.
 
 VERSION 0.17.1
 Everything now has a weight, and stores say it with the price. You can carry 30 pounds plus 2 for each point of Strength. Press I for a short line about what you carry, and Control plus I for a menu with each weight.
