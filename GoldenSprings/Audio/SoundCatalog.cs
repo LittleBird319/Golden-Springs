@@ -15,6 +15,16 @@ public static class SoundCatalog
         new("test-scoop-0", "Test scoop, very poor", "Water swishing in the pan and nothing more. The T key plays this when a spot looks very poor."),
         new("test-scoop-2", "Test scoop, fair", "The swish, then two small glints like tiny bells. The more glints, the richer the spot."),
         new("test-scoop-4", "Test scoop, rich", "The swish, then four glints in a row. This means a rich spot."),
+        new("pan-swirl", "Pan swirl", "Water and gravel swirling in your pan. You hear this each time you pan."),
+        new("find-nugget", "Nugget", "A heavy clunk and ring of gold in the pan. A nugget is a find of twelve grains or more."),
+        new("find-flake", "Flake", "A bright shower of tiny tinkles. This is a flake of gold in the pan."),
+        new("find-sand", "Sand", "Wet sand and gravel sloshing out of the pan. This means no gold this time."),
+        new("cheer-female", "Female cheer", "A happy cheer from a woman. It plays after a pan with gold in it, if your character is a woman."),
+        new("sigh-female", "Female sigh", "A tired, disappointed sigh from a woman. It plays after a pan with no gold, if your character is a woman."),
+        new("cheer-male", "Male cheer", "A happy cheer from a man. It plays after a pan with gold in it, if your character is a man."),
+        new("sigh-male", "Male sigh", "A tired, disappointed sigh from a man. It plays after a pan with no gold, if your character is a man."),
+        new("eat", "Eating", "Chewing and swallowing. You hear this when you eat a meal or bread and bacon."),
+        new("drink", "Drinking", "Gulping cold creek water. You hear this when you drink from the creek."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };
 }
