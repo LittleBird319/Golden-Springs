@@ -35,6 +35,9 @@ You start at the creek. In town, choose "Work the creek, panning for gold." Pick
 
 Sell your gold to Ezra Penny at the assayer's office. Eat at Widow Bell's boarding house or from bread and bacon in your pack. Drink from the creek for free. Buy better tools from Hattie Mercer at the general store. Talk to people in town. They tell you things worth knowing.
 
+PRACTICE BOOST
+Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. The boost raises the points you earn, your chance of finding gold, and the size of your finds. At the limit you unlock auto pan: while panning, press A and you pan all your remaining pans at once. L tells you how close you are.
+
 Your poke only holds so much gold, so sell it before it is full. Your money stays in your pocket.
 
 HUNGER AND THIRST

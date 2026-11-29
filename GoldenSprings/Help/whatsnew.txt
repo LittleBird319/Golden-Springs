@@ -1,5 +1,11 @@
 WHAT'S NEW
 
+VERSION 0.14.0
+Points: every pan earns points. Sand is 1, a flake 2, a nugget 5. Levels need 100, then 200, 300, and so on more points.
+L shows your panning level, points, and nugget count.
+Practice boost: every ten nuggets adds 5 percent to points, find chance and find size, up to 25 percent. At the limit, press A while panning to auto pan.
+Sounds for panning, finds, eating and drinking, and a cheer or sigh after each pan.
+
 VERSION 0.13.1
 After an update, the game closes the Windows notification area if it pops up over the game, and takes focus back.
 

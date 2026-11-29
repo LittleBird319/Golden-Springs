@@ -86,6 +86,9 @@ public sealed class Character
     /// <summary>How many grains of gold dust her poke (a small leather pouch) holds.</summary>
     public int PokeCapacityGrains { get; set; } = 100;
 
+    /// <summary>Nuggets found while panning, over her whole life. Every ten raises the panning boost.</summary>
+    public int PanningNuggets { get; set; }
+
     /// <summary>Set once old panning points have been converted to the current point scale.</summary>
     public bool PointsMigrated { get; set; }
 

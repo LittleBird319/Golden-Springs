@@ -107,29 +107,68 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     private bool HandlePanning(Keys key)
     {
         if (key == Keys.Enter) { PanOnce(); return true; }
+        if (key == Keys.A && Rules.AutoPanUnlocked(_character)) { AutoPan(); return true; }
         if (key == Keys.Escape) { Finish(stoppedEarly: true); return true; }
         return false;
     }
 
+    private void AutoPan()
+    {
+        int nuggets = 0, flakes = 0, sand = 0;
+        var extras = new List<string>();
+        string voice = _character.Gender == Gender.Female ? "female" : "male";
+        while (_pansLeft > 0)
+        {
+            var (result, _, kind) = DoPan();
+            if (kind == 2) nuggets++; else if (kind == 1) flakes++; else sand++;
+            if (result.Contains(" Your poke is")) extras.Add("Your poke filled up, and some gold stayed in the creek.");
+        }
+        var summary = $"Your practiced hands work the pans on their own: {nuggets} {(nuggets == 1 ? "nugget" : "nuggets")}, " +
+                      $"{flakes} {(flakes == 1 ? "flake" : "flakes")}, and {sand} sandy {(sand == 1 ? "pan" : "pans")}.";
+        if (extras.Count > 0) summary += " " + extras[0];
+        _lastText = summary;
+        _speech.LeadWith("pan-swirl", nuggets > 0 ? "find-nugget" : flakes > 0 ? "find-flake" : "find-sand", $"{(_total > 0 ? "cheer" : "sigh")}-{voice}");
+        Finish(stoppedEarly: false, autoSummary: summary);
+    }
+
     private void PanOnce()
+    {
+        var (result, sounds, _) = DoPan();
+        if (_pansLeft <= 0)
+        {
+            _lastText = result;
+            _speech.LeadWith(sounds);
+            Finish(stoppedEarly: false);
+            return;
+        }
+        _lastText = $"{result} {_pansLeft} {(_pansLeft == 1 ? "pan" : "pans")} left.";
+        _speech.SoundsThenSpeak(sounds, _lastText);
+    }
+
+    /// <summary>One pan. Returns what happened, the sounds for it, and 0 sand, 1 flake or 2 nugget.</summary>
+    private (string Result, string[] Sounds, int Kind) DoPan()
     {
         _pansLeft--;
         string result;
         string[] sounds;
+        int kind;
         string voice = _character.Gender == Gender.Female ? "female" : "male";
         if (_rng.Next(100) < Rules.FindChance(_character, _spot))
         {
             int grains = Rules.Grains(_character, _spot, _rng);
             bool nugget = grains >= Rules.NuggetGrains;
-            _character.PanningPoints += nugget ? Rules.NuggetPoints : Rules.FlakePoints;
+            _character.PanningPoints += Rules.Award(_character, nugget ? Rules.NuggetPoints : Rules.FlakePoints, _rng);
+            kind = nugget ? 2 : 1;
+            if (nugget) _character.PanningNuggets++;
             result = (nugget
                 ? "You swirl the pan, and something heavy clinks in the bottom: a nugget! "
-                : "You swirl the pan and gold glints in the black sand. ") + AddGold(grains);
+                : "You swirl the pan and gold glints in the black sand. ") + AddGold(grains) + (nugget ? Rules.BoostNews(_character) : "");
             sounds = new[] { "pan-swirl", nugget ? "find-nugget" : "find-flake", $"cheer-{voice}" };
         }
         else
         {
-            _character.PanningPoints += Rules.SandPoints;
+            _character.PanningPoints += Rules.Award(_character, Rules.SandPoints, _rng);
+            kind = 0;
             result = "You swirl the pan, and find only sand and gravel.";
             sounds = new[] { "pan-swirl", "find-sand", $"sigh-{voice}" };
         }
@@ -141,23 +180,16 @@ public sealed class PanningScreen : IScreen, IReadableScreen
             result += " " + e.Text;
             if (e.Grains > 0)
             {
-                _character.PanningPoints += Rules.NuggetPoints;
-                result += " " + AddGold(e.Grains);
+                _character.PanningPoints += Rules.Award(_character, Rules.NuggetPoints, _rng);
+                _character.PanningNuggets++;
+                result += " " + AddGold(e.Grains) + Rules.BoostNews(_character);
             }
             if (e.Cents > 0) _character.MoneyCents += e.Cents;
             if (e.Thirst != 0) _character.Thirst = Math.Clamp(_character.Thirst + e.Thirst, 0, 100);
             _pansLeft = Math.Max(0, _pansLeft + e.Pans);
         }
 
-        if (_pansLeft <= 0)
-        {
-            _lastText = result;
-            _speech.LeadWith(sounds);
-            Finish(stoppedEarly: false);
-            return;
-        }
-        _lastText = $"{result} {_pansLeft} {(_pansLeft == 1 ? "pan" : "pans")} left.";
-        _speech.SoundsThenSpeak(sounds, _lastText);
+        return (result, sounds, kind);
     }
 
     /// <summary>Adds a find to the session total, within what her poke can carry. Returns what to say.</summary>
@@ -175,12 +207,12 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         return text;
     }
 
-    private void Finish(bool stoppedEarly)
+    private void Finish(bool stoppedEarly, string? autoSummary = null)
     {
         _character.GoldGrains += _total;
         int levelBefore = _levelAtStart;
         var notes = Rules.EndSession(_character, _finds > 0);
-        var lead = stoppedEarly ? "You climb out of the creek early. " : _lastText + " Your arms are tired, so you climb out of the creek. ";
+        var lead = stoppedEarly ? "You climb out of the creek early. " : (autoSummary ?? _lastText) + " Your arms are tired, so you climb out of the creek. ";
         var summary = lead + (_total > 0
             ? $"This session you found {Rules.SpokenGold(_total)}."
             : "This session you found no gold.");

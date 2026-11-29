@@ -581,6 +581,14 @@ public sealed class GameWindow : Form
             else ShowHelpFile(e.KeyCode - Keys.F2);
             return;
         }
+        if (e.KeyCode == Keys.B && e.Control && e.Alt && _inWorld && _character != null)
+        {
+            // A tester's shortcut: sets panning to its maximum boost so the automatic feature can be tried.
+            e.Handled = e.SuppressKeyPress = true;
+            _character.PanningNuggets = Rules.NuggetsPerBoost * Rules.MaxBoostSteps;
+            _speech.Speak("Test shortcut: panning boost set to its limit. Auto pan is unlocked.");
+            return;
+        }
         if (e.KeyCode == Keys.H && e.Control && !e.Shift && !e.Alt)
         {
             e.Handled = e.SuppressKeyPress = true;

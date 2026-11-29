@@ -31,6 +31,31 @@ public static class Rules
     public const int FlakePoints = 2;
     public const int NuggetPoints = 5;
     public const int NuggetGrains = 12;
+    public const int NuggetsPerBoost = 10;
+    public const int MaxBoostSteps = 5;
+
+    /// <summary>Practice boost: every ten nuggets adds 5 percent, up to 25 percent. It helps points, find chance and grains.</summary>
+    public static int BoostSteps(Character c) => Math.Min(MaxBoostSteps, c.PanningNuggets / NuggetsPerBoost);
+    public static int BoostPercent(Character c) => 5 * BoostSteps(c);
+    public static bool AutoPanUnlocked(Character c) => BoostSteps(c) >= MaxBoostSteps;
+
+    /// <summary>Points for a pan, with the boost. A fraction of a point is won by chance, so the boost always averages out.</summary>
+    public static int Award(Character c, int basePoints, Random rng)
+    {
+        double exact = basePoints * (100 + BoostPercent(c)) / 100.0;
+        int whole = (int)exact;
+        return whole + (rng.NextDouble() < exact - whole ? 1 : 0);
+    }
+
+    /// <summary>What the boost says after a nugget, or an empty string if the count did not reach a new step.</summary>
+    public static string BoostNews(Character c)
+    {
+        if (c.PanningNuggets == 0 || c.PanningNuggets % NuggetsPerBoost != 0 || c.PanningNuggets / NuggetsPerBoost > MaxBoostSteps) return "";
+        int steps = c.PanningNuggets / NuggetsPerBoost;
+        return steps >= MaxBoostSteps
+            ? $" That is {c.PanningNuggets} nuggets. Your panning boost has reached its limit of {5 * steps} percent, and you have unlocked a new automatic feature: auto pan. While panning, press A and you will pan all your remaining pans at once."
+            : $" That is {c.PanningNuggets} nuggets. Your panning boost is now {5 * steps} percent.";
+    }
 
     /// <summary>Points needed to reach a level: 100 for level 2, then 200, 300, 400 more, and so on.</summary>
     public static int PointsForLevel(int level) => 50 * (level - 1) * level;
@@ -48,7 +73,16 @@ public static class Rules
         int level = PanningLevel(c);
         int next = PointsForLevel(level + 1);
         return $"Panning, level {level}. You have {c.PanningPoints} points, and need {next - c.PanningPoints} more to reach level {level + 1}. " +
-               "Panning is the only skill you know so far. A sand pan earns 1 point, a flake 2, and a nugget 5.";
+               "A sand pan earns 1 point, a flake 2, and a nugget 5. " + BoostLine(c);
+    }
+
+    private static string BoostLine(Character c)
+    {
+        if (AutoPanUnlocked(c)) return $"You have found {c.PanningNuggets} nuggets. Your panning boost is at its limit, {BoostPercent(c)} percent, and auto pan is unlocked.";
+        int toNext = NuggetsPerBoost - c.PanningNuggets % NuggetsPerBoost;
+        return BoostSteps(c) == 0
+            ? $"You have found {c.PanningNuggets} nuggets. Find {toNext} more to start your panning boost."
+            : $"You have found {c.PanningNuggets} nuggets. Your panning boost is {BoostPercent(c)} percent. {toNext} more nuggets raise it.";
     }
 
     /// <summary>Stats after hunger and thirst have taken their toll: hunger saps Strength and Endurance, thirst saps Endurance and Wits.</summary>
@@ -71,11 +105,11 @@ public static class Rules
 
     /// <summary>Chance, in percent, that a pan holds gold. Wits help her read the sand; practice helps too.</summary>
     public static int FindChance(Character c, Spot spot) =>
-        Math.Clamp(20 + 2 * Effective(c).Wits + 3 * PanningLevel(c) + spot.ChanceBonusPercent + (Gear.Has(c, Gear.TinPan) ? 5 : 0), 5, 90);
+        Math.Clamp((20 + 2 * Effective(c).Wits + 3 * PanningLevel(c) + spot.ChanceBonusPercent + (Gear.Has(c, Gear.TinPan) ? 5 : 0)) * (100 + BoostPercent(c)) / 100, 5, 90);
 
     /// <summary>Grains found in a pan that has gold; Strength lets her work more gravel.</summary>
     public static int Grains(Character c, Spot spot, Random rng) =>
-        rng.Next(spot.MinGrains, spot.MaxGrains + 1) + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0);
+        (rng.Next(spot.MinGrains, spot.MaxGrains + 1) + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0)) * (100 + BoostPercent(c)) / 100;
 
     /// <summary>What the store pays for her gold. Charm talks the price up by that many percent.</summary>
     public static int SellValueCents(Character c) =>
@@ -104,7 +138,7 @@ public static class Rules
     /// <summary>The T key: a free test scoop that says roughly how rich a spot is. Sharp Wits make it reliable.</summary>
     public static (string Text, int Level) TestPan(Character c, Spot spot, Random rng)
     {
-        double average = (spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0);
+        double average = ((spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0)) * (100 + BoostPercent(c)) / 100.0;
         double perPan = FindChance(c, spot) / 100.0 * average;
         int level = perPan < 2.2 ? 0 : perPan < 2.8 ? 1 : perPan < 3.2 ? 2 : perPan < 3.7 ? 3 : 4;
         if (Effective(c).Wits <= 4 && rng.Next(100) < 30)
