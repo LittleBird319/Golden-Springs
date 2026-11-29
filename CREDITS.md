@@ -16,3 +16,5 @@
 
 - door-open.wav, door-close.wav and axe-hit.wav: Kenney "RPG Audio" (doorOpen_1, doorClose_1, chop), CC0, kenney.nl
 - axe-miss.wav: "swing.mp3" by GaussTheWizard, freesound.org/s/367182, CC0
+
+- tom-intro, tom-axe, tom-finger, tom-logs, tom-luck and tom-dusty (.mp3): Tom Ashby's lines, made with Eleven Labs speech using the library voice "Elijah Boone - Storytellin' Cowboy". Check the voice's licence before any release.
