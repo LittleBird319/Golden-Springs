@@ -192,7 +192,27 @@ public sealed class GameWindow : Form
             StartOpening(_character);
             return;
         }
+        if (_character.SleepPending)
+        {
+            StartSleep($"Welcome back, {_character.Name}.");
+            return;
+        }
         ShowGameMenu($"Welcome back, {_character.Name}");
+    }
+
+    private void StartSleep(string before)
+    {
+        _inTown = false;
+        _inWorld = true;
+        Go(new SleepScreen(_speech, _character!, before, () => _paused, report => ShowGameMenu(report)));
+    }
+
+    private void RestAwhile()
+    {
+        var c = _character!;
+        var text = Rules.Rest(c);
+        SaveStore.Save(c);
+        ShowGameMenu(text);
     }
 
     private void StartOpening(Character character)
@@ -230,6 +250,8 @@ public sealed class GameWindow : Form
         if (c.Provisions > 0)
             items.Add(($"Eat bread and bacon from your pack, {c.Provisions} left", EatProvisions));
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
+        if (c.Fatigue > 0)
+            items.Add(("Sit in the shade and rest a while", RestAwhile));
         if (c.GoldGrains > 0 && c.Knows(Place.Assayer))
             items.Add(($"Sell your gold at the assayer's office, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
         if (c.Knows(Place.GeneralStore))
@@ -260,7 +282,13 @@ public sealed class GameWindow : Form
     private void TalkTo(string personId)
     {
         var c = _character!;
+        int knownBefore = c.Heard.Count + c.KnownPlaces.Count;
         var text = People.Talk(c, personId);
+        if (c.Heard.Count + c.KnownPlaces.Count > knownBefore)
+        {
+            Rules.AddEffort(c, 2, 3); // learning something new sharpens her Wits
+            Rules.AddEffort(c, 3, 1); // and talking with people is practice for her Charm
+        }
         SaveStore.Save(c);
         ShowGameMenu(text);
     }
@@ -319,6 +347,7 @@ public sealed class GameWindow : Form
         c.Provisions--;
         _speech.LeadWith("eat");
         c.Hunger = Math.Max(0, c.Hunger - Gear.ProvisionRelief);
+        c.Fatigue = Math.Max(0, c.Fatigue - Rules.ProvisionFatigueRelief);
         SaveStore.Save(c);
         ShowGameMenu($"You eat bread and bacon from your pack. You are {Rules.HungerWord(c.Hunger)}");
     }
@@ -351,7 +380,8 @@ public sealed class GameWindow : Form
             summary =>
             {
                 SaveStore.Save(_character!);
-                ShowGameMenu(summary);
+                if (_character!.SleepPending) StartSleep(summary);
+                else ShowGameMenu(summary);
             },
             () => ShowGameMenu("You decide not to pan just yet")));
     }
@@ -366,6 +396,7 @@ public sealed class GameWindow : Form
         }
         c.MoneyCents -= Rules.MealCents;
         c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
+        c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("eat");
         SaveStore.Save(c);
         ShowGameMenu($"You eat a plain, hot meal at the boarding house and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
@@ -375,6 +406,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         c.Thirst = 0;
+        c.Fatigue = Math.Max(0, c.Fatigue - Rules.DrinkFatigueRelief);
         _speech.LeadWith("drink");
         SaveStore.Save(c);
         ShowGameMenu("You kneel at the creek and drink the cold water. You are not thirsty");
@@ -388,6 +420,7 @@ public sealed class GameWindow : Form
         c.GoldGrains = 0;
         c.MoneyCents += cents;
         c.EarnedCents += cents;
+        Rules.AddEffort(c, 3, 4); // haggling over the weight and price is practice at dealing with people
         var goal = Goals.Advance(c);
         if (goal.Length > 0) _speech.LeadWith("goal-chime");
         SaveStore.Save(c);

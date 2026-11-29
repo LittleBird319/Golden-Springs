@@ -19,7 +19,7 @@ C: the cash in your pocket, and the gold in your poke.
 F: the direction you are facing.
 G: your current goal.
 L: your panning level, your points, and how many more you need for the next level.
-H: how you feel: hunger, thirst, and what they cost you.
+H: how you feel: hunger, thirst, tiredness, and what they cost you.
 M: the places you know about, nearest first.
 
 SOUND KEYS
@@ -40,8 +40,16 @@ Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. The
 
 Your poke only holds so much gold, so sell it before it is full. Your money stays in your pocket.
 
-HUNGER AND THIRST
-They build up as you work. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Weaker stats mean fewer pans and less gold.
+HUNGER, THIRST AND TIREDNESS
+They build up as you work. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Weaker stats mean fewer pans and less gold. Nothing ever stops you from working, so you decide when to rest.
+
+RESTING
+In town, "Sit in the shade and rest a while" gives back some of your strength. It costs a little hunger and thirst, and no time of day. A meal, bread and bacon, and a drink from the creek also take the edge off tiredness. A full night's sleep restores you completely.
+
+SLEEP
+When the afternoon session ends, night falls and you sleep. A soft snore plays with crickets and the creek far off, for about half a minute. Press P to pause the scene, and nothing is lost while it is paused. Press Escape to skip it. Skipping costs you nothing: you still wake rested, and your stats still rise in the morning.
 
 STATS
 Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you a better price for your gold.
+
+Your stats rise through what you do. Panning builds Strength and Endurance. Reading the sand and learning new things build Wits. Selling gold and talking to people build Charm. Each night, the morning report tells you how you are growing, such as "Your arms are getting stronger," and says so whenever a stat rises by a point. Each point takes longer than the one before.

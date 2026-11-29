@@ -95,6 +95,18 @@ public sealed class Character
     /// <summary>Experience with a pan. Every four points is a level.</summary>
     public int PanningPoints { get; set; }
 
+    /// <summary>0 (fresh) to 100 (worn out). Effort builds it; rest, food, drink and sleep take it down.</summary>
+    public int Fatigue { get; set; }
+
+    /// <summary>Effort toward the next point of each stat (same order as the stats). Rises with the work she does; spent overnight.</summary>
+    public int[] StatEffort { get; set; } = new int[Stats.Count];
+
+    /// <summary>Effort for each stat since she last woke. Decides which "getting stronger" lines the morning report speaks.</summary>
+    public int[] DayEffort { get; set; } = new int[Stats.Count];
+
+    /// <summary>True while night has fallen and she has not woken yet, so a save made then resumes the sleep.</summary>
+    public bool SleepPending { get; set; }
+
     /// <summary>False until the opening sequence has been played, so a save made earlier resumes it.</summary>
     public bool OpeningDone { get; set; }
 }

@@ -1,5 +1,12 @@
 WHAT'S NEW
 
+VERSION 0.15.0
+Tiredness: panning tires you, and a tired character is weaker, but nothing ever stops you from working. Sit in the shade to rest, or eat, drink or sleep.
+Sleep: when night falls you sleep to a soft snore, about thirty seconds. P pauses it and Escape skips it, and skipping costs you nothing.
+Stats rise overnight with the work you do, and the morning report tells you how you are growing and which stat rose.
+Counts of one are spoken in the singular everywhere: 1 point, 1 nugget, 1 pan.
+H and the status report now include tiredness. This version also includes everything from 0.14.0 and 0.13.1.
+
 VERSION 0.14.0
 Points: every pan earns points. Sand is 1, a flake 2, a nugget 5. Levels need 100, then 200, 300, and so on more points.
 L shows your panning level, points, and nugget count.

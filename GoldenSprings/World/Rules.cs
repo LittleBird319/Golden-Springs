@@ -11,6 +11,12 @@ public static class Rules
     public const int HungerPerSession = 15;
     public const int ThirstPerSession = 20;
     public const int HungerPerNight = 20;
+    public const int RestRelief = 30;
+    public const int MealFatigueRelief = 20;
+    public const int ProvisionFatigueRelief = 10;
+    public const int DrinkFatigueRelief = 5;
+    public const int MaxStat = 20;
+    public const int ProgressEffort = 5;
     public static readonly string[] DayParts = { "morning", "midday", "afternoon" };
 
     public sealed record Spot(string Name, string Description, int MinGrains, int MaxGrains, int ChanceBonusPercent);
@@ -53,8 +59,8 @@ public static class Rules
         if (c.PanningNuggets == 0 || c.PanningNuggets % NuggetsPerBoost != 0 || c.PanningNuggets / NuggetsPerBoost > MaxBoostSteps) return "";
         int steps = c.PanningNuggets / NuggetsPerBoost;
         return steps >= MaxBoostSteps
-            ? $" That is {c.PanningNuggets} nuggets. Your panning boost has reached its limit of {5 * steps} percent, and you have unlocked a new automatic feature: auto pan. While panning, press A and you will pan all your remaining pans at once."
-            : $" That is {c.PanningNuggets} nuggets. Your panning boost is now {5 * steps} percent.";
+            ? $" That is {Say.Count(c.PanningNuggets, "nugget")}. Your panning boost has reached its limit of {5 * steps} percent, and you have unlocked a new automatic feature: auto pan. While panning, press A and you will pan all your remaining pans at once."
+            : $" That is {Say.Count(c.PanningNuggets, "nugget")}. Your panning boost is now {5 * steps} percent.";
     }
 
     /// <summary>Points needed to reach a level: 100 for level 2, then 200, 300, 400 more, and so on.</summary>
@@ -72,25 +78,25 @@ public static class Rules
     {
         int level = PanningLevel(c);
         int next = PointsForLevel(level + 1);
-        return $"Panning, level {level}. You have {c.PanningPoints} points, and need {next - c.PanningPoints} more to reach level {level + 1}. " +
+        return $"Panning, level {level}. You have {Say.Count(c.PanningPoints, "point")}, and need {Say.Count(next - c.PanningPoints, "more point")} to reach level {level + 1}. " +
                "A sand pan earns 1 point, a flake 2, and a nugget 5. " + BoostLine(c);
     }
 
     private static string BoostLine(Character c)
     {
-        if (AutoPanUnlocked(c)) return $"You have found {c.PanningNuggets} nuggets. Your panning boost is at its limit, {BoostPercent(c)} percent, and auto pan is unlocked.";
+        if (AutoPanUnlocked(c)) return $"You have found {Say.Count(c.PanningNuggets, "nugget")}. Your panning boost is at its limit, {BoostPercent(c)} percent, and auto pan is unlocked.";
         int toNext = NuggetsPerBoost - c.PanningNuggets % NuggetsPerBoost;
         return BoostSteps(c) == 0
-            ? $"You have found {c.PanningNuggets} nuggets. Find {toNext} more to start your panning boost."
-            : $"You have found {c.PanningNuggets} nuggets. Your panning boost is {BoostPercent(c)} percent. {toNext} more nuggets raise it.";
+            ? $"You have found {Say.Count(c.PanningNuggets, "nugget")}. Find {toNext} more to start your panning boost."
+            : $"You have found {Say.Count(c.PanningNuggets, "nugget")}. Your panning boost is {BoostPercent(c)} percent. {Say.Count(toNext, "more nugget")} raise{(toNext == 1 ? "s" : "")} it.";
     }
 
-    /// <summary>Stats after hunger and thirst have taken their toll: hunger saps Strength and Endurance, thirst saps Endurance and Wits.</summary>
+    /// <summary>Stats after the body's needs take their toll: hunger and tiredness sap Strength and Endurance, thirst saps Endurance and Wits.</summary>
     public static (int Strength, int Endurance, int Wits, int Charm) Effective(Character c)
     {
-        int h = Penalty(c.Hunger), t = Penalty(c.Thirst);
+        int h = Penalty(c.Hunger), t = Penalty(c.Thirst), f = Penalty(c.Fatigue);
         var v = c.Stats.Values;
-        return (Math.Max(1, v[0] - h), Math.Max(1, v[1] - h - t), Math.Max(1, v[2] - t), v[3]);
+        return (Math.Max(1, v[0] - h - f), Math.Max(1, v[1] - h - t - f), Math.Max(1, v[2] - t), v[3]);
     }
 
     private static int Penalty(int need) => need >= 80 ? 2 : need >= 50 ? 1 : 0;
@@ -100,6 +106,76 @@ public static class Rules
 
     public static string ThirstWord(int thirst) =>
         thirst < 25 ? "not thirsty" : thirst < 50 ? "a little thirsty" : thirst < 80 ? "thirsty" : "parched";
+
+    public static string FatigueWord(int fatigue) =>
+        fatigue < 25 ? "fresh" : fatigue < 50 ? "a little winded" : fatigue < 80 ? "tired" : "worn out";
+
+    /// <summary>How tiring one pan is. Endurance makes it easier on her.</summary>
+    public static int FatiguePerPan(Character c) => Math.Max(2, 4 - Effective(c).Endurance / 6);
+
+    /// <summary>Effort toward a stat's next point. Each stat is worked by different things: Strength and Endurance by panning, Wits by reading the sand and learning, Charm by dealing with people.</summary>
+    public static void AddEffort(Character c, int stat, int amount)
+    {
+        c.StatEffort[stat] += amount;
+        c.DayEffort[stat] += amount;
+    }
+
+    /// <summary>What it takes to raise a stat from its current value: more each time.</summary>
+    public static int EffortNeeded(int statValue) => 30 + 10 * statValue;
+
+    /// <summary>One pan's toll: she tires, and Strength and Endurance get a little practice.</summary>
+    public static void Tire(Character c)
+    {
+        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c));
+        AddEffort(c, 0, 1);
+        AddEffort(c, 1, 1);
+    }
+
+    private static readonly string[] Growing =
+    {
+        "Your arms are getting stronger.",
+        "You are building up your stamina.",
+        "Your mind is getting sharper.",
+        "You are getting better with people.",
+    };
+
+    /// <summary>A short rest in the shade: she recovers a good part of her strength, at a small cost in hunger and thirst.</summary>
+    public static string Rest(Character c)
+    {
+        c.Fatigue = Math.Max(0, c.Fatigue - RestRelief);
+        c.Hunger = Math.Min(100, c.Hunger + 4);
+        c.Thirst = Math.Min(100, c.Thirst + 6);
+        return $"You sit in the shade and rest a while. You are {FatigueWord(c.Fatigue)}.";
+    }
+
+    /// <summary>
+    /// She wakes: a new day, rested, a little hungrier. Stats whose effort has built up rise, and the morning says so.
+    /// Whether she watched the sleep scene or skipped it makes no difference to any of this.
+    /// </summary>
+    public static string WakeUp(Character c)
+    {
+        c.Day++;
+        c.Fatigue = 0;
+        c.SleepPending = false;
+        c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
+        var parts = new List<string> { $"It is morning on day {c.Day}." };
+        for (int i = 0; i < Stats.Count; i++)
+        {
+            int gained = 0;
+            while (c.Stats.Values[i] < MaxStat && c.StatEffort[i] >= EffortNeeded(c.Stats.Values[i]))
+            {
+                c.StatEffort[i] -= EffortNeeded(c.Stats.Values[i]);
+                c.Stats.Values[i]++;
+                gained++;
+            }
+            if (c.DayEffort[i] >= ProgressEffort || gained > 0) parts.Add(Growing[i]);
+            if (gained > 0) parts.Add($"Your {Stats.Names[i]} rose by {Say.Count(gained, "point")}.");
+        }
+        Array.Clear(c.DayEffort);
+        if (c.Hunger >= 40) parts.Add($"You are {HungerWord(c.Hunger)}.");
+        if (c.Thirst >= 40) parts.Add($"You are {ThirstWord(c.Thirst)}.");
+        return string.Join(" ", parts);
+    }
 
     public static int PansPerSession(Character c) => 3 + Effective(c).Endurance / 4 + (Gear.Has(c, Gear.Boots) ? 1 : 0);
 
@@ -158,24 +234,30 @@ public static class Rules
         c.DayPart++;
         if (c.DayPart >= DayParts.Length)
         {
+            // Night falls. The sleep scene follows, and WakeUp starts the new day.
             c.DayPart = 0;
-            c.Day++;
-            c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
-            notes.Add($"Night falls, and you rest. It is morning on day {c.Day}.");
+            c.SleepPending = true;
+            notes.Add("Night falls.");
         }
-        if (c.Hunger >= 40) notes.Add($"You are {HungerWord(c.Hunger)}.");
-        if (c.Thirst >= 40) notes.Add($"You are {ThirstWord(c.Thirst)}.");
+        else
+        {
+            if (c.Fatigue >= 40) notes.Add($"You are {FatigueWord(c.Fatigue)}.");
+            if (c.Hunger >= 40) notes.Add($"You are {HungerWord(c.Hunger)}.");
+            if (c.Thirst >= 40) notes.Add($"You are {ThirstWord(c.Thirst)}.");
+        }
         return string.Join(" ", notes);
     }
 
     /// <summary>The H key: how she feels right now, and what hunger and thirst are costing her.</summary>
     public static string Condition(Character c)
     {
-        var parts = new List<string> { $"You are {HungerWord(c.Hunger)} and {ThirstWord(c.Thirst)}." };
-        int h = Penalty(c.Hunger), t = Penalty(c.Thirst);
+        var parts = new List<string> { $"You are {HungerWord(c.Hunger)}, {ThirstWord(c.Thirst)}, and {FatigueWord(c.Fatigue)}." };
+        int h = Penalty(c.Hunger), t = Penalty(c.Thirst), f = Penalty(c.Fatigue);
         if (h > 0) parts.Add($"Hunger is lowering your Strength and Endurance by {h}.");
+        if (f > 0) parts.Add($"Tiredness is lowering your Strength and Endurance by {f}.");
         if (t > 0) parts.Add($"Thirst is lowering your Endurance and Wits by {t}.");
-        if (h == 0 && t == 0) parts.Add("You feel fine.");
+        if (h == 0 && t == 0 && f == 0) parts.Add("You feel fine.");
+        else if (f > 0 && h == 0 && t == 0) parts.Add("A rest, a meal or a night's sleep would help.");
         else if (c.Hunger >= 50 && c.Thirst < 50) parts.Add(c.Knows(Place.BoardingHouse) ? "A meal would help." : "Maybe Dusty knows where to get a meal.");
         else if (c.Thirst >= 50 && c.Hunger < 50) parts.Add("A drink from the creek would help.");
         else if (c.Hunger >= 50 && c.Thirst >= 50) parts.Add(c.Knows(Place.BoardingHouse) ? "You need a meal and a drink." : "You need a drink from the creek, and maybe Dusty knows where to get a meal.");
@@ -190,7 +272,7 @@ public static class Rules
         return $"{c.Name}, age {c.Age}. {Clock(c)}. " +
                $"{Stat("Strength", s[0], e.Strength)}. {Stat("Endurance", s[1], e.Endurance)}. " +
                $"{Stat("Wits", s[2], e.Wits)}. {Stat("Charm", s[3], e.Charm)}. " +
-               $"You are {HungerWord(c.Hunger)} and {ThirstWord(c.Thirst)}. " +
+               $"You are {HungerWord(c.Hunger)}, {ThirstWord(c.Thirst)}, and {FatigueWord(c.Fatigue)}. " +
                $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} in your pocket. {PokeText(c)} " +
                $"Panning level {PanningLevel(c)}. {Goals.Current(c)}";
     }

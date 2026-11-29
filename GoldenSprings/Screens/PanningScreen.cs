@@ -98,7 +98,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         _total = _finds = _events = 0;
         _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;
-        _lastText = $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {_pansLeft} pans. " +
+        _lastText = $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {Say.Count(_pansLeft, "pan")}. " +
                     "Press Enter to pan, or Escape to stop early.";
         _speech.PlayAmbient("creek");
         _speech.Speak(_lastText);
@@ -123,8 +123,8 @@ public sealed class PanningScreen : IScreen, IReadableScreen
             if (kind == 2) nuggets++; else if (kind == 1) flakes++; else sand++;
             if (result.Contains(" Your poke is")) extras.Add("Your poke filled up, and some gold stayed in the creek.");
         }
-        var summary = $"Your practiced hands work the pans on their own: {nuggets} {(nuggets == 1 ? "nugget" : "nuggets")}, " +
-                      $"{flakes} {(flakes == 1 ? "flake" : "flakes")}, and {sand} sandy {(sand == 1 ? "pan" : "pans")}.";
+        var summary = $"Your practiced hands work the pans on their own: {Say.Count(nuggets, "nugget")}, " +
+                      $"{Say.Count(flakes, "flake")}, and {Say.Count(sand, "sandy pan")}.";
         if (extras.Count > 0) summary += " " + extras[0];
         _lastText = summary;
         _speech.LeadWith("pan-swirl", nuggets > 0 ? "find-nugget" : flakes > 0 ? "find-flake" : "find-sand", $"{(_total > 0 ? "cheer" : "sigh")}-{voice}");
@@ -141,7 +141,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
             Finish(stoppedEarly: false);
             return;
         }
-        _lastText = $"{result} {_pansLeft} {(_pansLeft == 1 ? "pan" : "pans")} left.";
+        _lastText = $"{result} {Say.Count(_pansLeft, "pan")} left.";
         _speech.SoundsThenSpeak(sounds, _lastText);
     }
 
@@ -149,6 +149,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     private (string Result, string[] Sounds, int Kind) DoPan()
     {
         _pansLeft--;
+        Rules.Tire(_character);
         string result;
         string[] sounds;
         int kind;
@@ -160,6 +161,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
             _character.PanningPoints += Rules.Award(_character, nugget ? Rules.NuggetPoints : Rules.FlakePoints, _rng);
             kind = nugget ? 2 : 1;
             if (nugget) _character.PanningNuggets++;
+            Rules.AddEffort(_character, 2, 1); // reading the sand well sharpens her Wits
             result = (nugget
                 ? "You swirl the pan, and something heavy clinks in the bottom: a nugget! "
                 : "You swirl the pan and gold glints in the black sand. ") + AddGold(grains) + (nugget ? Rules.BoostNews(_character) : "");
