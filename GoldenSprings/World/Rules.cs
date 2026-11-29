@@ -19,7 +19,7 @@ public static class Rules
     {
         new("Shallows", "Easy, sandy water near the bank. Small flecks, but they turn up often.", 2, 6, 10),
         new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 11, 0),
-        new("Gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10),
+        new("Rocky gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10),
     };
 
     /// <summary>The spots she can pan. Her own claim joins the list once she has staked one.</summary>
@@ -27,7 +27,29 @@ public static class Rules
         ? Spots.Append(new Spot("Your claim", "Your own staked ground, recorded in Ezra Penny's book. Nobody else pans here.", 5, 16, 5)).ToArray()
         : Spots;
 
-    public static int PanningLevel(Character c) => 1 + c.PanningPoints / 4;
+    public const int SandPoints = 1;
+    public const int FlakePoints = 2;
+    public const int NuggetPoints = 5;
+    public const int NuggetGrains = 12;
+
+    /// <summary>Points needed to reach a level: 100 for level 2, then 200, 300, 400 more, and so on.</summary>
+    public static int PointsForLevel(int level) => 50 * (level - 1) * level;
+
+    public static int PanningLevel(Character c)
+    {
+        int level = 1;
+        while (c.PanningPoints >= PointsForLevel(level + 1)) level++;
+        return level;
+    }
+
+    /// <summary>The L key: level, points, and how far to the next level.</summary>
+    public static string LevelText(Character c)
+    {
+        int level = PanningLevel(c);
+        int next = PointsForLevel(level + 1);
+        return $"Panning, level {level}. You have {c.PanningPoints} points, and need {next - c.PanningPoints} more to reach level {level + 1}. " +
+               "Panning is the only skill you know so far. A sand pan earns 1 point, a flake 2, and a nugget 5.";
+    }
 
     /// <summary>Stats after hunger and thirst have taken their toll: hunger saps Strength and Endurance, thirst saps Endurance and Wits.</summary>
     public static (int Strength, int Endurance, int Wits, int Charm) Effective(Character c)
@@ -96,7 +118,6 @@ public static class Rules
     /// <summary>One session is done: time moves on, and she gets hungrier and thirstier. Returns what to say.</summary>
     public static string EndSession(Character c, bool foundGold)
     {
-        c.PanningPoints += foundGold ? 2 : 1;
         c.Hunger = Math.Min(100, c.Hunger + HungerPerSession);
         c.Thirst = Math.Min(100, c.Thirst + ThirstPerSession);
         var notes = new List<string>();

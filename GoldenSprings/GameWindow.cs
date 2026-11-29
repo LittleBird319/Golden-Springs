@@ -182,6 +182,11 @@ public sealed class GameWindow : Form
                 if (!_character.Knows(place.Id)) _character.KnownPlaces.Add(place.Id);
             _character.PlacesMigrated = true;
         }
+        if (!_character.PointsMigrated)
+        {
+            _character.PanningPoints *= 3;
+            _character.PointsMigrated = true;
+        }
         if (!_character.OpeningDone)
         {
             StartOpening(_character);
@@ -201,6 +206,7 @@ public sealed class GameWindow : Form
     {
         _character = character;
         character.PlacesMigrated = true;
+        character.PointsMigrated = true;
         var problem = SaveStore.Save(character);
         ShowGameMenu(problem == null
             ? $"{character.Name} has arrived in Golden Springs, and the game is saved"
@@ -231,7 +237,7 @@ public sealed class GameWindow : Form
         if (c.Knows(Place.Assayer) && c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
         items.Add(("Talk to someone", ShowPeopleMenu));
-        items.Add(("Look at how you are doing", () => ShowGameMenu(Rules.Status(c))));
+        items.Add(("Review how you are doing", () => ShowGameMenu(Rules.Status(c))));
         items.Add(("Save game", () => SaveCurrentGame()));
         items.Add(("Back to the main menu", ShowMainMenu));
         Go(new MenuScreen(_speech, $"{message}. {Rules.Clock(c)}", items, ShowMainMenu));
@@ -271,7 +277,7 @@ public sealed class GameWindow : Form
         }
         if (c.Provisions < Gear.MaxProvisions)
             items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger anywhere in town. You carry {c.Provisions}.", BuyProvisions));
-        items.Add(("Leave the store", () => ShowGameMenu("You step back out onto the road")));
+        items.Add(("Walk out of the store", () => ShowGameMenu("You step back out onto the road")));
         Go(new MenuScreen(_speech, $"{message}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
             () => ShowGameMenu("You step back out onto the road")));
     }
@@ -311,6 +317,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         c.Provisions--;
+        _speech.LeadWith("eat");
         c.Hunger = Math.Max(0, c.Hunger - Gear.ProvisionRelief);
         SaveStore.Save(c);
         ShowGameMenu($"You eat bread and bacon from your pack. You are {Rules.HungerWord(c.Hunger)}");
@@ -359,6 +366,7 @@ public sealed class GameWindow : Form
         }
         c.MoneyCents -= Rules.MealCents;
         c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
+        _speech.LeadWith("eat");
         SaveStore.Save(c);
         ShowGameMenu($"You eat a plain, hot meal at the boarding house and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
     }
@@ -367,6 +375,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         c.Thirst = 0;
+        _speech.LeadWith("drink");
         SaveStore.Save(c);
         ShowGameMenu("You kneel at the creek and drink the cold water. You are not thirsty");
     }
@@ -610,7 +619,7 @@ public sealed class GameWindow : Form
             return;
         }
         if (!e.Control && !e.Alt && !e.Shift && _inWorld && _character != null
-            && (e.KeyCode is Keys.D or Keys.C or Keys.F or Keys.G))
+            && (e.KeyCode is Keys.D or Keys.C or Keys.F or Keys.G or Keys.L))
         {
             e.Handled = e.SuppressKeyPress = true;
             _speech.Speak(e.KeyCode switch
@@ -618,6 +627,7 @@ public sealed class GameWindow : Form
                 Keys.D => Rules.DateAndTime(_character),
                 Keys.C => Rules.Cash(_character),
                 Keys.G => Goals.Current(_character),
+                Keys.L => Rules.LevelText(_character),
                 _ => $"You are facing {_character.Facing}.",
             });
             return;

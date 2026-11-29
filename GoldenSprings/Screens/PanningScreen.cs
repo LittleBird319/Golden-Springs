@@ -21,6 +21,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     private readonly Rules.Spot[] _spots;
     private Rules.Spot _spot;
     private int _events;
+    private int _levelAtStart;
     private int _pansLeft;
     private int _total;
     private int _finds;
@@ -95,6 +96,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         _spot = _spots[_spotIndex];
         _pansLeft = Rules.PansPerSession(_character);
         _total = _finds = _events = 0;
+        _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;
         _lastText = $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {_pansLeft} pans. " +
                     "Press Enter to pan, or Escape to stop early.";
@@ -113,13 +115,23 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     {
         _pansLeft--;
         string result;
+        string[] sounds;
+        string voice = _character.Gender == Gender.Female ? "female" : "male";
         if (_rng.Next(100) < Rules.FindChance(_character, _spot))
         {
-            result = "You swirl the pan and gold glints in the black sand. " + AddGold(Rules.Grains(_character, _spot, _rng));
+            int grains = Rules.Grains(_character, _spot, _rng);
+            bool nugget = grains >= Rules.NuggetGrains;
+            _character.PanningPoints += nugget ? Rules.NuggetPoints : Rules.FlakePoints;
+            result = (nugget
+                ? "You swirl the pan, and something heavy clinks in the bottom: a nugget! "
+                : "You swirl the pan and gold glints in the black sand. ") + AddGold(grains);
+            sounds = new[] { "pan-swirl", nugget ? "find-nugget" : "find-flake", $"cheer-{voice}" };
         }
         else
         {
+            _character.PanningPoints += Rules.SandPoints;
             result = "You swirl the pan, and find only sand and gravel.";
+            sounds = new[] { "pan-swirl", "find-sand", $"sigh-{voice}" };
         }
 
         if (_events < CreekEvents.MaxPerSession && _rng.Next(100) < CreekEvents.ChancePercent)
@@ -127,7 +139,11 @@ public sealed class PanningScreen : IScreen, IReadableScreen
             _events++;
             var e = CreekEvents.Roll(_character, _rng);
             result += " " + e.Text;
-            if (e.Grains > 0) result += " " + AddGold(e.Grains);
+            if (e.Grains > 0)
+            {
+                _character.PanningPoints += Rules.NuggetPoints;
+                result += " " + AddGold(e.Grains);
+            }
             if (e.Cents > 0) _character.MoneyCents += e.Cents;
             if (e.Thirst != 0) _character.Thirst = Math.Clamp(_character.Thirst + e.Thirst, 0, 100);
             _pansLeft = Math.Max(0, _pansLeft + e.Pans);
@@ -136,11 +152,12 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         if (_pansLeft <= 0)
         {
             _lastText = result;
+            _speech.LeadWith(sounds);
             Finish(stoppedEarly: false);
             return;
         }
         _lastText = $"{result} {_pansLeft} {(_pansLeft == 1 ? "pan" : "pans")} left.";
-        _speech.Speak(_lastText);
+        _speech.SoundsThenSpeak(sounds, _lastText);
     }
 
     /// <summary>Adds a find to the session total, within what her poke can carry. Returns what to say.</summary>
@@ -161,7 +178,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     private void Finish(bool stoppedEarly)
     {
         _character.GoldGrains += _total;
-        int levelBefore = Rules.PanningLevel(_character);
+        int levelBefore = _levelAtStart;
         var notes = Rules.EndSession(_character, _finds > 0);
         var lead = stoppedEarly ? "You climb out of the creek early. " : _lastText + " Your arms are tired, so you climb out of the creek. ";
         var summary = lead + (_total > 0

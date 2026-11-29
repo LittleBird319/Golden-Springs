@@ -18,6 +18,7 @@ D: the date and time of day.
 C: the cash in your pocket, and the gold in your poke.
 F: the direction you are facing.
 G: your current goal.
+L: your panning level, your points, and how many more you need for the next level.
 H: how you feel: hunger, thirst, and what they cost you.
 M: the places you know about, nearest first.
 

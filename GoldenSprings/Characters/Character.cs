@@ -86,6 +86,9 @@ public sealed class Character
     /// <summary>How many grains of gold dust her poke (a small leather pouch) holds.</summary>
     public int PokeCapacityGrains { get; set; } = 100;
 
+    /// <summary>Set once old panning points have been converted to the current point scale.</summary>
+    public bool PointsMigrated { get; set; }
+
     /// <summary>Experience with a pan. Every four points is a level.</summary>
     public int PanningPoints { get; set; }
 

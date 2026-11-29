@@ -22,7 +22,7 @@ public static class Gear
     {
         new(TinPan, "Tin gold pan", 20, "A pan of your own. It improves your chance of finding gold in every pan."),
         new(Shovel, "Short digging shovel", 150, "Lets you work more gravel, so every find is two grains bigger."),
-        new(Boots, "Dry leather boots", 250, "Keep your feet dry and your legs steady, so you can make one more pan each session."),
+        new(Boots, "Stout dry boots", 250, "Keep your feet dry and your legs steady, so you can make one more pan each session."),
         new(Poke, "Roomier poke", 50, "A second pouch sewn onto your belt. Your poke carries one hundred grains more."),
     };
 

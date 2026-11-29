@@ -33,11 +33,11 @@ public sealed class Announcer : ISpeech
     /// <summary>Speaks a menu item while the player moves about a list. It is not kept in the history.</summary>
     public void Browse(string text)
     {
-        if (_leadSound != null && text.Length > 1)
+        if (_leadSounds != null && text.Length > 1)
         {
-            var lead = _leadSound;
-            _leadSound = null;
-            SoundThenSpeak(lead, text);
+            var lead = _leadSounds;
+            _leadSounds = null;
+            SoundsThenSpeak(lead, text);
             return;
         }
         if (text.Length > 1) LastSpoken = text;
@@ -51,10 +51,10 @@ public sealed class Announcer : ISpeech
         _audio = audio;
     }
 
-    private string? _leadSound;
+    private string[]? _leadSounds;
 
     /// <summary>The next thing spoken waits for this sound to finish first. Used for the goal chime.</summary>
-    public void LeadWith(string sound) => _leadSound = sound;
+    public void LeadWith(params string[] sounds) => _leadSounds = sounds;
 
     public bool EffectsOn => _audio.EffectsOn;
 
@@ -69,11 +69,11 @@ public sealed class Announcer : ISpeech
 
     public void Speak(string text, bool interrupt = true)
     {
-        if (_leadSound != null && text.Length > 1)
+        if (_leadSounds != null && text.Length > 1)
         {
-            var lead = _leadSound;
-            _leadSound = null;
-            SoundThenSpeak(lead, text);
+            var lead = _leadSounds;
+            _leadSounds = null;
+            SoundsThenSpeak(lead, text);
             return;
         }
         Remember(text);
@@ -111,6 +111,30 @@ public sealed class Announcer : ISpeech
         {
             if (!token.IsCancellationRequested) _speech.Speak(text);
         }, TaskScheduler.Default);
+    }
+
+    /// <summary>Plays several sounds one after another, then speaks. A newer sound or speech cancels what is left.</summary>
+    public void SoundsThenSpeak(string[] sounds, string text)
+    {
+        Remember(text);
+        CancelPending();
+        _speech.Stop();
+        _audio.Stop();
+        var token = _pending.Token;
+        Task.Run(async () =>
+        {
+            try
+            {
+                foreach (var sound in sounds)
+                {
+                    if (token.IsCancellationRequested) return;
+                    var length = _audio.Play(sound);
+                    if (length > TimeSpan.Zero) await Task.Delay(length, token);
+                }
+                if (!token.IsCancellationRequested) _speech.Speak(text);
+            }
+            catch (OperationCanceledException) { /* a newer sound took over */ }
+        });
     }
 
     /// <summary>Plays a sound and speaks at the same time (for ambience under the words).</summary>
