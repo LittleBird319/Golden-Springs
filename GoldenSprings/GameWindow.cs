@@ -532,8 +532,9 @@ public sealed class GameWindow : Form
         Rules.AddEffort(c, 3, 4); // haggling over the weight and price is practice at dealing with people
         var goal = Goals.Advance(c);
         if (goal.Length > 0) _speech.LeadWith("goal-chime");
+        var gathered = _settings.AutoGatherGold && c.LeftInCreek > 0 ? " " + Rules.Gather(c) : "";
         SaveStore.Save(c);
-        ShowGameMenu($"At the assayer's office, Ezra Penny weighs your gold twice and buys {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}".Trim());
+        ShowGameMenu($"At the assayer's office, Ezra Penny weighs your gold twice and buys {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}{gathered}".Trim());
     }
 
     /// <summary>Saves the current character. Ctrl+S does the same from anywhere in the game.</summary>

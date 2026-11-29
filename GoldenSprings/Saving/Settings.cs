@@ -45,6 +45,9 @@ public sealed class Settings
     /// <summary>Look for a new version when the game starts, and say so if there is one. Off by default; the player still chooses when to install.</summary>
     public bool AutoCheckUpdates { get; set; } = false;
 
+    /// <summary>After selling gold, gather any gold left at the creek straight away. Off by default.</summary>
+    public bool AutoGatherGold { get; set; } = false;
+
     /// <summary>Place each find (nugget, flake, sand) to the left, centre or right. On by default.</summary>
     public bool SoundPanning { get; set; } = true;
 
