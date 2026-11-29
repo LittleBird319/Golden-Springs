@@ -31,6 +31,7 @@ jobs:
             $v = (Get-Content VERSION -Raw).Trim()
             gh release view "v$v" *> $null
             if ($LASTEXITCODE -ne 0) { $publish = 'true' }
+            $global:LASTEXITCODE = 0  # "no release yet" is an answer, not an error
           }
           else { $v = '0.0' }
           "APP_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
