@@ -20,9 +20,21 @@ jobs:
 
       - name: Work out the version
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) } else { $v = '0.0' }
+          # A version tag (v0.15.0) releases that version. A push to main releases the version in the VERSION file,
+          # once: if a release for it already exists, the build runs but nothing is published.
+          $publish = 'false'
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1); $publish = 'true' }
+          elseif ($env:GITHUB_REF -eq 'refs/heads/main' -and (Test-Path VERSION)) {
+            $v = (Get-Content VERSION -Raw).Trim()
+            gh release view "v$v" *> $null
+            if ($LASTEXITCODE -ne 0) { $publish = 'true' }
+          }
+          else { $v = '0.0' }
           "APP_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PUBLISH=$publish" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           # Assembly versions need three parts, e.g. 0.1 -> 0.1.0
           $parts = $v.Split('.'); while ($parts.Count -lt 3) { $parts += '0' }
           "ASM_VERSION=$($parts -join '.')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -41,7 +53,9 @@ jobs:
           path: dist/GoldenSprings-Setup.exe
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.PUBLISH == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.APP_VERSION }}
+          target_commitish: ${{ github.sha }}
           files: dist/GoldenSprings-Setup.exe
