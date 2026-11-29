@@ -108,10 +108,13 @@ public static class Rules
         thirst < 25 ? "not thirsty" : thirst < 50 ? "a little thirsty" : thirst < 80 ? "thirsty" : "parched";
 
     public static string FatigueWord(int fatigue) =>
-        fatigue < 25 ? "fresh" : fatigue < 50 ? "a little winded" : fatigue < 80 ? "tired" : "worn out";
+        fatigue < 20 ? "fresh" : fatigue < 40 ? "a little winded" : fatigue < 60 ? "tired" : fatigue < 80 ? "very tired" : "worn out";
 
-    /// <summary>How tiring one pan is. Endurance makes it easier on her.</summary>
-    public static int FatiguePerPan(Character c) => Math.Max(2, 4 - Effective(c).Endurance / 6);
+    /// <summary>
+    /// How tiring one pan is. Every pan adds a little: a character with 5 Endurance who pans four times in each of
+    /// three sessions is worn out by night. Endurance (her own, not what tiredness has left of it) makes each pan easier.
+    /// </summary>
+    public static int FatiguePerPan(Character c) => Math.Max(4, 10 - c.Stats.Values[1] / 2);
 
     /// <summary>Effort toward a stat's next point. Each stat is worked by different things: Strength and Endurance by panning, Wits by reading the sand and learning, Charm by dealing with people.</summary>
     public static void AddEffort(Character c, int stat, int amount)

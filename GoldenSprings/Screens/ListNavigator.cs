@@ -6,6 +6,24 @@ namespace GoldenSprings.Screens;
 /// </summary>
 public static class ListNavigator
 {
+    /// <summary>
+    /// If the key is a letter that starts exactly one label, returns that label's position. A lone match
+    /// means the player knows where they are going, so the list can act on it without waiting for Enter.
+    /// </summary>
+    public static int? OnlyMatch(Keys key, Keys modifiers, IReadOnlyList<string> labels)
+    {
+        if ((modifiers & (Keys.Control | Keys.Alt)) != 0 || key < Keys.A || key > Keys.Z) return null;
+        char letter = (char)key;
+        int found = -1;
+        for (int i = 0; i < labels.Count; i++)
+        {
+            if (labels[i].Length == 0 || char.ToUpperInvariant(labels[i][0]) != letter) continue;
+            if (found >= 0) return null;
+            found = i;
+        }
+        return found >= 0 ? found : null;
+    }
+
     /// <summary>Returns the new position, or null if the key isn't a list-navigation key.</summary>
     public static int? Move(Keys key, Keys modifiers, IReadOnlyList<string> labels, int index)
     {

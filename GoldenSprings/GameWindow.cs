@@ -47,10 +47,12 @@ public sealed class GameWindow : Form
                 // The Windows notification area can pop up over the game after an update, and takes the
                 // keyboard with it. Close it, then take focus back. Stop once the game has held focus for a
                 // second, or as soon as the player starts using the game, or after 20 seconds.
-                if (_keyUsed || tries >= 66) { retry.Stop(); retry.Dispose(); return; }
+                if (_keyUsed || tries >= 100) { retry.Stop(); retry.Dispose(); return; }
                 DismissShellPopups();
                 held = ForceForeground() ? held + 1 : 0;
-                if (held >= 4) { retry.Stop(); retry.Dispose(); }
+                // Holding focus for a second isn't enough: the installer's last steps can take it back.
+                // Stop only after the game has held it for about six seconds in a row.
+                if (held >= 20) { retry.Stop(); retry.Dispose(); }
             };
             retry.Start();
         };
@@ -162,7 +164,7 @@ public sealed class GameWindow : Form
                 ShowMainMenu(problem == null ? $"{name} has been deleted" : $"{name} could not be deleted. {problem}");
             }),
         };
-        Go(new MenuScreen(_speech, $"Delete {name}? This cannot be undone", items, () => ShowMainMenu()));
+        Go(new MenuScreen(_speech, $"Delete {name}? This cannot be undone", items, () => ShowMainMenu(), instantLetters: false));
     }
 
     private void ShowLoadMenu(List<SaveStore.Entry> saves)
@@ -198,6 +200,22 @@ public sealed class GameWindow : Form
             return;
         }
         ShowGameMenu($"Welcome back, {_character.Name}");
+    }
+
+    /// <summary>F8 (settings) or F9 (game sounds) from anywhere in the world: opens it, and Escape returns to exactly where she was.</summary>
+    private void OpenFromGame(bool settings)
+    {
+        var back = _screen;
+        void Return()
+        {
+            _screen = back;
+            _audio.StopMusic(fade: false);
+            _audio.PlayAmbient("creek");
+            _speech.Speak("Back to the game.");
+        }
+        Go(settings
+            ? new SettingsScreen(_speech, _settings, _router, _audio, Return)
+            : new LearnSoundsScreen(_speech, _audio, Return));
     }
 
     private void StartSleep(string before)
@@ -651,6 +669,13 @@ public sealed class GameWindow : Form
             e.Handled = e.SuppressKeyPress = true;
             _inTown = false;
             Go(new MapScreen(_speech, _character, () => ShowGameMenu("Back in town")));
+            return;
+        }
+        if (e.KeyCode is Keys.F8 or Keys.F9 && !e.Control && !e.Alt && !e.Shift && _inWorld && _character != null
+            && _screen is not SleepScreen)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            OpenFromGame(e.KeyCode == Keys.F8);
             return;
         }
         if (e.KeyCode is Keys.F5 or Keys.F6 or Keys.F7)

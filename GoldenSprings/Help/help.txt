@@ -3,13 +3,15 @@ GOLDEN SPRINGS: HOW TO PLAY AND KEYS
 Everything in the game is done with the keyboard. The game speaks through your screen reader.
 
 MOVING AROUND MENUS
-Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene.
+Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene. If a letter starts only one item in a menu, pressing it chooses that item right away, so you don't need Enter. Where several items start with the same letter, the letter jumps to the next one. Quit always needs Enter.
 
 KEYS THAT WORK ANYWHERE IN THE GAME
 F1: the help menu.
 F2: this help file.
 F3: the read me.
 F4: what's new.
+F8: the settings, from anywhere in the game. Escape returns you to exactly where you were.
+F9: learn game sounds, from anywhere in the game. Escape returns you to where you were.
 Ctrl+R: shows what was just said in a window, so you can read it with your screen reader's own keys. Escape closes it.
 Ctrl+H: the history, everything the game has said this session, newest first.
 Ctrl+S: saves your game.
@@ -31,7 +33,7 @@ Control with Page Up or Page Down: music volume.
 Alt with Page Up or Page Down: background sound volume.
 
 PLAYING
-You start at the creek. In town, choose "Work the creek, panning for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is. A swish of water plays, then glints: the more glints you hear, the richer the spot. In Settings you can choose sound and speech, sound only, or speech only for the test scoop. Each session uses part of the day: morning, midday, then afternoon, and then night falls.
+You start at the creek. In town, choose "Work the creek, panning for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is. A swish of water plays, then glints: the more glints you hear, the richer the spot. In Settings you can choose sound and speech, sound only, or speech only for the test scoop. Each session uses part of the day: morning, midday, then afternoon, and then night falls. If you press Escape to climb out of the creek early, the part of the day does not pass. You keep the pans you still have strength for, and can pan again, eat, rest or sell first.
 
 Sell your gold to Ezra Penny at the assayer's office. Eat at Widow Bell's boarding house or from bread and bacon in your pack. Drink from the creek for free. Buy better tools from Hattie Mercer at the general store. Talk to people in town. They tell you things worth knowing.
 
@@ -41,7 +43,7 @@ Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. The
 Your poke only holds so much gold, so sell it before it is full. Your money stays in your pocket.
 
 HUNGER, THIRST AND TIREDNESS
-They build up as you work. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Weaker stats mean fewer pans and less gold. Nothing ever stops you from working, so you decide when to rest.
+They build up as you work, and every pan tires you a little. Four pans in each of three sessions leaves a character with average Endurance worn out by night. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Weaker stats mean fewer pans and less gold. Nothing ever stops you from working, so you decide when to rest.
 
 RESTING
 In town, "Sit in the shade and rest a while" gives back some of your strength. It costs a little hunger and thirst, and no time of day. A meal, bread and bacon, and a drink from the creek also take the edge off tiredness. A full night's sleep restores you completely.

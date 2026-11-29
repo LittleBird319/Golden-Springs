@@ -57,7 +57,15 @@ public sealed class PanningScreen : IScreen, IReadableScreen
 
     private bool HandleSpot(Keys key, Keys modifiers)
     {
-        var moved = ListNavigator.Move(key, modifiers, _spots.Select(s => s.Name).ToList(), _spotIndex);
+        var names = _spots.Select(s => s.Name).ToList();
+        var only = ListNavigator.OnlyMatch(key, modifiers, names);
+        if (only != null && key != Keys.T) // T tests the spot, so it keeps that job
+        {
+            _spotIndex = only.Value;
+            StartPanning();
+            return true;
+        }
+        var moved = ListNavigator.Move(key, modifiers, names, _spotIndex);
         if (moved != null)
         {
             _spotIndex = moved.Value;
@@ -94,7 +102,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     private void StartPanning()
     {
         _spot = _spots[_spotIndex];
-        _pansLeft = Rules.PansPerSession(_character);
+        _pansLeft = _character.SessionPansLeft > 0 ? _character.SessionPansLeft : Rules.PansPerSession(_character);
         _total = _finds = _events = 0;
         _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;
@@ -213,6 +221,20 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     {
         _character.GoldGrains += _total;
         int levelBefore = _levelAtStart;
+        if (stoppedEarly && _pansLeft > 0)
+        {
+            // Climbing out early is only a break: the part of the day hasn't passed, and she can pan again.
+            _character.SessionPansLeft = _pansLeft;
+            var early = "You climb out of the creek early. " + (_total > 0
+                ? $"So far you found {Rules.SpokenGold(_total)}. "
+                : "You have found no gold yet. ");
+            if (Rules.PanningLevel(_character) > levelBefore)
+                early += $"Your panning has improved. You are now level {Rules.PanningLevel(_character)}. ";
+            early += $"You still have strength for {Say.Count(_pansLeft, "more pan")} before the day moves on.";
+            _onDone(early);
+            return;
+        }
+        _character.SessionPansLeft = 0;
         var notes = Rules.EndSession(_character, _finds > 0);
         var lead = stoppedEarly ? "You climb out of the creek early. " : (autoSummary ?? _lastText) + " Your arms are tired, so you climb out of the creek. ";
         var summary = lead + (_total > 0

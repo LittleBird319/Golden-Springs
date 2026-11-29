@@ -1,5 +1,12 @@
 WHAT'S NEW
 
+VERSION 0.16.0
+Pressing Escape to climb out of the creek early no longer moves the day on. You keep your remaining pans and can pan again.
+Every pan tires you a little more, so a day of twelve pans leaves you worn out by night. Tiredness has finer words: fresh, a little winded, tired, very tired, worn out.
+In a menu, a letter that starts only one item chooses it right away. Choosing a panning spot works the same way. Quit and the delete confirmation still need Enter.
+F8 opens the settings and F9 opens learn game sounds from anywhere in the game, and Escape takes you back to where you were.
+The game holds on to the keyboard focus for longer after an update.
+
 VERSION 0.15.0
 Tiredness: panning tires you, and a tired character is weaker, but nothing ever stops you from working. Sit in the shade to rest, or eat, drink or sleep.
 Sleep: when night falls you sleep to a soft snore, about thirty seconds. P pauses it and Escape skips it, and skipping costs you nothing.

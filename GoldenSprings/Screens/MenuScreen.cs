@@ -9,11 +9,14 @@ public class MenuScreen : IScreen, IReadableScreen
     private readonly string _title;
     private readonly List<(string Label, Action OnChoose)> _items;
     private readonly Action? _onBack;
+    private readonly bool _instantLetters;
     private int _index;
 
     /// <param name="onBack">Run when the player presses Escape. Leave null on the top menu.</param>
-    public MenuScreen(ISpeech speech, string title, List<(string Label, Action OnChoose)> items, Action? onBack = null)
+    /// <param name="instantLetters">A letter that starts only one item chooses it at once. Turned off where a slip would matter.</param>
+    public MenuScreen(ISpeech speech, string title, List<(string Label, Action OnChoose)> items, Action? onBack = null, bool instantLetters = true)
     {
+        _instantLetters = instantLetters;
         _speech = speech;
         _title = title;
         _items = items;
@@ -31,7 +34,19 @@ public class MenuScreen : IScreen, IReadableScreen
 
     public bool HandleKey(Keys key, Keys modifiers)
     {
-        var moved = ListNavigator.Move(key, modifiers, _items.Select(i => i.Label).ToList(), _index);
+        var labels = _items.Select(i => i.Label).ToList();
+        if (_instantLetters)
+        {
+            var only = ListNavigator.OnlyMatch(key, modifiers, labels);
+            // Quitting stays behind Enter, so a stray Q never closes the game.
+            if (only != null && !labels[only.Value].StartsWith("Quit"))
+            {
+                _index = only.Value;
+                _items[_index].OnChoose();
+                return true;
+            }
+        }
+        var moved = ListNavigator.Move(key, modifiers, labels, _index);
         if (moved != null)
         {
             _index = moved.Value;

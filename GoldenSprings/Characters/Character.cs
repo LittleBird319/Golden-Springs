@@ -95,6 +95,9 @@ public sealed class Character
     /// <summary>Experience with a pan. Every four points is a level.</summary>
     public int PanningPoints { get; set; }
 
+    /// <summary>Pans she still has strength for in this part of the day, when she climbed out of the creek early. 0 means a fresh session.</summary>
+    public int SessionPansLeft { get; set; }
+
     /// <summary>0 (fresh) to 100 (worn out). Effort builds it; rest, food, drink and sleep take it down.</summary>
     public int Fatigue { get; set; }
 
