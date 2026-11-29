@@ -42,7 +42,7 @@ public static class VoiceLines
     /// If the text begins with a recorded line, returns that recording and whatever the game still has to say after it.
     /// Otherwise the file is null and the whole text comes back.
     /// </summary>
-    public static (string? File, string Rest) Split(string text)
+    public static (string? File, string Remainder) Split(string text)
     {
         foreach (var (line, file) in All)
             if (text.StartsWith(line, StringComparison.Ordinal))
