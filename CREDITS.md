@@ -12,4 +12,4 @@
 
 - snore-male.wav: "Man Snoring" by Joseph Sardin, BigSoundBank.com (S0170), CC0, levelled. The night loops mix it with quiet crickets.
 
-- snore-female.wav (woman's snore), the crickets under both snores, the rooster and birds in morning.wav, wade-in.wav and wade-out.wav: made with Eleven Labs sound effects, then trimmed and levelled. Free recordings for these could not be downloaded, so they were generated.
+- snore-female.wav (woman's snore), the crickets under both snores (levelled and mixed in by tools/add_crickets.py), the rooster and birds in morning.wav, wade-in.wav and wade-out.wav: made with Eleven Labs sound effects, then trimmed and levelled. Free recordings for these could not be downloaded, so they were generated.

@@ -67,7 +67,7 @@ public static class Rules
     /// <summary>Everything she carries, with weights. Boots and clothes are worn, so they do not count.</summary>
     public static List<(string Name, double Lb)> CarriedItems(Character c)
     {
-        var list = new List<(string, double)>();
+        var list = new List<(string, double)> { ($"poke, holds {c.PokeCapacityGrains} grains", 0.1) };
         foreach (var item in Gear.ForSale)
         {
             if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim) continue;
@@ -317,7 +317,7 @@ public static class Rules
 
     /// <summary>The D key: the calendar date and time of day.</summary>
     public static string DateAndTime(Character c) =>
-        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {DayParts[c.DayPart]}. Day {c.Day} in Golden Springs.";
+        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {TimeOfDay(c)}. Day {c.Day} in Golden Springs.";
 
     /// <summary>The C key: what she is carrying.</summary>
     public static string Cash(Character c) =>
@@ -335,7 +335,27 @@ public static class Rules
         return ($"You swirl a small test scoop from the {spot.Name.ToLowerInvariant()}. The sand looks {words[level]}.", level);
     }
 
-    public static string Clock(Character c) => $"Day {c.Day}, {DayParts[c.DayPart]}";
+    /// <summary>
+    /// The hour she is at. The day starts at 6 in the morning and each of the three parts of the day is four hours.
+    /// Climbing out of the creek early leaves the clock part of the way through a part.
+    /// </summary>
+    public static string TimeOfDay(Character c)
+    {
+        if (c.SleepPending) return "night";
+        double done = 0;
+        if (c.SessionPansLeft > 0)
+        {
+            int total = Math.Max(1, PansPerSession(c));
+            done = Math.Clamp(1.0 - (double)c.SessionPansLeft / total, 0, 1);
+        }
+        int hour = (int)Math.Round(6 + 4 * c.DayPart + 4 * done);
+        if (hour == 12) return "about noon";
+        if (hour < 12) return $"about {hour} in the morning";
+        if (hour < 18) return $"about {hour - 12} in the afternoon";
+        return $"about {hour - 12} in the evening";
+    }
+
+    public static string Clock(Character c) => $"Day {c.Day}, {TimeOfDay(c)}";
 
     /// <summary>One session is done: time moves on, and she gets hungrier and thirstier. Returns what to say.</summary>
     public static string EndSession(Character c, bool foundGold)
