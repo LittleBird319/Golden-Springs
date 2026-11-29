@@ -18,3 +18,5 @@
 - axe-miss.wav: "swing.mp3" by GaussTheWizard, freesound.org/s/367182, CC0
 
 - tom-intro, tom-axe, tom-finger, tom-logs, tom-luck and tom-dusty (.mp3): Tom Ashby's lines, made with Eleven Labs speech using the library voice "Elijah Boone - Storytellin' Cowboy". Check the voice's licence before any release.
+
+- dusty-*.mp3: Dusty's lines, made with Eleven Labs speech using the voice "Dusty Gray", designed for this game (see docs/DUSTY-LINES.md).
