@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.17.1
+The help now has a section on updating, with what to do if a notification takes the keyboard away from the game.
+
 VERSION 0.17.0
 Resetting a character now sets her stats back to zero. You roll again, or press P for an even split.
 Each find now sounds to your left, straight ahead, or to your right, so you can play by ear. You can turn that off in Settings.

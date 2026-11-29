@@ -32,6 +32,9 @@ Page Up and Page Down: sound effects volume.
 Control with Page Up or Page Down: music volume.
 Alt with Page Up or Page Down: background sound volume.
 
+UPDATING THE GAME
+In the main menu, "Check for updates" downloads and installs a new version, and the game closes and opens again by itself. While that happens, a Windows notification, such as one from your browser or a video site, can pop up and take the keyboard away from the game. If Golden Springs will not take focus, clear your notifications first: press Windows plus N to open the notification center, then choose "Clear all notifications" and press Escape. Then Alt plus Tab back to the game. To avoid it, clear your notifications before you start the game and before you choose Check for updates, or turn on Windows Do Not Disturb while you play. If you turn on checking for updates at start-up in Settings, the game only tells you a new version is out, and you choose when to install it.
+
 STARTING A CHARACTER OVER
 In the main menu, "Reset a character to the beginning" starts a character over. Her name and gender stay. Her stats go back to zero, and you roll them again or press P for an even split. Her money, gold, points, tools, places and days all go, and the opening story plays again. It asks you to confirm first.
 
