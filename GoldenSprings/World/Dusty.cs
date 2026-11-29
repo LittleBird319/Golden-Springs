@@ -32,6 +32,7 @@ public static class Dusty
         else if (!c.Knows(Place.BoardingHouse)) id = Place.BoardingHouse;
         else if (!c.Knows(Place.Assayer)) id = Place.Assayer;
         else if (!c.Knows(Place.GeneralStore)) id = Place.GeneralStore;
+        else if (!c.Knows(Place.Sawmill) && c.Skills.Contains(Rules.WoodcuttingSkill)) id = Place.Sawmill;
 
         if (id == null)
         {
@@ -41,7 +42,7 @@ public static class Dusty
             return new Talk(Grumbles[c.DustyTalks % Grumbles.Length], null);
         }
         c.KnownPlaces.Add(id);
-        var text = id == Place.BoardingHouse ? Boarding : id == Place.Assayer ? Assayer : Store;
+        var text = id == Place.BoardingHouse ? Boarding : id == Place.Assayer ? Assayer : id == Place.Sawmill ? VoiceLines.DustySawmill : Store;
         return new Talk($"{text} You have learned where to find the {Place.Get(id).Name.ToLowerInvariant()}. Press M to see the places you know.", id);
     }
 }

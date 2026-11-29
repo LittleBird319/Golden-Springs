@@ -64,6 +64,11 @@ public sealed class Announcer : ISpeech
     /// <summary>Where place sounds sit: -1 left, 0 centre, 1 right.</summary>
     public void SetScenePan(float pan) => _audio.SetScenePan(pan);
 
+    /// <summary>Keeps a line in the history and for Ctrl+R without speaking it, for lines the player hears as a recording.</summary>
+    public void Note(string text) => Remember(text);
+
+    public bool HasSound(string name) => _audio.Exists(name);
+
     /// <summary>Plays a sound with no speech. The text is kept for Ctrl+R and the history.</summary>
     public void SoundOnly(string sound, string text)
     {

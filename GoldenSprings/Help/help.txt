@@ -52,6 +52,9 @@ Each nugget, flake or sandy pan sounds to your left, straight ahead, or to your 
 MINING
 At panning level 5 the rock face opens up, and Hattie Mercer sells a miner's pick for 4 dollars. You also need Strength 8. In town, choose "Work the rock face with a pick." Each swing tires you twice as much as a pan, but a find is bigger.
 
+WOODCUTTING
+Hattie Mercer sells a felling axe for 2 dollars. Once you have it, choose "Ask Dusty to show you how to swing your axe" in town, and Dusty teaches you the basics. After that, choose "Chop wood at the woodlot." Press Enter to swing. A blow that lands weakens the tree, and the sound and the words tell you how it is going. When the tree falls you cut a log from it. Each log weighs 8 pounds, so your carrying limit decides how many you can bring home. Dusty calls out advice the first time you hit and the first time you miss. After you learn woodcutting, ask Dusty again and he tells you where Tom Ashby's sawmill is. Choose "Sell your logs to Tom Ashby at the sawmill" to be paid 20 cents for each log. Settings has a Character voices item: turn it off and your screen reader speaks Dusty's and Tom's words instead of their recordings.
+
 PRACTICE BOOST
 Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. The boost raises the points you earn, your chance of finding gold, and the size of your finds. At the limit you unlock auto pan: while panning, press A and you pan all your remaining pans at once. L tells you how close you are.
 

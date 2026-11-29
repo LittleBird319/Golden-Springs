@@ -9,6 +9,7 @@ public static class People
     public const string WidowBell = "bell";
     public const string EzraPenny = "ezra";
     public const string HattieMercer = "hattie";
+    public const string TomAshby = "tom";
 
     private sealed record Line(string Id, string Text, Func<Character, bool>? When = null);
 
@@ -37,6 +38,10 @@ public static class People
             "Anything else, sugar? I've got more than you can carry.",
             "Fair prices, honest goods. Ask anyone. Well, ask me.",
         }),
+        new(TomAshby, "Tom Ashby", Place.Sawmill, new[]
+        {
+            "Measure twice, and then once more for luck.",
+        }),
     };
 
     private static readonly Dictionary<string, Line[]> Lines = new()
@@ -60,6 +65,13 @@ public static class People
             new Line("ezra-charm", "A pleasant word shifts the scales, they say. Not mine. But I do notice who smiles. Don't repeat that."),
             new Line("ezra-claim", "You've sold enough to be taken seriously. Fifteen dollars buys a claim on the creek, a stretch of ground that is yours and nobody else's. I'll write it in my book. Come back when you have the money.",
                 c => c.EarnedCents >= 100),
+        },
+        [TomAshby] = new[]
+        {
+            new Line("tom-intro", "Tom Ashby. I run the mill. Everything here is counted in boards, so if you want to know what something's worth, ask me how many."),
+            new Line("tom-axe", "Let the axe do the work. You're not mad at the tree. Listen to the wood, and it'll tell you when it's ready."),
+            new Line("tom-finger", "See this finger? Or what's left of it? Short lesson, that was. Keep your hands where the axe isn't."),
+            new Line("tom-dusty", "Dusty tells you I'm slow, does he? That man talks more than he digs."),
         },
         [HattieMercer] = new[]
         {

@@ -7,6 +7,7 @@ public sealed record Place(string Id, string Name, string Description, int WalkS
     public const string BoardingHouse = "boarding-house";
     public const string Assayer = "assayer";
     public const string GeneralStore = "general-store";
+    public const string Sawmill = "sawmill";
 
     public static readonly Place[] All =
     {
@@ -14,6 +15,7 @@ public sealed record Place(string Id, string Name, string Description, int WalkS
         new(BoardingHouse, "Boarding house", "Widow Bell's boarding house, where you can eat a plain meal.", 120),
         new(Assayer, "Assayer's office", "Where Ezra Penny weighs your gold and pays you for it.", 150),
         new(GeneralStore, "General store", "Where Hattie Mercer sells tools, food and supplies.", 180),
+        new(Sawmill, "Sawmill", "Tom Ashby's sawmill, where you sell the logs you cut and learn more about timber.", 240),
     };
 
     public static Place Get(string id) => All.First(p => p.Id == id);
