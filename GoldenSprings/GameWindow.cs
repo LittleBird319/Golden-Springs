@@ -281,6 +281,8 @@ public sealed class GameWindow : Form
         }
         Rules.EnsurePieces(_character);
         Rules.FixEquipped(_character);
+        // The roomier poke used to add only 100 grains. Anyone who already bought it gets the full size.
+        if (Gear.Has(_character, Gear.Poke) && _character.PokeCapacityGrains < 300) _character.PokeCapacityGrains = 300;
         if (!_character.PointsMigrated)
         {
             _character.PanningPoints *= 3;
@@ -644,7 +646,7 @@ public sealed class GameWindow : Form
         c.MoneyCents -= cents;
         c.Items.Add(item.Id);
         string hold = item.Id is Gear.Shovel or Gear.Axe or Gear.Pick ? " Press E in town to take it in your hands." : "";
-        if (item.Id == Gear.Poke) c.PokeCapacityGrains += 100;
+        if (item.Id == Gear.Poke) c.PokeCapacityGrains += 200;
         var goal = Goals.Advance(c);
         if (goal.Length > 0) _speech.LeadWith("goal-chime");
         SaveStore.Save(c);

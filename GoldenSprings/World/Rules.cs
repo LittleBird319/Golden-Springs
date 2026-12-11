@@ -78,7 +78,7 @@ public static class Rules
         foreach (var item in Gear.ForSale)
         {
             if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim) continue;
-            list.Add((item.Id == Gear.Poke ? "roomier poke, holds 100 grains more, carried with the small one" : item.Name, item.WeightLb));
+            list.Add((item.Id == Gear.Poke ? "roomier poke, holds 200 grains, carried with the small one" : item.Name, item.WeightLb));
         }
         if (c.Logs > 0) list.Add((c.Logs == 1 ? "1 log" : $"{c.Logs} logs", c.Logs * LogWeightLb));
         if (c.Provisions > 0) list.Add((c.Provisions == 1 ? "1 bread and bacon" : $"{c.Provisions} bread and bacon", c.Provisions * Gear.ProvisionWeightLb));
