@@ -127,6 +127,10 @@ public sealed class Character
     /// <summary>Pans she still has strength for in this part of the day, when she climbed out of the creek early. 0 means a fresh session.</summary>
     public int SessionPansLeft { get; set; }
 
+    /// <summary>Axe and pick swings she still has when she left early. 0 means a fresh session.</summary>
+    public int SessionChopsLeft { get; set; }
+    public int SessionMineSwingsLeft { get; set; }
+
     /// <summary>0 (fresh) to 100 (worn out). Effort builds it; rest, food, drink and sleep take it down.</summary>
     public int Fatigue { get; set; }
 

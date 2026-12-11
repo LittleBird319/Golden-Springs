@@ -27,7 +27,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
 
     public void Enter()
     {
-        _swingsLeft = Rules.SwingsPerSession(_character);
+        _swingsLeft = _character.SessionMineSwingsLeft > 0 ? _character.SessionMineSwingsLeft : Rules.SwingsPerSession(_character);
         _speech.SetScenePan(0f);
         _speech.PlayBackground("rockface");
         _lastText = $"You climb to the rock face and set your feet. You have strength for {Say.Count(_swingsLeft, "swing")}. Press Enter to swing the pick, or Escape to stop.";
@@ -37,7 +37,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
     public bool HandleKey(Keys key, Keys modifiers)
     {
         if (key == Keys.Enter) { Swing(); return true; }
-        if (key == Keys.Escape) { Finish(); return true; }
+        if (key == Keys.Escape) { Finish(alreadyHeard: true); return true; }
         return false;
     }
 
@@ -67,18 +67,27 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         {
             _lastText = text;
             _speech.LeadWith(sound);
-            Finish();
+            Finish(alreadyHeard: false);
             return;
         }
         _lastText = $"{text} {Say.Count(_swingsLeft, "swing")} left.";
         _speech.SoundsThenSpeak(new[] { sound }, _lastText);
     }
 
-    private void Finish()
+    private void Finish(bool alreadyHeard)
     {
         _haul.ApplyTo(_character);
+        var lead = alreadyHeard ? "" : _lastText + " ";
+        if (_swingsLeft > 0)
+        {
+            _character.SessionMineSwingsLeft = _swingsLeft;
+            var so = _total > 0 ? $"So far you took {Rules.SpokenGold(_total)} from the rock." : "So far you took no gold from the rock.";
+            _onDone($"{lead}You come down from the rock face. {so} You still have strength for {Say.Count(_swingsLeft, "more swing")} before the day moves on.");
+            return;
+        }
+        _character.SessionMineSwingsLeft = 0;
         var notes = Rules.EndSession(_character, _total > 0);
-        var summary = $"{_lastText} You come down from the rock face. " +
+        var summary = $"{lead}You come down from the rock face. " +
                       (_total > 0 ? $"This session you took {Rules.SpokenGold(_total)} from the rock." : "This session you took no gold from the rock.");
         if (notes.Length > 0) summary += " " + notes;
         _onDone(summary);

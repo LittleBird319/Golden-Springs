@@ -557,7 +557,8 @@ public sealed class GameWindow : Form
         var count = c.Logs;
         var deal = new Haggle(Haggle.Tom, selling: true, count * Rules.LogCents);
         _speech.LeadWith("door-open");
-        ShowDeal(deal, $"At the sawmill, Tom Ashby looks over your {Say.Count(count, "log")}.", $"your {Say.Count(count, "log")}", true,
+        // Tom greets the timber as she brings it in, before any price is named.
+        ShowDeal(deal, PlayVoice($"{VoiceLines.TomLogs} At the sawmill, Tom Ashby looks over your {Say.Count(count, "log")}."), $"your {Say.Count(count, "log")}", true,
             cents => CompleteLogSale(count, cents), () => ShowGameMenu("You decide to hold on to your logs for now"));
     }
 
@@ -568,7 +569,7 @@ public sealed class GameWindow : Form
         c.MoneyCents += cents;
         Rules.AddEffort(c, 3, 2); // dealing fairly with a sawyer is practice for her Charm
         SaveStore.Save(c);
-        var spoken = PlayVoice($"{VoiceLines.TomLogs} Tom Ashby counts {Say.Count(count, "log")} twice and pays you {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}.");
+        var spoken = ($"Tom Ashby counts {Say.Count(count, "log")} twice and pays you {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}.");
         ShowGameMenu(spoken);
     }
 

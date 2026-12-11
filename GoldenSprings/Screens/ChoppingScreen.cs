@@ -37,7 +37,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
 
     public void Enter()
     {
-        _swingsLeft = Rules.ChopSwingsPerSession(_character);
+        _swingsLeft = _character.SessionChopsLeft > 0 ? _character.SessionChopsLeft : Rules.ChopSwingsPerSession(_character);
         int full = Rules.HitsPerTree(_character);
         bool returning = _character.TreeHitsLeft > 0;
         _hitsLeft = returning ? Math.Min(_character.TreeHitsLeft, full) : full;
@@ -90,7 +90,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
     public bool HandleKey(Keys key, Keys modifiers)
     {
         if (key == Keys.Enter) { Swing(); return true; }
-        if (key == Keys.Escape) { Finish(); return true; }
+        if (key == Keys.Escape) { Finish(alreadyHeard: true); return true; }
         return false;
     }
 
@@ -192,17 +192,29 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
         if (done)
         {
             _speech.LeadWith(sounds.ToArray());
-            Finish();
+            Finish(alreadyHeard: false);
             return;
         }
         _speech.SoundsThenSpeak(sounds.ToArray(), text);
     }
 
-    private void Finish()
+    private void Finish(bool alreadyHeard)
     {
+        // Pressing Escape must not say the last swing again.
+        var lead = alreadyHeard ? "" : _lastText + " ";
+        var cut = _logs > 0
+            ? $"you cut {Say.Count(_logs, "log")}. You carry {Say.Count(_character.Logs, "log")} in all. {(_character.Knows(Place.Sawmill) ? "Tom Ashby at the sawmill buys logs." : "Dusty might know who buys logs.")}"
+            : "you cut no logs.";
+        if (_swingsLeft > 0)
+        {
+            // Leaving early is only a break: the part of the day hasn't passed.
+            _character.SessionChopsLeft = _swingsLeft;
+            _onDone($"{lead}You shoulder the axe and head back to town. So far {cut} You still have strength for {Say.Count(_swingsLeft, "more swing")} before the day moves on.");
+            return;
+        }
+        _character.SessionChopsLeft = 0;
         var notes = Rules.EndSession(_character, _logs > 0);
-        var summary = $"{_lastText} You shoulder the axe and head back to town. " +
-                      (_logs > 0 ? $"This session you cut {Say.Count(_logs, "log")}. You carry {Say.Count(_character.Logs, "log")} in all. {(_character.Knows(Place.Sawmill) ? "Tom Ashby at the sawmill buys logs." : "Dusty might know who buys logs.")}" : "This session you cut no logs.");
+        var summary = $"{lead}You shoulder the axe and head back to town. This session {cut}";
         if (notes.Length > 0) summary += " " + notes;
         _onDone(summary);
     }
