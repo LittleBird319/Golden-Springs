@@ -18,10 +18,10 @@
 - door-open.wav, door-close.wav and axe-hit.wav: Kenney "RPG Audio" (doorOpen_1, doorClose_1, chop), CC0, kenney.nl
 - axe-miss.wav: "swing.mp3" by GaussTheWizard, freesound.org/s/367182, CC0
 
-- tom-intro, tom-axe, tom-finger, tom-logs, tom-luck and tom-dusty (.mp3): Tom Ashby's lines, made with Eleven Labs speech using the library voice "Elijah Boone - Storytellin' Cowboy". Check the voice's licence before any release.
+- tom-intro, tom-axe, tom-finger, tom-logs, tom-luck and tom-dusty (.mp3): Tom Ashby's lines, made with Eleven Labs speech using the library voice "Elijah Boone - Storytellin' Cowboy". Generated on a paid Eleven Labs plan, which includes a commercial licence.
 
 - dusty-*.mp3: Dusty's lines, made with Eleven Labs speech using the voice "Dusty Gray", designed for this game (see docs/DUSTY-LINES.md).
-- hen-*.mp3: Hen Pike's lines, made with Eleven Labs speech using the library voice "CiCi - Sweet, Loving and Accepting" (see docs/HEN-LINES.md). Check the voice's licence before any release.
+- hen-*.mp3: Hen Pike's lines, made with Eleven Labs speech using the library voice "CiCi - Sweet, Loving and Accepting" (see docs/HEN-LINES.md). Generated on a paid Eleven Labs plan, which includes a commercial licence.
 - goose-honk.wav: cut from "Canada Geese Honks" by Kinoton, freesound.org/s/423346, Creative Commons 0.
 
 - tree-creak.wav, wood-groan.wav, chips-fly.wav and tree-shudder.wav: Kenney "RPG Audio" (creak1, creak3, chop, creak2), CC0, kenney.nl, slowed, lowered and filtered.
