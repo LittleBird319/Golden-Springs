@@ -37,6 +37,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
         _swingsLeft = Rules.ChopSwingsPerSession(_character);
         _hitsLeft = Rules.HitsPerTree(_character);
         _speech.SetScenePan(0f);
+        _speech.PlayBackground("woodlot");
         _lastText = $"You walk out to the woodlot and pick a tree. You have strength for {Say.Count(_swingsLeft, "swing")}. " +
                     "Press Enter to swing the axe, or Escape to stop.";
         _speech.Speak(_lastText);

@@ -116,7 +116,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
             ? $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {Say.Count(_pansLeft, "pan")}. Press Enter to pan, or Escape to stop early."
             : $"{_spot.Name}. {Say.Count(_pansLeft, "pan")}.";
         _speech.LeadWith("wade-in");
-        _speech.PlayAmbient("creek");
+        _speech.PlayBackground("creek");
         _speech.Speak(_lastText);
     }
 

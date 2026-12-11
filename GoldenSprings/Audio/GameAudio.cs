@@ -19,6 +19,10 @@ public sealed class GameAudio : IDisposable
     private WaveOutEvent? _ambOutput;
     private AudioFileReader? _ambReader;
     private string? _ambName;
+    // A second background loop that plays with the first, like crickets under the snore at night.
+    private WaveOutEvent? _layerOutput;
+    private AudioFileReader? _layerReader;
+    private string? _layerName;
     private int _musicToken;
     private int _ambToken;
 
@@ -59,7 +63,7 @@ public sealed class GameAudio : IDisposable
     public void ApplyToggles()
     {
         if (!_settings.SoundsOn) Stop();
-        if (!_settings.AmbienceOn) StopAmbient(fade: false);
+        if (!_settings.AmbienceOn) { StopAmbient(fade: false); StopAmbientLayer(fade: false); }
         if (!_settings.MusicOn) StopMusic(fade: false);
     }
 
@@ -149,12 +153,68 @@ public sealed class GameAudio : IDisposable
     /// <summary>Stops the background sound, fading it out over about a second and a half if asked.</summary>
     public void StopAmbient(bool fade = true)
     {
+        StopAmbientLayer(fade); // the layer belongs to the main loop and never outlives it
         _ambToken++;
         var reader = _ambReader;
         var output = _ambOutput;
         _ambReader = null;
         _ambOutput = null;
         _ambName = null;
+        if (output == null || reader == null) return;
+        if (!fade) { output.Dispose(); reader.Dispose(); return; }
+        FadeAndDispose(output, reader);
+    }
+
+    /// <summary>The background the game last asked for, kept even while background sounds are off, so it can come back.</summary>
+    public (string Main, string? Layer)? Background { get; private set; }
+
+    /// <summary>
+    /// Sets where she is by ear: a main loop and, if given, a second loop under it (the store's fire under its clock).
+    /// A place whose sound is missing falls back to the creek, which is never far away.
+    /// </summary>
+    public void PlayBackground(string main, string? layer = null)
+    {
+        Background = (main, layer);
+        bool have = Exists(main);
+        PlayAmbient(have ? main : "creek");
+        if (have && layer != null) PlayAmbientLayer(layer);
+        else StopAmbientLayer(fade: false);
+    }
+
+    /// <summary>Plays the last background again, after it was turned back on or the player returns from learn game sounds.</summary>
+    public void RestoreBackground()
+    {
+        if (Background is { } b) PlayBackground(b.Main, b.Layer);
+    }
+
+    /// <summary>Starts a second looping background sound that plays along with the first, at the background volume.</summary>
+    public void PlayAmbientLayer(string name)
+    {
+        if (_layerName == name && _layerOutput != null) return;
+        var path = Find(name);
+        if (path == null || !_settings.AmbienceOn) return;
+        try
+        {
+            StopAmbientLayer(fade: false);
+            _layerReader = new AudioFileReader(path) { Volume = LayerVolume };
+            _layerOutput = new WaveOutEvent();
+            _layerOutput.Init(new LoopStream(_layerReader));
+            _layerOutput.Play();
+            _layerName = name;
+        }
+        catch (Exception) { /* silent is fine */ }
+    }
+
+    /// <summary>The layer sits a little under the main loop so the two blend rather than compete.</summary>
+    private float LayerVolume => _settings.AmbienceVolume / 100f * 0.7f;
+
+    public void StopAmbientLayer(bool fade = true)
+    {
+        var reader = _layerReader;
+        var output = _layerOutput;
+        _layerReader = null;
+        _layerOutput = null;
+        _layerName = null;
         if (output == null || reader == null) return;
         if (!fade) { output.Dispose(); reader.Dispose(); return; }
         FadeAndDispose(output, reader);
@@ -175,13 +235,13 @@ public sealed class GameAudio : IDisposable
     /// <summary>Pauses everything that is playing, so the player can step away.</summary>
     public void Pause()
     {
-        foreach (var o in new[] { _output, _musicOutput, _ambOutput })
+        foreach (var o in new[] { _output, _musicOutput, _ambOutput, _layerOutput })
             if (o?.PlaybackState == PlaybackState.Playing) o.Pause();
     }
 
     public void Resume()
     {
-        foreach (var o in new[] { _output, _musicOutput, _ambOutput })
+        foreach (var o in new[] { _output, _musicOutput, _ambOutput, _layerOutput })
             if (o?.PlaybackState == PlaybackState.Paused) o.Play();
     }
 
@@ -215,6 +275,7 @@ public sealed class GameAudio : IDisposable
             if (_reader != null) _reader.Volume = _settings.EffectsVolume / 100f;
             if (_musicReader != null) _musicReader.Volume = _settings.MusicVolume / 100f;
             if (_ambReader != null) _ambReader.Volume = _settings.AmbienceVolume / 100f;
+            if (_layerReader != null) _layerReader.Volume = LayerVolume;
         }
         catch (Exception) { /* sound ended while we changed it */ }
     }
@@ -235,5 +296,6 @@ public sealed class GameAudio : IDisposable
         Stop();
         StopMusic(fade: false);
         StopAmbient(fade: false);
+        StopAmbientLayer(fade: false);
     }
 }

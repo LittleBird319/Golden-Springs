@@ -42,10 +42,10 @@ public sealed class SleepScreen : IScreen, IReadableScreen
 
     public void Enter()
     {
-        _lastText = $"{_before} You wrap yourself in your blanket and drift off to sleep. " +
-                    "Press P to pause, or Escape to skip the sleep. Skipping costs you nothing.";
+        _lastText = ((_before.Length > 0 ? _before + " " : "") + "You wrap yourself in your blanket and drift off to sleep. " +
+                    "Press P to pause, or Escape to skip the sleep. Skipping costs you nothing.");
         _speech.Speak(_lastText);
-        _speech.PlayAmbient(_character.Gender == Gender.Female ? "snore-female" : "snore-male");
+        _speech.PlayBackground(_character.Gender == Gender.Female ? "snore-female" : "snore-male", "crickets");
         _elapsedMs = 0;
         _timer.Start();
     }
@@ -74,6 +74,7 @@ public sealed class SleepScreen : IScreen, IReadableScreen
         _timer.Stop();
         _timer.Dispose();
         _speech.StopAmbient();
+        _speech.StopAmbientLayer();
         var report = Rules.WakeUp(_character);
         SaveStore.Save(_character);
         _lastText = report;

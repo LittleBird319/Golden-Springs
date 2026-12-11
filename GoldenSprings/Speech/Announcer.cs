@@ -124,6 +124,32 @@ public sealed class Announcer : ISpeech
         }, TaskScheduler.Default);
     }
 
+    /// <summary>
+    /// Speaks the first words, then starts something (usually a sound) once they are said, then speaks the rest.
+    /// The start returns how long to wait before the rest: the sound's length, or zero to speak over it.
+    /// Newer speech or sound cancels whatever is still waiting.
+    /// </summary>
+    public void SpeakThenStartThenSpeak(string first, Func<TimeSpan> start, string then)
+    {
+        Remember(first + " " + then);
+        CancelPending();
+        _speech.Stop();
+        _audio.Stop();
+        var token = _pending.Token;
+        Task.Run(async () =>
+        {
+            try
+            {
+                await _speech.SpeakAndWaitAsync(first);
+                if (token.IsCancellationRequested) return;
+                var length = start();
+                if (length > TimeSpan.Zero) await Task.Delay(length, token);
+                if (!token.IsCancellationRequested) _speech.Speak(then);
+            }
+            catch (OperationCanceledException) { /* the player moved on */ }
+        });
+    }
+
     /// <summary>Plays several sounds one after another, then speaks. A newer sound or speech cancels what is left.</summary>
     public void SoundsThenSpeak(string[] sounds, string text)
     {
@@ -163,6 +189,12 @@ public sealed class Announcer : ISpeech
     public void PlayAmbient(string name) => _audio.PlayAmbient(name);
 
     public void StopAmbient() => _audio.StopAmbient();
+
+    public void PlayBackground(string main, string? layer = null) => _audio.PlayBackground(main, layer);
+
+    public void PlayAmbientLayer(string name) => _audio.PlayAmbientLayer(name);
+
+    public void StopAmbientLayer() => _audio.StopAmbientLayer();
 
     public void StopMusic() => _audio.StopMusic();
 

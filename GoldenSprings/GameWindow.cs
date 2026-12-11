@@ -241,11 +241,13 @@ public sealed class GameWindow : Form
     private void OpenFromGame(bool settings)
     {
         var back = _screen;
+        var background = _audio.Background; // learn game sounds plays loops of its own, so remember where she was
         void Return()
         {
             _screen = back;
             _audio.StopMusic(fade: false);
-            _audio.PlayAmbient("creek");
+            if (background is { } b) _audio.PlayBackground(b.Main, b.Layer);
+            else _audio.PlayBackground("town");
             _speech.Speak("Back to the game.");
         }
         Go(settings
@@ -278,13 +280,13 @@ public sealed class GameWindow : Form
                 c.MoneyCents -= Rules.BedCents;
                 c.SleepPlace = "bed";
                 SaveStore.Save(c);
-                BeginSleepScene(before);
+                BeginSleepScene(""); // the menu already said what came before, so it isn't repeated
             }));
         items.Add(("Sleep rough by the creek, free", () =>
         {
             c.SleepPlace = "rough";
             SaveStore.Save(c);
-            BeginSleepScene(before + " " + Rules.RoughWarning);
+            BeginSleepScene(Rules.RoughWarning);
         }));
         Go(new MenuScreen(_speech, (before.Length > 0 ? before + " " : "") + "Where will you sleep tonight? A bed helps you grow more overnight. Sleeping rough is never penalized, but it carries risks", items, null, instantLetters: false));
     }
@@ -326,7 +328,7 @@ public sealed class GameWindow : Form
         _inWorld = true;
         _inTown = true;
         _inOpening = false;
-        _audio.PlayAmbient("creek");
+        _audio.PlayBackground("town");
         var c = _character!;
         var items = new List<(string, Action)>
         {
@@ -458,6 +460,7 @@ public sealed class GameWindow : Form
 
     private void ShowStore(string message)
     {
+        _audio.PlayBackground("store-clock", "store-fire");
         var c = _character!;
         var items = new List<(string, Action)>();
         foreach (var item in Gear.ForSale)
@@ -784,7 +787,7 @@ public sealed class GameWindow : Form
         }
         _settings.Save();
         _audio.ApplyToggles();
-        if (on && key == Keys.F6 && _inWorld) _audio.PlayAmbient("creek");
+        if (on && key == Keys.F6 && _inWorld) _audio.RestoreBackground();
         _speech.Speak($"{name} {(on ? "on" : "off")}");
     }
 

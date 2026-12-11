@@ -310,9 +310,34 @@ public static class Rules
 
     public static int PansPerSession(Character c) => 3 + Effective(c).Endurance / 4 + (Gear.Has(c, Gear.Boots) ? 1 : 0);
 
-    /// <summary>Chance, in percent, that a pan holds gold. Wits help her read the sand; practice helps too.</summary>
+    /// <summary>Chance, in percent, that a pan holds gold on an ordinary day. Wits help her read the sand; practice helps too.</summary>
+    private static int UsualChance(Character c, Spot spot) =>
+        (20 + 2 * Effective(c).Wits + 3 * PanningLevel(c) + spot.ChanceBonusPercent + (Gear.Has(c, Gear.TinPan) ? 5 : 0)) * (100 + BoostPercent(c)) / 100;
+
+    /// <summary>Chance, in percent, that a pan holds gold today. The creek shifts its gold overnight, so each spot is richer some days than others.</summary>
     public static int FindChance(Character c, Spot spot) =>
-        Math.Clamp((20 + 2 * Effective(c).Wits + 3 * PanningLevel(c) + spot.ChanceBonusPercent + (Gear.Has(c, Gear.TinPan) ? 5 : 0)) * (100 + BoostPercent(c)) / 100, 5, 90);
+        Math.Clamp(UsualChance(c, spot) * DayRichnessPercent(c, spot) / 100, 5, 90);
+
+    /// <summary>
+    /// How rich a spot is today, from 50 to 150 percent of usual, most often near 100. It is worked out from the day and the spot,
+    /// not rolled, so it holds all day, the test scoop and the pans agree, and loading a save doesn't change it.
+    /// </summary>
+    public static int DayRichnessPercent(Character c, Spot spot)
+    {
+        // FNV-1a: a fixed hash, unlike string.GetHashCode, which changes every time the game runs.
+        uint h = 2166136261;
+        foreach (char ch in $"{c.Name}|{c.Day}|{spot.Name}")
+        {
+            h ^= ch;
+            h *= 16777619;
+        }
+        // Two halves added together make middling days common and very rich or very poor days rare.
+        return 50 + (int)(h % 51) + (int)((h >> 16) % 51);
+    }
+
+    /// <summary>Gold she can expect from one pan at a spot, in grains, with the given chance of a find.</summary>
+    private static double ExpectedPerPan(Character c, Spot spot, int chance) =>
+        chance / 100.0 * ((spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0)) * (100 + BoostPercent(c)) / 100.0;
 
     /// <summary>Grains found in a pan that has gold; Strength lets her work more gravel.</summary>
     public static int Grains(Character c, Spot spot, Random rng) =>
@@ -342,12 +367,16 @@ public static class Rules
     public static string Cash(Character c) =>
         $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} in your pocket. {PokeText(c)}";
 
-    /// <summary>The T key: a free test scoop that says roughly how rich a spot is. Sharp Wits make it reliable.</summary>
+    /// <summary>
+    /// The T key: a free test scoop that says roughly how rich a spot is today. It compares the spot with an ordinary day at the
+    /// bend for her, so the words keep their meaning as she gets better. The gravel bar reads rich most often and the shallows almost never. Sharp Wits make it reliable.
+    /// </summary>
     public static (string Text, int Level) TestPan(Character c, Spot spot, Random rng)
     {
-        double average = ((spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0)) * (100 + BoostPercent(c)) / 100.0;
-        double perPan = FindChance(c, spot) / 100.0 * average;
-        int level = perPan < 2.2 ? 0 : perPan < 2.8 ? 1 : perPan < 3.2 ? 2 : perPan < 3.7 ? 3 : 4;
+        var bend = Spots[1];
+        double yardstick = ExpectedPerPan(c, bend, Math.Clamp(UsualChance(c, bend), 5, 90));
+        double ratio = ExpectedPerPan(c, spot, FindChance(c, spot)) / Math.Max(0.1, yardstick);
+        int level = ratio < 0.6 ? 0 : ratio < 0.85 ? 1 : ratio < 1.15 ? 2 : ratio < 1.45 ? 3 : 4;
         if (Effective(c).Wits <= 4 && rng.Next(100) < 30)
             level = Math.Clamp(level + (rng.Next(2) == 0 ? -1 : 1), 0, 4);
         var words = new[] { "very poor", "poor", "fair", "good", "rich" };

@@ -10,9 +10,10 @@
 
 - pan-swirl, find-nugget, find-flake, find-sand, cheer-female, sigh-female, cheer-male, sigh-male, eat, drink: made with Eleven Labs sound effects, then trimmed and levelled.
 
-- snore-male.wav: "Man Snoring" by Joseph Sardin, BigSoundBank.com (S0170), CC0, levelled. The night loops mix it with quiet crickets.
+- snore-male.wav: "Man Snoring" by Joseph Sardin, BigSoundBank.com (S0170), CC0, levelled.
+- snore-female.mp3: "Snoring of a woman" (S0653), crickets.mp3: "Field cricket" (S1020), town.mp3: "Countryside" (S0097), store-clock.mp3: "Grandfather clock, ticking" (S1567), store-fire.mp3: "Fireplace #2" (S0031), woodlot.mp3: "Forest" (S0100), rockface.mp3: "Wind in Tall Grass" (S0908). All by Joseph Sardin, BigSoundBank.com, CC0.
 
-- snore-female.wav (woman's snore), the crickets under both snores, the rooster and birds in morning.wav, wade-in.wav and wade-out.wav: made with Eleven Labs sound effects, then trimmed and levelled. Free recordings for these could not be downloaded, so they were generated.
+- the rooster and birds in morning.wav, wade-in.wav and wade-out.wav: made with Eleven Labs sound effects, then trimmed and levelled. Free recordings for these could not be downloaded, so they were generated.
 
 - door-open.wav, door-close.wav and axe-hit.wav: Kenney "RPG Audio" (doorOpen_1, doorClose_1, chop), CC0, kenney.nl
 - axe-miss.wav: "swing.mp3" by GaussTheWizard, freesound.org/s/367182, CC0

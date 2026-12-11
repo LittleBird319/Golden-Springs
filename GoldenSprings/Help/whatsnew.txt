@@ -1,5 +1,12 @@
 WHAT'S NEW
 
+VERSION 0.18.1
+Learn game sounds (F9) now says each sound's name first, then plays it, then describes it. Thanks, Munchkin Bear!
+You can hear the crickets at night now. A real field cricket sings along with the snore, and a woman now snores with a real recording too.
+Each place has its own background now. The creek plays while you pan, and the town has birds and wind in the trees. Hattie Mercer's general store has a ticking clock and a crackling stove, the woodlot has birdsong in the forest, and the rock face has wind on the hillside. You can hear them all in learn game sounds.
+The end of your day is no longer read a second time after you choose where to sleep.
+The creek's gold shifts overnight, so each spot is richer some days than others. The test scoop tells you how a spot looks today, and it no longer says every spot is rich. The gravel bar is most often rich, and the shallows almost never.
+
 VERSION 0.18.0
 Woodcutting. Buy a felling axe at the general store for 2 dollars, then ask Dusty to show you how to swing it. Chop wood at the woodlot: press Enter to swing, and listen to the tree weaken. Each log weighs 8 pounds, so your carrying limit decides how many you can bring home.
 Tom Ashby's sawmill. Once you have learned woodcutting, Dusty tells you where the sawmill is. Tom buys logs for 20 cents each, and he has things to say.
