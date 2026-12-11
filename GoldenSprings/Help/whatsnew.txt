@@ -1,7 +1,7 @@
 WHAT'S NEW
 
 VERSION 0.19.0
-Leaving the woodlot or the rock face early no longer moves the day on, and the last swing is not said again. Tom Ashby now speaks about your timber when you bring it in. Help windows should no longer read lines twice.
+Leaving the woodlot or the rock face early no longer moves the day on, and the last swing is not said again. Tom Ashby now speaks about your timber when you bring it in. Help windows should no longer read lines twice. You can now haggle with Hattie over bread and bacon too.
 The roomier poke now holds 200 grains, so your two pokes hold 300 together.
 The Golden Goose is open. Meet Hen Pike, buy a meal and hear the gossip. Ask Dusty where to find it.
 Your pokes now say what is in them: nuggets, flakes and grains of fine dust, and the total. A nugget is 12 grains or more, a flake is 3 to 11, and fine dust comes 1 or 2 grains at a time. Finds are described the same way. The small poke and the roomier poke are both listed and carried together.

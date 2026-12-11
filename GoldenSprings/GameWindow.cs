@@ -569,7 +569,7 @@ public sealed class GameWindow : Form
         c.MoneyCents += cents;
         Rules.AddEffort(c, 3, 2); // dealing fairly with a sawyer is practice for her Charm
         SaveStore.Save(c);
-        var spoken = ($"Tom Ashby counts {Say.Count(count, "log")} twice and pays you {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}.");
+        var spoken = $"Tom Ashby counts {Say.Count(count, "log")} twice and pays you {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}.";
         ShowGameMenu(spoken);
     }
 
@@ -657,7 +657,8 @@ public sealed class GameWindow : Form
     private void BuyProvisions()
     {
         var c = _character!;
-        if (c.MoneyCents < Gear.ProvisionCents)
+        // A cent short is fine here: a good haggle takes that cent off.
+        if (c.MoneyCents < Gear.ProvisionCents - 1)
         {
             ShowStore("You can't afford that yet");
             return;
@@ -667,10 +668,23 @@ public sealed class GameWindow : Form
             ShowStore("You can't carry any more right now");
             return;
         }
-        c.MoneyCents -= Gear.ProvisionCents;
+        var deal = new Haggle(Haggle.Hattie, selling: false, Gear.ProvisionCents);
+        ShowDeal(deal, "Hattie Mercer reaches for the bread and bacon.", "the bread and bacon", false,
+            CompleteProvisionPurchase, () => ShowStore("You leave it on the counter for now"));
+    }
+
+    private void CompleteProvisionPurchase(int cents)
+    {
+        var c = _character!;
+        if (c.MoneyCents < cents)
+        {
+            ShowStore($"Hattie shakes her head. You can't afford the bread and bacon at {OpeningContent.SpokenMoney(cents)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}");
+            return;
+        }
+        c.MoneyCents -= cents;
         c.Provisions++;
         SaveStore.Save(c);
-        ShowStore("Hattie wraps bread and bacon in paper for you");
+        ShowStore($"Hattie wraps bread and bacon in paper for you, for {OpeningContent.SpokenMoney(cents)}");
     }
 
     private void EatProvisions()
