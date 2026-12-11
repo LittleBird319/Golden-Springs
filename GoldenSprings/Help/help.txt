@@ -46,7 +46,7 @@ EATING, DRINKING AND RESTING
 Eat a plain meal at Widow Bell's boarding house, or eat bread and bacon from your pack. Drink from the creek for free. In town, "Sit in the shade and rest a while" gives back some strength at a small cost in hunger and thirst, and no time of day. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Nothing stops you from working, so you decide when to rest.
 
 THE GOLDEN GOOSE
-After Dusty has told you about the general store, talk to him again to hear about the Golden Goose. Choose "Visit the Golden Goose" in town. You can buy a meal from Hen Pike or hear the gossip, including what she has heard about you. Press Escape to leave.
+After Dusty has told you about the general store, talk to him again to hear about the Golden Goose. Choose "Visit the Golden Goose" in town. You can buy a meal from Hen Pike, which costs 15 cents and eases more hunger than the 12 cent meal at the boarding house, or hear the gossip, including what she has heard about you. Press Escape to leave.
 
 WHAT YOU CARRY
 You can carry 30 pounds plus 2 for each point of Strength. Boots and clothes are worn, so they do not count. Gold dust weighs almost nothing: 7,000 grains make one pound.

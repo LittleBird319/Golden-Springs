@@ -11,6 +11,7 @@ many dollars out west).
 | Gold dust, per troy ounce | $16 (3 1/3 cents a grain, 480 grains to the ounce) | San Francisco merchants settled on $16 an ounce in September 1848, though good unrefined gold fetched $18 or more in the East. A local store is a middleman, so it pays $16. |
 | Charm bonus when selling | +1% per point of Charm | A Charm of 10 to 15 haggles her up toward the Eastern $18 rate. |
 | Plain meal at the boarding house | 12 cents | Boarding with meals ran about $1.25 to $2.25 a week (21 meals) in the 1840s, so 6 to 11 cents a meal, plus a little extra for a single meal. |
+| Hearty meal at the Golden Goose | 15 cents | A game price: a little more than the boarding house, for a bigger meal. |
 | Water from the creek | Free | |
 | Day's earnings from panning | About $1 | Common laborers earned 50 cents to $1 a day, and skilled trades $1 to $2. Panning pays like good day labor, with luck on top. |
 

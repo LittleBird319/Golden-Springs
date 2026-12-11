@@ -795,7 +795,7 @@ public sealed class GameWindow : Form
         }
         var items = new List<(string, Action)>
         {
-            ($"Buy a meal, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatAtGoose),
+            ($"Buy a hearty meal, {OpeningContent.SpokenMoney(Rules.GooseMealCents)}", EatAtGoose),
             ("Hear the gossip", () =>
             {
                 var said = Goose.Gossip(c);
@@ -811,17 +811,17 @@ public sealed class GameWindow : Form
     private void EatAtGoose()
     {
         var c = _character!;
-        if (c.MoneyCents < Rules.MealCents)
+        if (c.MoneyCents < Rules.GooseMealCents)
         {
             ShowGoose(PlayVoice(VoiceLines.HenBroke));
             return;
         }
-        c.MoneyCents -= Rules.MealCents;
-        c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
+        c.MoneyCents -= Rules.GooseMealCents;
+        c.Hunger = Math.Max(0, c.Hunger - Rules.GooseMealRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("eat");
         SaveStore.Save(c);
-        ShowGoose(PlayVoice($"{VoiceLines.HenMeal} You eat a hot meal and feel better. You are {Rules.HungerWord(c.Hunger)}."));
+        ShowGoose(PlayVoice($"{VoiceLines.HenMeal} You eat a hearty hot meal and feel much better. You are {Rules.HungerWord(c.Hunger)}."));
     }
 
     private void SellGold()

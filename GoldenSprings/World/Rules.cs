@@ -8,6 +8,9 @@ public static class Rules
 {
     public const int MealCents = 12;
     public const int MealRelief = 50;
+    /// <summary>Hen's meal at the Golden Goose costs more than the boarding house table and eases more hunger.</summary>
+    public const int GooseMealCents = 15;
+    public const int GooseMealRelief = 65;
     public const int HungerPerSession = 15;
     public const int ThirstPerSession = 20;
     public const int HungerPerNight = 20;
