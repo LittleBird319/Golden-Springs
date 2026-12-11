@@ -10,6 +10,7 @@ public static class VoiceLines
     public const string DustyAxeHit = "There! You heard that? That's wood saying yes. Do it again.";
     public const string DustyAxeMiss = "Whiff. Happens to the best of us. Breathe, set your feet, swing again.";
     public const string DustySawmill = "That's all I know about timber. Tom Ashby at the sawmill knows the rest, and he'll tell you slow enough to remember it.";
+    public const string DustyGoose = "Hungry for news as much as supper? Hen Pike runs the Golden Goose. Preacher's wife. Whatever you do in this town, she'll have it told by suppertime.";
     public const string TomLogs = "Good timber. Sound all the way through. I'll give you a fair price, and I'll count it twice.";
 
     public const string HenIntro = "Oh, mercy! A new face! Sit yourself down, honey. I'm Henrietta Pike, but everybody calls me Hen.";
@@ -35,6 +36,7 @@ public static class VoiceLines
         (DustyAxeHit, "dusty-axe-hit"),
         (DustyAxeMiss, "dusty-axe-miss"),
         (DustySawmill, "dusty-tom"),
+        (DustyGoose, "dusty-goose"),
         ("Tom Ashby. I run the mill. Everything here is counted in boards, so if you want to know what something's worth, ask me how many.", "tom-intro"),
         ("Let the axe do the work. You're not mad at the tree. Listen to the wood, and it'll tell you when it's ready.", "tom-axe"),
         ("See this finger? Or what's left of it? Short lesson, that was. Keep your hands where the axe isn't.", "tom-finger"),

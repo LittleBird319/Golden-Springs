@@ -17,3 +17,4 @@ Voice: "Dusty Gray", designed in Eleven Labs for this game. The game speaks the 
 | dusty-axe-hit.mp3 | There! You heard that? That's wood saying yes. Do it again. (new, not in the game yet) |
 | dusty-axe-miss.mp3 | Whiff. Happens to the best of us. Breathe, set your feet, swing again. (new, not in the game yet) |
 | dusty-tom.mp3 | That's all I know about timber. Tom Ashby at the sawmill knows the rest, and he'll tell you slow enough to remember it. (new, not in the game yet) |
+| dusty-goose.mp3 | Hungry for news as much as supper? Hen Pike runs the Golden Goose. Preacher's wife. Whatever you do in this town, she'll have it told by suppertime. |

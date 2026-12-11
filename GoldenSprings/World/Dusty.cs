@@ -16,9 +16,6 @@ public static class Dusty
     private const string Store =
         "Need a pan of your own, or boots that don't leak? Hattie Mercer runs the general store. She'll call you sugar and sell you the moon if you let her.";
 
-    private const string Goose =
-        "Hungry for news as much as supper? Hen Pike runs the Golden Goose. Preacher's wife. Whatever you do in this town, she'll have it told by suppertime.";
-
     private static readonly string[] Grumbles =
     {
         "I've told you all I know, kid. Creek was better in my day.",
@@ -46,7 +43,7 @@ public static class Dusty
             return new Talk(Grumbles[c.DustyTalks % Grumbles.Length], null);
         }
         c.KnownPlaces.Add(id);
-        var text = id == Place.BoardingHouse ? Boarding : id == Place.Assayer ? Assayer : id == Place.Sawmill ? VoiceLines.DustySawmill : id == Place.GoldenGoose ? Goose : Store;
+        var text = id == Place.BoardingHouse ? Boarding : id == Place.Assayer ? Assayer : id == Place.Sawmill ? VoiceLines.DustySawmill : id == Place.GoldenGoose ? VoiceLines.DustyGoose : Store;
         return new Talk($"{text} You have learned where to find the {Place.Get(id).Name.ToLowerInvariant()}. Press M to see the places you know.", id);
     }
 }
