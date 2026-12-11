@@ -283,7 +283,7 @@ public sealed class GameAudio : IDisposable
 
     private List<WaveOutEvent?> AllOutputs()
     {
-        var all = new List<WaveOutEvent?> { _output, _musicOutput, _ambOutput };
+        var all = new List<WaveOutEvent?> { _output, _musicOutput, _ambOutput, _layerOutput };
         lock (_layers) all.AddRange(_layers.Select(l => (WaveOutEvent?)l.Output));
         return all;
     }
