@@ -1,21 +1,19 @@
 namespace GoldenSprings;
 
-/// <summary>The help menu: a list of help files. Enter opens one in a reading window, Escape closes the menu.</summary>
+/// <summary>The help menu: a list of topics. Enter opens the help page in the web browser at that heading, Escape closes the menu.</summary>
 public sealed class HelpDialog : Form
 {
-    public static readonly (string File, string Title, string Key)[] Topics =
+    /// <summary>The help page's headings. An empty anchor is the top of the page, with its contents list.</summary>
+    public static readonly (string Anchor, string Title, string Key)[] Topics =
     {
-        ("help.txt", "How to play and keys", "F2"),
-        ("readme.txt", "Read me", "F3"),
-        ("whatsnew.txt", "What's new", "F4"),
+        ("", "Everything, with contents", "F1"),
+        ("how-to-play", "How to play and keys", "F2"),
+        ("read-me", "Read me", "F3"),
+        ("whats-new", "What's new", "F4"),
     };
 
-    public static string Load(string file)
-    {
-        var path = Path.Combine(AppContext.BaseDirectory, "Help", file);
-        try { return File.ReadAllText(path); }
-        catch (Exception) { return "This help file could not be found."; }
-    }
+    /// <summary>The anchor of the topic chosen with Enter, or null if the menu was closed.</summary>
+    public string? Chosen { get; private set; }
 
     public HelpDialog()
     {
@@ -35,9 +33,8 @@ public sealed class HelpDialog : Form
         void Open()
         {
             if (list.SelectedIndex < 0) return;
-            var t = Topics[list.SelectedIndex];
-            using var window = new TextWindow(t.Title, Load(t.File));
-            window.ShowDialog(this);
+            Chosen = Topics[list.SelectedIndex].Anchor;
+            Close();
         }
         list.KeyDown += (_, e) =>
         {

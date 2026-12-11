@@ -6,7 +6,7 @@ MENUS
 Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene. In most menus, a letter that starts only one item chooses it right away. The town menu, stores and prices never do that, so a slip can't spend your money. Quit always needs Enter.
 
 KEYS THAT WORK ANYWHERE IN THE GAME
-F1: the help menu. F2: this file. F3: the read me. F4: what's new.
+F1: the help menu. F2: how to play and keys. F3: the read me. F4: what's new. Each opens this help page in your web browser, at its own heading.
 F8: settings. F9: learn game sounds. Escape returns you to exactly where you were.
 Ctrl+R: shows what was just said in a window you can read with your screen reader's keys.
 Ctrl+H: the history, newest first, one message to a line. Enter copies the message you are on to the clipboard. Ctrl+Shift+C copies the whole history. Escape closes it.

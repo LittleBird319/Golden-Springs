@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.20.0
+Help is now a web page with headings. F1 opens the help menu, and F2, F3 and F4 open how to play, the read me and what is new, each at its own heading. The game waits while the page is open and carries on when you switch back to it.
+
 VERSION 0.19.0
 Leaving the woodlot or the rock face early no longer moves the day on, and the last swing is not said again. Tom Ashby now speaks about your timber when you bring it in. Help windows should no longer read lines twice. You can now haggle with Hattie over bread and bacon too.
 The roomier poke now holds 200 grains, so your two pokes hold 300 together.

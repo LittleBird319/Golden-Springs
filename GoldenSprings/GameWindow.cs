@@ -972,19 +972,77 @@ public sealed class GameWindow : Form
     private void ShowHelpMenu()
     {
         _speech.Stop();
-        _speech.Speak("Help. Up and Down choose a topic, Enter opens it, Escape closes.");
+        _speech.Speak("Help. Up and Down choose a topic, Enter opens it in your web browser, Escape closes.");
         using var dialog = new HelpDialog();
         ShowModal(dialog);
+        if (dialog.Chosen != null) OpenHelpPage(dialog.Chosen.Length == 0 ? null : dialog.Chosen);
+        else _speech.Speak("Back to the game.");
+    }
+
+    /// <summary>F2 how to play, F3 read me, F4 what's new: the help page, at that heading.</summary>
+    private void ShowHelpFile(int topic) => OpenHelpPage(HelpDialog.Topics[topic + 1].Anchor);
+
+    private bool _helpOpen, _helpAway, _helpPausedHere;
+    private System.Windows.Forms.Timer? _helpTimer;
+
+    /// <summary>Opens the help page (with headings to move between) in the web browser. The game waits until you switch back to it.</summary>
+    private void OpenHelpPage(string? anchor)
+    {
+        var page = Path.Combine(AppContext.BaseDirectory, "Help", "help.html");
+        if (!File.Exists(page))
+        {
+            _speech.Speak("The help page could not be found.");
+            return;
+        }
+        _speech.Stop();
+        try
+        {
+            var address = new Uri(page).AbsoluteUri + (anchor == null ? "" : "#" + anchor);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            _speech.Speak("The help page could not be opened.");
+            return;
+        }
+        if (_helpOpen) return;
+        _helpOpen = true;
+        _helpAway = false;
+        _dialogsOpen++;
+        _helpPausedHere = !_paused;
+        if (_helpPausedHere) _audio.Pause();
+        _speech.Speak("Help is open in your web browser. The game waits. Switch back to the game when you are done.");
+        // If the browser never takes over, don't leave the game waiting for ever.
+        _helpTimer?.Dispose();
+        _helpTimer = new System.Windows.Forms.Timer { Interval = 20000 };
+        _helpTimer.Tick += (_, _) =>
+        {
+            _helpTimer?.Stop();
+            if (_helpOpen && !_helpAway) EndHelpPage();
+        };
+        _helpTimer.Start();
+    }
+
+    private void EndHelpPage()
+    {
+        if (!_helpOpen) return;
+        _helpOpen = false;
+        _helpTimer?.Stop();
+        _dialogsOpen--;
+        if (_helpPausedHere && !_paused) _audio.Resume();
         _speech.Speak("Back to the game.");
     }
 
-    private void ShowHelpFile(int topic)
+    protected override void OnDeactivate(EventArgs e)
     {
-        var t = HelpDialog.Topics[topic];
-        _speech.Stop();
-        using var window = new TextWindow(t.Title, HelpDialog.Load(t.File));
-        ShowModal(window);
-        _speech.Speak("Back to the game.");
+        base.OnDeactivate(e);
+        if (_helpOpen) _helpAway = true;
+    }
+
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (_helpOpen && _helpAway) EndHelpPage();
     }
 
     /// <summary>Ctrl+H: everything the game has said this session, newest first.</summary>
