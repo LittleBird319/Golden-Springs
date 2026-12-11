@@ -13,6 +13,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
     private readonly Random _rng = new();
     private int _swingsLeft;
     private int _total;
+    private readonly Rules.Haul _haul = new();
     private string _lastText = "";
 
     public MiningScreen(Announcer speech, Character character, Action<string> onDone)
@@ -51,9 +52,10 @@ public sealed class MiningScreen : IScreen, IReadableScreen
             int grains = Rules.SwingGrains(_character, _rng);
             int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(_character) - _total));
             _total += kept;
+            _haul.Add(kept);
             Rules.AddEffort(_character, 2, 2);
             sound = "find-nugget";
-            text = $"The rock splits and gold shows in the seam. You gather {Rules.SpokenGold(grains)}.";
+            text = $"The rock splits and gold shows in the seam. You pry loose {(Rules.KindOfFind(grains) == "nugget" ? $"a nugget of {Say.Count(grains, "grain")}" : Rules.SpokenGold(grains))}.";
             if (kept < grains) text += kept == 0 ? " Your poke is full, so the rest stays in the rock." : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)}.";
         }
         else
@@ -74,7 +76,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
 
     private void Finish()
     {
-        _character.GoldGrains += _total;
+        _haul.ApplyTo(_character);
         var notes = Rules.EndSession(_character, _total > 0);
         var summary = $"{_lastText} You come down from the rock face. " +
                       (_total > 0 ? $"This session you took {Rules.SpokenGold(_total)} from the rock." : "This session you took no gold from the rock.");

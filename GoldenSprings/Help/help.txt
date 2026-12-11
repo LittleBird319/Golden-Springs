@@ -1,75 +1,73 @@
 GOLDEN SPRINGS: HOW TO PLAY AND KEYS
 
-Everything in the game is done with the keyboard. The game speaks through your screen reader.
+Everything in the game is done with the keyboard. The game speaks through your screen reader. The window also keeps the current text in one line, so your screen reader's "say line" key reads what the game just said.
 
-MOVING AROUND MENUS
-Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene. If a letter starts only one item in a menu, pressing it chooses that item right away, so you don't need Enter. Where several items start with the same letter, the letter jumps to the next one. Quit always needs Enter.
+MENUS
+Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene. In most menus, a letter that starts only one item chooses it right away. The town menu, stores and prices never do that, so a slip can't spend your money. Quit always needs Enter.
 
 KEYS THAT WORK ANYWHERE IN THE GAME
-F1: the help menu.
-F2: this help file.
-F3: the read me.
-F4: what's new.
-F8: the settings, from anywhere in the game. Escape returns you to exactly where you were.
-F9: learn game sounds, from anywhere in the game. Escape returns you to where you were.
-Ctrl+R: shows what was just said in a window, so you can read it with your screen reader's own keys. Escape closes it.
-Ctrl+H: the history, everything the game has said this session, newest first.
+F1: the help menu. F2: this file. F3: the read me. F4: what's new.
+F8: settings. F9: learn game sounds. Escape returns you to exactly where you were.
+Ctrl+R: shows what was just said in a window you can read with your screen reader's keys.
+Ctrl+H: the history, newest first, one message to a line. Enter copies the message you are on to the clipboard. Ctrl+Shift+C copies the whole history. Escape closes it.
 Ctrl+S: saves your game.
-P: pauses and resumes the game and all its sounds.
-D: the date and time of day.
-C: the cash in your pocket, and the gold in your poke.
-F: the direction you are facing.
-G: your current goal.
-L: your panning level, your points, and how many more you need for the next level.
+P: pauses and resumes the game and all its sounds. Windows such as the history and help also pause the game while they are open.
+
+KEYS IN THE WORLD
+D: the date and time of day, including "night" once night has fallen.
+C: your cash, and what your pokes hold.
+I: a short line of what you carry. Ctrl+I: a list of each thing with its weight.
+Y: your stats: Strength, Endurance, Wits and Charm, and what hunger, thirst or tiredness has taken off.
+S: your skills: panning, woodcutting and mining, with levels.
+L: your panning level, points, and how many more you need for the next level.
 H: how you feel: hunger, thirst, tiredness, and what they cost you.
+G: your current goal.
+F: the direction you are facing.
 M: the places you know about, nearest first.
+E: in the town menu, choose the tool in your hands.
 
 SOUND KEYS
-F5: sound effects on or off.
-F6: background sounds on or off.
-F7: music on or off.
-Page Up and Page Down: sound effects volume.
-Control with Page Up or Page Down: music volume.
-Alt with Page Up or Page Down: background sound volume.
+F5: sound effects on or off. F6: background sounds on or off. F7: music on or off.
+Page Up and Page Down: sound effects volume. Ctrl with them: music volume. Alt with them: background sound volume.
 
-UPDATING THE GAME
-In the main menu, "Check for updates" downloads and installs a new version, and the game closes and opens again by itself. While that happens, a Windows notification, such as one from your browser or a video site, can pop up and take the keyboard away from the game. If Golden Springs will not take focus, clear your notifications first: press Windows plus N to open the notification center, then choose "Clear all notifications" and press Escape. Then Alt plus Tab back to the game. To avoid it, clear your notifications before you start the game and before you choose Check for updates, or turn on Windows Do Not Disturb while you play. If you turn on checking for updates at start-up in Settings, the game only tells you a new version is out, and you choose when to install it.
+YOUR TOOLS: THE E KEY
+What you hold decides the work the town menu offers. Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. In town, press E (or choose "Change the tool in your hands") and pick one. Buying a tool does not put it in your hands.
 
-STARTING A CHARACTER OVER
-In the main menu, "Reset a character to the beginning" starts a character over. Her name and gender stay. Her stats go back to zero, and you roll them again or press P for an even split. Her money, gold, points, tools, places and days all go, and the opening story plays again. It asks you to confirm first.
+PANNING
+In town, choose "Work the creek, panning for gold" with the pan or shovel in your hands. Pick a spot, then press Enter for each pan. T tests a spot for free. The gold shifts overnight, so a spot that was poor yesterday may be good today. The test scoop tells you roughly how rich a spot is today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. Each session uses part of the day: morning, midday, afternoon, and then night falls. If you press Escape to climb out early, the part of the day does not pass. You keep the pans you have strength for.
 
-PLAYING
-You start at the creek. In town, choose "Work the creek, panning for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today, and the other way round. A swish of water plays, then glints: the more glints you hear, the richer the spot. In Settings you can choose sound and speech, sound only, or speech only for the test scoop. Each session uses part of the day: morning, midday, then afternoon, and then night falls. If you press Escape to climb out of the creek early, the part of the day does not pass. You keep the pans you still have strength for, and can pan again, eat, rest or sell first.
+WHAT YOUR POKES HOLD
+Gold is counted in grains. A nugget is 12 grains or more, a flake is 3 to 11 grains, and fine dust is found 1 or 2 grains at a time. Your pokes say what is in them, for example "1 nugget, 2 flakes and 3 grains of fine dust, 41 grains in all". The small leather poke holds 100 grains. The roomier poke from the general store is carried along with it, and together they hold 200. Sell your gold before they fill. Gold that does not fit stays in the creek, up to 300 grains. When you have room, choose "Gather the gold you left in the creek." That takes no pan, no time and no strength.
 
-Sell your gold to Ezra Penny at the assayer's office. Eat at Widow Bell's boarding house or from bread and bacon in your pack. Drink from the creek for free. Buy better tools from Hattie Mercer at the general store. Talk to people in town. They tell you things worth knowing.
+SELLING, BUYING AND HAGGLING
+Sell gold to Ezra Penny at the assayer's office and logs to Tom Ashby at the sawmill. Buy tools from Hattie Mercer at the general store. Each of them names a price, and you can take it, haggle, or walk away. Charm and Wits help you haggle. A good try moves the price your way. Two failed tries and that person is done talking price for the visit. Nothing is ever lost by haggling. Bread and bacon is not haggled over.
+
+EATING, DRINKING AND RESTING
+Eat a plain meal at Widow Bell's boarding house, or eat bread and bacon from your pack. Drink from the creek for free. In town, "Sit in the shade and rest a while" gives back some strength at a small cost in hunger and thirst, and no time of day. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Nothing stops you from working, so you decide when to rest.
 
 WHAT YOU CARRY
-Everything has a weight, and a store tells you the weight with the price. You can carry 30 pounds plus 2 for each point of Strength, so an average Strength of 5 is 40 pounds. Boots and clothes are worn, so they don't count. Gold dust weighs almost nothing: 7,000 grains make one pound. Press I for a short line, such as "You are carrying 8 of 40 pounds: tin gold pan, shovel." Press Control plus I for a menu listing each thing with its weight and what you are wearing. Escape goes back. If something is too heavy, a store won't sell it to you until you are stronger.
-
-PANNING BY EAR
-Each nugget, flake or sandy pan sounds to your left, straight ahead, or to your right, so you can play by ear. In Settings you can turn that placement off. How-to hints, such as how to pan, are spoken while you are new, and stop by themselves once you reach panning level 3. You can also turn them off in Settings. Settings can also check for a new version each time the game starts. That is off unless you turn it on, and it only tells you. You still choose when to install.
-
-MINING
-At panning level 5 the rock face opens up, and Hattie Mercer sells a miner's pick for 4 dollars. You also need Strength 8. In town, choose "Work the rock face with a pick." Each swing tires you twice as much as a pan, but a find is bigger.
+You can carry 30 pounds plus 2 for each point of Strength. Boots and clothes are worn, so they do not count. Gold dust weighs almost nothing: 7,000 grains make one pound.
 
 WOODCUTTING
-Hattie Mercer sells a felling axe for 2 dollars. Once you have it, choose "Ask Dusty to show you how to swing your axe" in town, and Dusty teaches you the basics. After that, choose "Chop wood at the woodlot." Press Enter to swing. A blow that lands weakens the tree, and the sound and the words tell you how it is going. When the tree falls you cut a log from it. Each log weighs 8 pounds, so your carrying limit decides how many you can bring home. Dusty calls out advice the first time you hit and the first time you miss. After you learn woodcutting, ask Dusty again and he tells you where Tom Ashby's sawmill is. Choose "Sell your logs to Tom Ashby at the sawmill" to be paid 20 cents for each log. Settings has a Character voices item: turn it off and your screen reader speaks Dusty's and Tom's words instead of their recordings.
+Buy a felling axe from Hattie Mercer for 2 dollars and take it in hand with E. Ask Dusty to show you how to swing it. Then choose "Chop wood at the woodlot." Press Enter to swing. The sound tells you how the tree is doing: a shudder, a groan with flying chips, then a creak as it leans, and the shout of Timber as it falls. If you run out of strength before it falls, the tree stays as you left it and you can go back to it. A log weighs 8 pounds. If you cannot carry a log, it lies where it fell. When you come back you pick it up, though now and then someone else has taken it first. Tom Ashby pays 20 cents a log. In Settings you can turn off character voices, and your screen reader will speak Dusty's and Tom's words instead.
 
-PRACTICE BOOST
-Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. The boost raises the points you earn, your chance of finding gold, and the size of your finds. At the limit you unlock auto pan: while panning, press A and you pan all your remaining pans at once. L tells you how close you are.
+MINING
+At panning level 5 the rock face opens up. You need a miner's pick from Hattie Mercer for 4 dollars and Strength 8. Take the pick in hand with E, then choose "Work the rock face with a pick." Each swing tires you twice as much as a pan, but a find is bigger.
 
-Your poke only holds so much gold, so sell it before it is full. Gold that does not fit stays in the creek, up to 300 grains. Once you have sold some gold and have room, choose "Gather the gold you left in the creek" in town. It takes no pan, no time and no strength. Your money stays in your pocket.
-
-HUNGER, THIRST AND TIREDNESS
-They build up as you work, and every pan tires you a little. Four pans in each of three sessions leaves a character with average Endurance worn out by night. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Weaker stats mean fewer pans and less gold. Nothing ever stops you from working, so you decide when to rest.
-
-RESTING
-In town, "Sit in the shade and rest a while" gives back some of your strength. It costs a little hunger and thirst, and no time of day. A meal, bread and bacon, and a drink from the creek also take the edge off tiredness. A full night's sleep restores you completely.
+PRACTICE BOOST AND AUTO PAN
+Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. It raises your points, your chance of finding gold and the size of your finds. At the limit, auto pan unlocks: while panning, press A and you pan all your remaining pans at once.
 
 SLEEP
-When the afternoon session ends, night falls and you sleep. Before you sleep, you choose where. A bed at Widow Bell's boarding house costs 50 cents and makes you grow one and a half times as much overnight. Sleeping rough by the creek is free and is never penalized, but you rest less well, and now and then the creek rises in the night and halves your growth. Later there will be thieves and claim jumpers too. Then a snore plays along with crickets, for about half a minute, and a rooster and birds wake you. Press P to pause the scene, and nothing is lost while it is paused. Press Escape to skip it. Skipping costs you nothing: you still wake rested, and your stats still rise in the morning.
+When the afternoon session ends, night falls and you choose where to sleep. A bed at the boarding house costs 50 cents and makes you grow one and a half times as much overnight. Sleeping rough is free and never costs you stats, but you rest less well, and now and then the creek rises in the night and halves your growth. A snore and crickets play for about half a minute, then a rooster and birds wake you. Press P to pause the scene. Press Escape to skip it. Skipping costs nothing, and your stats still rise.
 
 STATS
-Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you a better price for your gold.
+Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you better prices. Stats rise through what you do. Panning builds Strength and Endurance, reading the sand and learning build Wits, and dealing with people builds Charm. Each morning you hear how you are growing, and when a stat rises by a point. Each point takes longer than the one before.
 
-Your stats rise through what you do. Panning builds Strength and Endurance. Reading the sand and learning new things build Wits. Selling gold and talking to people build Charm. Each night, the morning report tells you how you are growing, such as "Your arms are getting stronger," and says so whenever a stat rises by a point. Each point takes longer than the one before.
+SETTINGS WORTH KNOWING
+Ambient town messages: off by default. Choose one about every 5, 10, 15 or 20 minutes of play. They are small touches, like a heron at the creek, and they come wherever you are. Copy one from the history with Ctrl+H.
+Speech and sounds: speech can wait for a sound to finish, or play together with it.
+Several sounds at once: the sounds of one moment can play one after another, or layered.
+Sound placement of finds, how-to hints, character voices, test scoop feedback, automatic gathering after selling, and checking for updates at start-up are also there.
+
+UPDATING AND RESETTING
+In the main menu, "Check for updates" installs a new version and the game opens again by itself. A Windows notification can take the keyboard away while that happens. Clear your notifications first with Windows plus N, then choose Clear all, and press Alt plus Tab back to the game. "Reset a character to the beginning" keeps her name and gender, sends her stats back to zero, and plays the opening again. It asks you to confirm first.

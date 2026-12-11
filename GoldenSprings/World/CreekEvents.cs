@@ -15,7 +15,7 @@ public static class CreekEvents
         switch (rng.Next(7))
         {
             case 0:
-                return new Effect("Something heavier than gravel clunks against the pan. It is a small nugget!", Grains: rng.Next(12, 26));
+                return new Effect("Something heavier than gravel clunks against the pan.", Grains: rng.Next(12, 26));
             case 1:
                 return new Effect("A stranger on the bank watches you work and says your wrist is too stiff. You loosen up, and you feel steadier. You gain one more pan.", Pans: 1);
             case 2:

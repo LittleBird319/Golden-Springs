@@ -27,15 +27,18 @@ public static class Rules
 
     public static readonly Spot[] Spots =
     {
-        new("Shallows", "Easy, sandy water near the bank. Small flecks, but they turn up often.", 2, 6, 10),
-        new("Bend", "Where the creek slows and drops its heavier flecks.", 3, 11, 0),
-        new("Rocky gravel bar", "Cold, deep, heavy work, but the richest pans.", 6, 20, -10),
+        new("Shallows", "Easy, sandy water near the bank. Small flecks that turn up often, and now and then a pocket that pays well.", 2, 7, 10),
+        new("Bend", "Where the creek slows and drops its heavier flecks. It is steady, and some days the bend is very good.", 3, 12, 5),
+        new("Rocky gravel bar", "Cold, deep, heavy work, but the richest pans, day in and day out.", 6, 20, 0),
     };
 
     /// <summary>The spots she can pan. Her own claim joins the list once she has staked one.</summary>
     public static Spot[] SpotsFor(Character c) => Gear.Has(c, Gear.Claim)
         ? Spots.Append(new Spot("Your claim", "Your own staked ground, recorded in Ezra Penny's book. Nobody else pans here.", 5, 16, 5)).ToArray()
         : Spots;
+
+    /// <summary>After this many empty pans in a row, the next pan always holds gold, so a rich spot never leaves her dry for days.</summary>
+    public const int DryLimit = 4;
 
     /// <summary>The most gold that can lie waiting at the creek. Anything more than this washes away downstream.</summary>
     public const int MaxLeftInCreek = 300;
@@ -48,7 +51,7 @@ public static class Rules
     {
         int take = Math.Min(c.LeftInCreek, PokeRoom(c));
         if (take <= 0) return "Your poke is full. Sell some gold first.";
-        c.GoldGrains += take;
+        AddGreedy(c, take);
         c.LeftInCreek -= take;
         return c.LeftInCreek > 0
             ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInCreek)} still waits in the creek. {PokeText(c)}"
@@ -68,14 +71,15 @@ public static class Rules
     public static List<(string Name, double Lb)> CarriedItems(Character c)
     {
         var list = new List<(string, double)>();
+        list.Add((Gear.Has(c, Gear.Poke) ? "small leather poke, holds 100 grains" : "small leather poke", 0.1));
         foreach (var item in Gear.ForSale)
         {
             if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim) continue;
-            list.Add((item.Name, item.WeightLb));
+            list.Add((item.Id == Gear.Poke ? "roomier poke, holds 100 grains more, carried with the small one" : item.Name, item.WeightLb));
         }
         if (c.Logs > 0) list.Add((c.Logs == 1 ? "1 log" : $"{c.Logs} logs", c.Logs * LogWeightLb));
         if (c.Provisions > 0) list.Add((c.Provisions == 1 ? "1 bread and bacon" : $"{c.Provisions} bread and bacon", c.Provisions * Gear.ProvisionWeightLb));
-        if (c.GoldGrains > 0) list.Add(($"gold, {SpokenGold(c.GoldGrains)}", GoldWeightLb(c.GoldGrains)));
+        if (c.GoldGrains > 0) list.Add(($"gold, {PokeContents(c)}, {SpokenGold(c.GoldGrains)} in all", GoldWeightLb(c.GoldGrains)));
         return list;
     }
 
@@ -244,7 +248,7 @@ public static class Rules
     /// <summary>One pan's toll: she tires, and Strength and Endurance get a little practice.</summary>
     public static void Tire(Character c)
     {
-        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c));
+        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c) + (ShovelOn(c) ? ShovelFatigue : 0));
         AddEffort(c, 0, 1);
         AddEffort(c, 1, 1);
     }
@@ -337,20 +341,159 @@ public static class Rules
 
     /// <summary>Gold she can expect from one pan at a spot, in grains, with the given chance of a find.</summary>
     private static double ExpectedPerPan(Character c, Spot spot, int chance) =>
-        chance / 100.0 * ((spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0)) * (100 + BoostPercent(c)) / 100.0;
+        chance / 100.0 * ((spot.MinGrains + spot.MaxGrains) / 2.0 + Effective(c).Strength / 2 + ShovelGrains(c)) * (100 + BoostPercent(c)) / 100.0;
 
     /// <summary>Grains found in a pan that has gold; Strength lets her work more gravel.</summary>
     public static int Grains(Character c, Spot spot, Random rng) =>
-        (rng.Next(spot.MinGrains, spot.MaxGrains + 1) + Effective(c).Strength / 2 + (Gear.Has(c, Gear.Shovel) ? 2 : 0)) * (100 + BoostPercent(c)) / 100;
+        Math.Max(1, (rng.Next(spot.MinGrains, spot.MaxGrains + 1) + Effective(c).Strength / 2 + ShovelGrains(c)) * (100 + BoostPercent(c)) / 100);
+
+    // ---- The tool in her hands
+
+    public const int ShovelGrainsBonus = 2;
+    public const int ShovelFatigue = 2;
+
+    /// <summary>The shovel is used together with the pan: she digs the gravel, then washes it. It only counts while it is the tool in her hands.</summary>
+    public static bool ShovelOn(Character c) => c.Equipped == "shovel" && Gear.Has(c, Gear.Shovel);
+
+    public static int ShovelGrains(Character c) => ShovelOn(c) ? ShovelGrainsBonus : 0;
+
+    /// <summary>If the tool she holds is not hers (an old save, a reset), she goes back to the pan.</summary>
+    public static void FixEquipped(Character c)
+    {
+        bool ok = c.Equipped switch
+        {
+            "shovel" => Gear.Has(c, Gear.Shovel),
+            "axe" => Gear.Has(c, Gear.Axe),
+            "pick" => Gear.Has(c, Gear.Pick),
+            _ => true,
+        };
+        if (!ok || string.IsNullOrEmpty(c.Equipped)) c.Equipped = "pan";
+    }
+
+    public static string EquippedName(Character c) => c.Equipped switch
+    {
+        "shovel" => "your shovel and gold pan",
+        "axe" => "your felling axe",
+        "pick" => "your miner's pick",
+        _ => Gear.Has(c, Gear.TinPan) ? "your tin gold pan" : "your borrowed gold pan",
+    };
+
+    public static string EquippedWork(Character c) => c.Equipped switch
+    {
+        "shovel" => "panning, with the shovel digging for you",
+        "axe" => "chopping wood",
+        "pick" => "mining",
+        _ => "panning",
+    };
 
     /// <summary>What the store pays for her gold. Charm talks the price up by that many percent.</summary>
     public static int SellValueCents(Character c) =>
         (int)(c.GoldGrains * 10L / 3 * (100 + Effective(c).Charm) / 100);
 
-    /// <summary>The poke holds gold dust only. Money lives in her pocket.</summary>
-    public static string PokeText(Character c) => c.GoldGrains == 0
-        ? $"Your poke is empty. It can carry {c.PokeCapacityGrains} grains of gold."
-        : $"Your poke holds {SpokenGold(c.GoldGrains)} of the {c.PokeCapacityGrains} grains it can carry.";
+    // ---- What the pokes hold
+
+    public const int FlakeGrains = 3;
+
+    /// <summary>What a find of this many grains is called: a nugget (12 or more), a flake (3 to 11) or fine dust (1 or 2).</summary>
+    public static string KindOfFind(int grains) => grains >= NuggetGrains ? "nugget" : grains >= FlakeGrains ? "flake" : "dust";
+
+    /// <summary>A find, said the way a prospector would say it.</summary>
+    public static string FindText(int grains) => KindOfFind(grains) switch
+    {
+        "nugget" => $"It is a nugget of {Say.Count(grains, "grain")}.",
+        "flake" => $"You find a flake of {Say.Count(grains, "grain")}.",
+        _ => $"You find {Say.Count(grains, "grain")} of fine gold dust.",
+    };
+
+    /// <summary>Everything one outing brought in, by kind, so the poke can say what is in it.</summary>
+    public sealed class Haul
+    {
+        public int Grains, Nuggets, Flakes, Dust;
+
+        public void Add(int grains)
+        {
+            if (grains <= 0) return;
+            Grains += grains;
+            switch (KindOfFind(grains))
+            {
+                case "nugget": Nuggets++; break;
+                case "flake": Flakes++; break;
+                default: Dust += grains; break;
+            }
+        }
+
+        public void ApplyTo(Character c)
+        {
+            EnsurePieces(c);
+            c.GoldGrains += Grains;
+            c.PokeNuggets += Nuggets;
+            c.PokeFlakes += Flakes;
+            c.PokeDust += Dust;
+        }
+    }
+
+    /// <summary>Splits plain grains into nuggets, flakes and dust, biggest pieces first. Used for gold with no record of its pieces (old saves, gold gathered from the creek).</summary>
+    public static void AddGreedy(Character c, int grains)
+    {
+        EnsurePieces(c);
+        c.GoldGrains += grains;
+        c.PokeNuggets += grains / NuggetGrains;
+        int rest = grains % NuggetGrains;
+        c.PokeFlakes += rest / FlakeGrains;
+        c.PokeDust += rest % FlakeGrains;
+    }
+
+    /// <summary>Characters saved before pokes listed their contents have gold but no pieces. Sort it out the first time it is needed.</summary>
+    public static void EnsurePieces(Character c)
+    {
+        if (c.GoldGrains <= 0)
+        {
+            c.PokeNuggets = c.PokeFlakes = c.PokeDust = 0;
+            return;
+        }
+        if (c.PokeNuggets + c.PokeFlakes + c.PokeDust > 0) return;
+        c.PokeNuggets = c.GoldGrains / NuggetGrains;
+        int rest = c.GoldGrains % NuggetGrains;
+        c.PokeFlakes = rest / FlakeGrains;
+        c.PokeDust = rest % FlakeGrains;
+    }
+
+    public static void EmptyPoke(Character c)
+    {
+        c.GoldGrains = 0;
+        c.PokeNuggets = c.PokeFlakes = c.PokeDust = 0;
+    }
+
+    private static string JoinList(List<string> parts) => parts.Count switch
+    {
+        0 => "",
+        1 => parts[0],
+        _ => string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1],
+    };
+
+    /// <summary>"1 nugget, 2 flakes and 3 grains of fine dust". A nugget is 12 grains or more, a flake 3 to 11, and fine dust is counted in single grains.</summary>
+    public static string PokeContents(Character c)
+    {
+        EnsurePieces(c);
+        var parts = new List<string>();
+        if (c.PokeNuggets > 0) parts.Add(Say.Count(c.PokeNuggets, "nugget"));
+        if (c.PokeFlakes > 0) parts.Add(Say.Count(c.PokeFlakes, "flake"));
+        if (c.PokeDust > 0) parts.Add($"{Say.Count(c.PokeDust, "grain")} of fine dust");
+        return JoinList(parts);
+    }
+
+    /// <summary>The pokes hold gold only. Money lives in her pocket. With the roomier poke she carries two, and the gold fills them together.</summary>
+    public static string PokeText(Character c)
+    {
+        bool two = Gear.Has(c, Gear.Poke);
+        string who = two ? "Your two pokes" : "Your poke";
+        if (c.GoldGrains == 0)
+            return $"{who} {(two ? "are" : "is")} empty. {(two ? "Together they" : "It")} can carry {c.PokeCapacityGrains} grains of gold.";
+        return $"{who} {(two ? "hold" : "holds")} {PokeContents(c)}, {SpokenGold(c.GoldGrains)} in all, of the {c.PokeCapacityGrains} grains {(two ? "they" : "it")} can carry.";
+    }
+
+    /// <summary>The key line for gold: a nugget is 12 grains or more, a flake 3 to 11, fine dust 1 or 2 at a time.</summary>
+    public const string KindsNote = "A nugget is 12 grains or more, a flake is 3 to 11 grains, and fine dust is found 1 or 2 grains at a time.";
 
     public static int PokeRoom(Character c) => Math.Max(0, c.PokeCapacityGrains - c.GoldGrains);
 
@@ -361,7 +504,10 @@ public static class Rules
 
     /// <summary>The D key: the calendar date and time of day.</summary>
     public static string DateAndTime(Character c) =>
-        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {DayParts[c.DayPart]}. Day {c.Day} in Golden Springs.";
+        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {DayPartName(c)}. Day {c.Day} in Golden Springs.";
+
+    /// <summary>Morning, midday or afternoon, and "night" from the moment night falls until she wakes (the day count only rolls over at waking).</summary>
+    public static string DayPartName(Character c) => c.SleepPending ? "night" : DayParts[c.DayPart];
 
     /// <summary>The C key: what she is carrying.</summary>
     public static string Cash(Character c) =>
@@ -383,7 +529,7 @@ public static class Rules
         return ($"You swirl a small test scoop from the {spot.Name.ToLowerInvariant()}. The sand looks {words[level]}.", level);
     }
 
-    public static string Clock(Character c) => $"Day {c.Day}, {DayParts[c.DayPart]}";
+    public static string Clock(Character c) => $"Day {c.Day}, {DayPartName(c)}";
 
     /// <summary>One session is done: time moves on, and she gets hungrier and thirstier. Returns what to say.</summary>
     public static string EndSession(Character c, bool foundGold)
@@ -422,6 +568,34 @@ public static class Rules
         else if (c.Thirst >= 50 && c.Hunger < 50) parts.Add("A drink from the creek would help.");
         else if (c.Hunger >= 50 && c.Thirst >= 50) parts.Add(c.Knows(Place.BoardingHouse) ? "You need a meal and a drink." : "You need a drink from the creek, and maybe Dusty knows where to get a meal.");
         return string.Join(" ", parts);
+    }
+
+    /// <summary>The Y key: her four stats, and what hunger, thirst or tiredness has taken off any of them.</summary>
+    public static string StatsText(Character c)
+    {
+        var e = Effective(c);
+        var v = c.Stats.Values;
+        var now = new[] { e.Strength, e.Endurance, e.Wits, e.Charm };
+        var verbs = new[] { "is", "is", "are", "is" };
+        var parts = new List<string>();
+        for (int i = 0; i < Stats.Count; i++)
+            parts.Add($"your {Stats.Names[i]} {verbs[i]} {v[i]}" + (now[i] != v[i] ? $", now {now[i]}" : ""));
+        string text = JoinList(parts);
+        text = char.ToUpperInvariant(text[0]) + text[1..] + ".";
+        if (now[0] != v[0] || now[1] != v[1] || now[2] != v[2]) text += " Press H to see what is lowering them.";
+        return text;
+    }
+
+    /// <summary>The S key: what she can do and how good she is at it.</summary>
+    public static string SkillsText(Character c)
+    {
+        var parts = new List<string> { $"Panning is at level {PanningLevel(c)}, with {Say.Count(c.PanningPoints, "point")}" };
+        if (BoostPercent(c) > 0) parts[0] += $", and a practice boost of {BoostPercent(c)} percent";
+        if (c.Skills.Contains(WoodcuttingSkill)) parts.Add($"woodcutting is at level {WoodcuttingLevel(c)}, with {Say.Count(c.WoodcuttingPoints, "point")}");
+        else if (Gear.Has(c, Gear.Axe)) parts.Add("woodcutting is not learned yet, so ask Dusty to show you how to swing your axe");
+        if (MiningUnlocked(c)) parts.Add(CanMine(c) ? "mining is open to you" : $"mining is open, but you still need a miner's pick and Strength {MiningStrength}");
+        else parts.Add($"mining opens at panning level {MiningLevel}");
+        return char.ToUpperInvariant(JoinList(parts)[0]) + JoinList(parts)[1..] + ". Press L for how far you are to the next panning level.";
     }
 
     public static string Status(Character c)

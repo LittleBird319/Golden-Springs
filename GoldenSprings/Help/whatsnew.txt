@@ -1,5 +1,16 @@
 WHAT'S NEW
 
+VERSION 0.19.0
+Your pokes now say what is in them: nuggets, flakes and grains of fine dust, and the total. A nugget is 12 grains or more, a flake is 3 to 11, and fine dust comes 1 or 2 grains at a time. Finds are described the same way. The small poke and the roomier poke are both listed and carried together.
+After four empty pans in a row the next pan always holds gold.
+The shovel works with the pan. Press E in town to choose the tool in your hands: pan, shovel, axe or pick. What you hold decides the work offered.
+New keys: Y for your stats, S for your skills.
+Haggling with Ezra Penny, Tom Ashby and Hattie Mercer.
+Ambient town messages, off by default, in Settings. Ctrl+H is now a list, one message per line, and Enter copies a message to the clipboard. Windows such as the history pause the game.
+Settings for speech with or without waiting for sounds, and for layering sounds.
+Woodcutting: a tree you started stays as you left it, a log you could not carry waits for you, there are new tree sounds.
+Fixes: D now says night once night falls. The town menu no longer chooses by a single letter, so a slip can't buy a meal. The window holds the current text so a screen reader's say-line key no longer says blank. The help file has been rewritten.
+
 VERSION 0.18.1
 Learn game sounds (F9) now says each sound's name first, then plays it, then describes it. Thanks, Munchkin Bear!
 You can hear the crickets at night now. A real field cricket sings along with the snore, and a woman now snores with a real recording too.

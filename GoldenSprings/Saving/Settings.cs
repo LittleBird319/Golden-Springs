@@ -57,6 +57,15 @@ public sealed class Settings
     /// <summary>Play the recorded voices of Dusty and Tom. When off, their words are spoken by the screen reader or the Windows voice instead.</summary>
     public bool CharacterVoices { get; set; } = true;
 
+    /// <summary>Minutes between small ambient messages about the town (a heron, a mule). 0 is off, which is the default. 5, 10, 15 and 20 are the choices.</summary>
+    public int AmbientMinutes { get; set; } = 0;
+
+    /// <summary>False: speech waits until a sound has finished. True: speech and sound play at the same time.</summary>
+    public bool SpeechWithSounds { get; set; } = false;
+
+    /// <summary>False: the sounds of one event play one after another. True: they play layered, all at once.</summary>
+    public bool LayerSounds { get; set; } = false;
+
     /// <summary>What the T test scoop gives: a sound, speech, or both.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public ScoopFeedback ScoopFeedback { get; set; } = ScoopFeedback.SoundAndSpeech;

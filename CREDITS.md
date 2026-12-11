@@ -21,3 +21,6 @@
 - tom-intro, tom-axe, tom-finger, tom-logs, tom-luck and tom-dusty (.mp3): Tom Ashby's lines, made with Eleven Labs speech using the library voice "Elijah Boone - Storytellin' Cowboy". Check the voice's licence before any release.
 
 - dusty-*.mp3: Dusty's lines, made with Eleven Labs speech using the voice "Dusty Gray", designed for this game (see docs/DUSTY-LINES.md).
+
+- tree-creak.wav, wood-groan.wav, chips-fly.wav and tree-shudder.wav: Kenney "RPG Audio" (creak1, creak3, chop, creak2), CC0, kenney.nl, slowed, lowered and filtered.
+- The crickets under snore-female.wav and snore-male.wav were mixed in louder, using the cricket clip made earlier with Eleven Labs sound effects.

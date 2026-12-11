@@ -25,6 +25,7 @@ public sealed class GameAudio : IDisposable
     private string? _layerName;
     private int _musicToken;
     private int _ambToken;
+    private readonly List<(WaveOutEvent Output, AudioFileReader Reader)> _layers = new();
 
     public GameAudio(Settings settings) => _settings = settings;
 
@@ -95,6 +96,41 @@ public sealed class GameAudio : IDisposable
         _reader?.Dispose();
         _output = null;
         _reader = null;
+        (WaveOutEvent Output, AudioFileReader Reader)[] layers;
+        lock (_layers) { layers = _layers.ToArray(); _layers.Clear(); }
+        foreach (var (output, reader) in layers)
+        {
+            try { output.Dispose(); reader.Dispose(); } catch (Exception) { /* already finished */ }
+        }
+    }
+
+    /// <summary>
+    /// Starts a sound on top of whatever else is playing instead of replacing it, so several sounds can be heard at once.
+    /// Returns how long it lasts (zero if it can't be played).
+    /// </summary>
+    public TimeSpan PlayLayer(string name)
+    {
+        var path = Find(name);
+        if (path == null || !_settings.SoundsOn) return TimeSpan.Zero;
+        try
+        {
+            var reader = new AudioFileReader(path) { Volume = _settings.EffectsVolume / 100f };
+            var output = new WaveOutEvent();
+            output.Init(Place(reader, name).ToWaveProvider());
+            var entry = (output, reader);
+            lock (_layers) _layers.Add(entry);
+            output.PlaybackStopped += (_, _) =>
+            {
+                lock (_layers) _layers.Remove(entry);
+                try { output.Dispose(); reader.Dispose(); } catch (Exception) { /* already disposed */ }
+            };
+            output.Play();
+            return reader.TotalTime;
+        }
+        catch (Exception)
+        {
+            return TimeSpan.Zero;
+        }
     }
 
     /// <summary>Starts background music at the music volume. It plays under speech and doesn't delay it.</summary>
@@ -235,14 +271,21 @@ public sealed class GameAudio : IDisposable
     /// <summary>Pauses everything that is playing, so the player can step away.</summary>
     public void Pause()
     {
-        foreach (var o in new[] { _output, _musicOutput, _ambOutput, _layerOutput })
+        foreach (var o in AllOutputs())
             if (o?.PlaybackState == PlaybackState.Playing) o.Pause();
     }
 
     public void Resume()
     {
-        foreach (var o in new[] { _output, _musicOutput, _ambOutput, _layerOutput })
+        foreach (var o in AllOutputs())
             if (o?.PlaybackState == PlaybackState.Paused) o.Play();
+    }
+
+    private List<WaveOutEvent?> AllOutputs()
+    {
+        var all = new List<WaveOutEvent?> { _output, _musicOutput, _ambOutput };
+        lock (_layers) all.AddRange(_layers.Select(l => (WaveOutEvent?)l.Output));
+        return all;
     }
 
     private static void FadeAndDispose(WaveOutEvent output, AudioFileReader reader)
@@ -273,6 +316,7 @@ public sealed class GameAudio : IDisposable
         try
         {
             if (_reader != null) _reader.Volume = _settings.EffectsVolume / 100f;
+            lock (_layers) foreach (var l in _layers) l.Reader.Volume = _settings.EffectsVolume / 100f;
             if (_musicReader != null) _musicReader.Volume = _settings.MusicVolume / 100f;
             if (_ambReader != null) _ambReader.Volume = _settings.AmbienceVolume / 100f;
             if (_layerReader != null) _layerReader.Volume = LayerVolume;

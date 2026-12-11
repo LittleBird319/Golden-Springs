@@ -24,11 +24,11 @@ public static class Gear
     public static readonly Item[] ForSale =
     {
         new(TinPan, "Tin gold pan", 20, "A pan of your own. It improves your chance of finding gold in every pan.", 1.5),
-        new(Shovel, "Short digging shovel", 150, "Lets you work more gravel, so every find is two grains bigger.", 5),
+        new(Shovel, "Short digging shovel", 150, "Used together with your pan: press E in town to take it in hand. You dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more.", 5),
         new(Boots, "Stout dry boots", 250, "Keep your feet dry and your legs steady, so you can make one more pan each session.", 3),
-        new(Poke, "Roomier poke", 50, "A second pouch sewn onto your belt. Your poke carries one hundred grains more.", 0.1),
-        new(Axe, "Felling axe", 200, "A sharp, well-balanced axe for chopping wood. Dusty can show you how to swing it, and Tom Ashby at the sawmill buys the logs.", 5),
-        new(Pick, "Miner's pick", 400, "A heavy iron pick for working the rock face above the creek. You need panning level 5 and Strength 8 to swing it well.", 5),
+        new(Poke, "Roomier poke", 50, "A second pouch sewn onto your belt. You carry both pokes, and together they hold one hundred grains more.", 0.1),
+        new(Axe, "Felling axe", 200, "A sharp, well-balanced axe for chopping wood. Press E in town to take it in hand. Dusty can show you how to swing it, and Tom Ashby at the sawmill buys the logs.", 5),
+        new(Pick, "Miner's pick", 400, "A heavy iron pick for working the rock face above the creek. Press E in town to take it in hand. You need panning level 5 and Strength 8 to swing it well.", 5),
     };
 
     public static bool Has(Character c, string id) => c.Items.Contains(id);

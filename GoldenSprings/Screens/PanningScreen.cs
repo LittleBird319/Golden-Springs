@@ -24,6 +24,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     private int _levelAtStart;
     private int _pansLeft;
     private int _total;
+    private readonly Rules.Haul _haul = new();
     private int _finds;
     private string _lastText = "";
 
@@ -110,6 +111,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         _spot = _spots[_spotIndex];
         _pansLeft = _character.SessionPansLeft > 0 ? _character.SessionPansLeft : Rules.PansPerSession(_character);
         _total = _finds = _events = 0;
+        _haul.Grains = _haul.Nuggets = _haul.Flakes = _haul.Dust = 0;
         _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;
         _lastText = ShowHints
@@ -172,8 +174,10 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         string[] sounds;
         int kind;
         string voice = _character.Gender == Gender.Female ? "female" : "male";
-        if (_rng.Next(100) < Rules.FindChance(_character, _spot))
+        // A long dry spell is cut short: after a few empty pans in a row the next one always holds gold.
+        if (_character.DryPans >= Rules.DryLimit || _rng.Next(100) < Rules.FindChance(_character, _spot))
         {
+            _character.DryPans = 0;
             int grains = Rules.Grains(_character, _spot, _rng);
             bool nugget = grains >= Rules.NuggetGrains;
             _character.PanningPoints += Rules.Award(_character, nugget ? Rules.NuggetPoints : Rules.FlakePoints, _rng);
@@ -181,12 +185,13 @@ public sealed class PanningScreen : IScreen, IReadableScreen
             if (nugget) _character.PanningNuggets++;
             Rules.AddEffort(_character, 2, 1); // reading the sand well sharpens her Wits
             result = (nugget
-                ? "You swirl the pan, and something heavy clinks in the bottom: a nugget! "
+                ? "You swirl the pan, and something heavy clinks in the bottom! "
                 : "You swirl the pan and gold glints in the black sand. ") + AddGold(grains) + (nugget ? Rules.BoostNews(_character) : "");
             sounds = new[] { "pan-swirl", nugget ? "find-nugget" : "find-flake", $"cheer-{voice}" };
         }
         else
         {
+            _character.DryPans++;
             _character.PanningPoints += Rules.Award(_character, Rules.SandPoints, _rng);
             kind = 0;
             result = "You swirl the pan, and find only sand and gravel.";
@@ -218,8 +223,9 @@ public sealed class PanningScreen : IScreen, IReadableScreen
         int room = Rules.PokeRoom(_character) - _total;
         int kept = Math.Min(grains, Math.Max(0, room));
         _total += kept;
+        _haul.Add(kept);
         if (kept > 0) _finds++;
-        var text = $"You find {Rules.SpokenGold(grains)}.";
+        var text = Rules.FindText(grains);
         if (kept < grains)
         {
             // What does not fit stays where she found it. She can gather it once there is room, without panning again.
@@ -233,7 +239,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen
 
     private void Finish(bool stoppedEarly, string? autoSummary = null)
     {
-        _character.GoldGrains += _total;
+        _haul.ApplyTo(_character);
         int levelBefore = _levelAtStart;
         if (stoppedEarly && _pansLeft > 0)
         {

@@ -86,6 +86,23 @@ public sealed class Character
     /// <summary>Grains of gold she found but could not fit in her poke. They stay at the creek until she gathers them.</summary>
     public int LeftInCreek { get; set; }
 
+    /// <summary>What her pokes hold, by kind. A nugget is 12 grains or more, a flake 3 to 11, and anything smaller is fine dust (counted in grains).</summary>
+    public int PokeNuggets { get; set; }
+    public int PokeFlakes { get; set; }
+    public int PokeDust { get; set; }
+
+    /// <summary>Pans in a row that found nothing. A long dry spell is cut short (see Rules.DryLimit).</summary>
+    public int DryPans { get; set; }
+
+    /// <summary>The tool in her hands: "pan", "shovel", "axe" or "pick". It decides which work the town menu offers.</summary>
+    public string Equipped { get; set; } = "pan";
+
+    /// <summary>Axe blows still needed to fell the tree she started, or 0 when she has no tree under way. Kept across visits to the woodlot.</summary>
+    public int TreeHitsLeft { get; set; }
+
+    /// <summary>Logs she cut but could not carry. They lie at the woodlot until she comes back, if nobody has taken them.</summary>
+    public int LeftLogs { get; set; }
+
     /// <summary>How many grains of gold dust her poke (a small leather pouch) holds.</summary>
     public int PokeCapacityGrains { get; set; } = 100;
 

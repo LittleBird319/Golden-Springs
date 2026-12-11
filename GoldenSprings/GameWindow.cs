@@ -23,6 +23,46 @@ public sealed class GameWindow : Form
     private bool _inOpening;
     private bool _inTown;
     private bool _paused;
+    private readonly TextBox _focusBox;
+    private MenuScreen? _hubScreen;
+    private MenuScreen? _storeScreen;
+    private readonly System.Windows.Forms.Timer _ambientTimer = new() { Interval = 1000 };
+    private readonly Queue<string> _recentAmbient = new();
+    private readonly Random _ambientRng = new();
+    private int _ambientElapsed, _ambientTarget, _ambientMinutes;
+
+    /// <summary>Keeps the current text in the window's one line, where a screen reader can read it on request.</summary>
+    private void ShowCurrent(string text)
+    {
+        if (_focusBox.IsDisposed) return;
+        _focusBox.Text = text.Replace("\r", " ").Replace("\n", " ");
+        _focusBox.Select(0, 0);
+        if (ActiveControl != _focusBox && _dialogsOpen == 0) ActiveControl = _focusBox;
+    }
+
+    /// <summary>Where she is, for the ambient messages.</summary>
+    private string AmbientPlace() => _screen switch
+    {
+        PanningScreen => Ambient.Creek,
+        ChoppingScreen => Ambient.Woodlot,
+        MiningScreen => Ambient.Rock,
+        _ when ReferenceEquals(_screen, _storeScreen) => Ambient.Store,
+        _ => Ambient.Town,
+    };
+
+    /// <summary>Counts seconds of play (never while paused, in a window, asleep or in the opening) and says an ambient message when the player's chosen time is up.</summary>
+    private void AmbientTick()
+    {
+        int minutes = _settings.AmbientMinutes;
+        if (minutes != _ambientMinutes) { _ambientMinutes = minutes; _ambientElapsed = 0; _ambientTarget = 0; }
+        if (minutes <= 0 || !_inWorld || _inOpening || _paused || _dialogsOpen > 0 || _character == null
+            || _character.SleepPending || _screen is SleepScreen) return;
+        if (_ambientTarget == 0) _ambientTarget = (int)(minutes * 60 * (0.75 + _ambientRng.NextDouble() * 0.5));
+        if (++_ambientElapsed < _ambientTarget) return;
+        _ambientElapsed = 0;
+        _ambientTarget = (int)(minutes * 60 * (0.75 + _ambientRng.NextDouble() * 0.5));
+        _speech.Ambient(Ambient.Pick(AmbientPlace(), _character.DayPart, _ambientRng, _recentAmbient));
+    }
 
     /// <summary>How many windows (history, help, read) are open. The game clock stands still while any is.</summary>
     private int _dialogsOpen;
@@ -31,11 +71,31 @@ public sealed class GameWindow : Form
     {
         _audio = new GameAudio(_settings);
         _router = new SpeechRouter(_settings, this);
-        _speech = new Announcer(_router, _audio);
+        _speech = new Announcer(_router, _audio, _settings);
         Text = "Golden Springs: From Gold to the Stars";
         KeyPreview = true;
         Width = 480;
         Height = 240;
+
+        // The window holds one read-only line that always has the current text in it. A screen reader's "say line" key
+        // (JAWS Key plus Up Arrow) reads whatever has focus, and with nothing in the window it used to say "blank".
+        _focusBox = new TextBox
+        {
+            ReadOnly = true,
+            Dock = DockStyle.Top,
+            BorderStyle = BorderStyle.FixedSingle,
+            AccessibleName = "Current text",
+            TabStop = true,
+        };
+        Controls.Add(_focusBox);
+        ActiveControl = _focusBox;
+        _speech.Said += text =>
+        {
+            if (!IsHandleCreated || IsDisposed) return;
+            try { BeginInvoke(() => ShowCurrent(text)); } catch (Exception) { /* closing */ }
+        };
+        _ambientTimer.Tick += (_, _) => AmbientTick();
+        _ambientTimer.Start();
         Shown += (_, _) =>
         {
             ShowMainMenu();
@@ -219,6 +279,8 @@ public sealed class GameWindow : Form
                 if (!_character.Knows(place.Id)) _character.KnownPlaces.Add(place.Id);
             _character.PlacesMigrated = true;
         }
+        Rules.EnsurePieces(_character);
+        Rules.FixEquipped(_character);
         if (!_character.PointsMigrated)
         {
             _character.PanningPoints *= 3;
@@ -280,7 +342,8 @@ public sealed class GameWindow : Form
                 c.MoneyCents -= Rules.BedCents;
                 c.SleepPlace = "bed";
                 SaveStore.Save(c);
-                BeginSleepScene(""); // the menu already said what came before, so it isn't repeated
+                // What was said before the menu (the end of the session) has been heard already, so it is not said again.
+                BeginSleepScene($"You pay {OpeningContent.SpokenMoney(Rules.BedCents)} and Widow Bell shows you to a bed.");
             }));
         items.Add(("Sleep rough by the creek, free", () =>
         {
@@ -330,10 +393,24 @@ public sealed class GameWindow : Form
         _inOpening = false;
         _audio.PlayBackground("town");
         var c = _character!;
-        var items = new List<(string, Action)>
+        Rules.FixEquipped(c);
+        var items = new List<(string, Action)>();
+        // The tool in her hands decides which work is offered. E changes the tool.
+        switch (c.Equipped)
         {
-            ("Work the creek, panning for gold", StartPanning),
-        };
+            case "axe":
+                items.Add(c.Skills.Contains(Rules.WoodcuttingSkill)
+                    ? ("Chop wood at the woodlot", StartChopping)
+                    : ("Ask Dusty to show you how to swing your axe", AxeLesson));
+                break;
+            case "pick":
+                items.Add(("Work the rock face with a pick", StartMining));
+                break;
+            default:
+                items.Add((Rules.ShovelOn(c) ? "Work the creek, panning for gold, with your shovel" : "Work the creek, panning for gold", StartPanning));
+                break;
+        }
+        items.Add(($"Change the tool in your hands, E. You are holding {Rules.EquippedName(c)}", ShowEquipMenu));
         if (c.LeftInCreek > 0 && Rules.PokeRoom(c) > 0)
             items.Add((Rules.GatherText(c), () =>
             {
@@ -341,12 +418,6 @@ public sealed class GameWindow : Form
                 SaveStore.Save(c);
                 ShowGameMenu(said);
             }));
-        if (Rules.MiningUnlocked(c))
-            items.Add(("Work the rock face with a pick", StartMining));
-        if (Gear.Has(c, Gear.Axe) && !c.Skills.Contains(Rules.WoodcuttingSkill))
-            items.Add(("Ask Dusty to show you how to swing your axe", AxeLesson));
-        if (c.Skills.Contains(Rules.WoodcuttingSkill))
-            items.Add(("Chop wood at the woodlot", StartChopping));
         if (c.Logs > 0 && c.Knows(Place.Sawmill))
             items.Add(($"Sell your logs to Tom Ashby at the sawmill, {Say.Count(c.Logs, "log")}", SellLogs));
         if (c.Knows(Place.BoardingHouse))
@@ -370,7 +441,38 @@ public sealed class GameWindow : Form
         items.Add(("Review how you are doing", () => ShowGameMenu(Rules.Status(c))));
         items.Add(("Save game", () => SaveCurrentGame()));
         items.Add(("Back to the main menu", ShowMainMenu));
-        Go(new MenuScreen(_speech, $"{message}. {Rules.Clock(c)}", items, ShowMainMenu));
+        // A slip must never buy a meal or sell your gold, so a lone letter only moves to the item and Enter chooses it.
+        _storeScreen = null;
+        _hubScreen = new MenuScreen(_speech, $"{message}. {Rules.Clock(c)}", items, ShowMainMenu, instantLetters: false);
+        Go(_hubScreen);
+    }
+
+    // ---- The tool in her hands
+
+    /// <summary>E in town: choose the tool she holds. Whatever she holds decides the work: pan or shovel pans, axe chops, pick mines.</summary>
+    private void ShowEquipMenu()
+    {
+        var c = _character!;
+        Rules.FixEquipped(c);
+        var items = new List<(string, Action)>();
+        void Add(string id, string label) =>
+            items.Add((c.Equipped == id ? label + ", in your hands now" : label, () => Equip(id)));
+        Add("pan", (Gear.Has(c, Gear.TinPan) ? "Tin gold pan" : "Borrowed gold pan") + ", for panning");
+        if (Gear.Has(c, Gear.Shovel))
+            Add("shovel", "Shovel and pan together. You dig the gravel and wash it, so every find is " +
+                          $"{Say.Count(Rules.ShovelGrainsBonus, "grain")} bigger, but each pan tires you more");
+        if (Gear.Has(c, Gear.Axe)) Add("axe", "Felling axe, for chopping wood");
+        if (Gear.Has(c, Gear.Pick)) Add("pick", "Miner's pick, for the rock face");
+        Go(new MenuScreen(_speech, $"What will you take in hand? You are holding {Rules.EquippedName(c)}", items,
+            () => ShowGameMenu("Back in town"), instantLetters: false));
+    }
+
+    private void Equip(string id)
+    {
+        var c = _character!;
+        c.Equipped = id;
+        SaveStore.Save(c);
+        ShowGameMenu($"You take up {Rules.EquippedName(c)}. Your work is now {Rules.EquippedWork(c)}");
     }
 
     private void ShowPeopleMenu()
@@ -448,12 +550,19 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         var count = c.Logs;
-        var cents = count * Rules.LogCents;
+        var deal = new Haggle(Haggle.Tom, selling: true, count * Rules.LogCents);
+        _speech.LeadWith("door-open");
+        ShowDeal(deal, $"At the sawmill, Tom Ashby looks over your {Say.Count(count, "log")}.", $"your {Say.Count(count, "log")}", true,
+            cents => CompleteLogSale(count, cents), () => ShowGameMenu("You decide to hold on to your logs for now"));
+    }
+
+    private void CompleteLogSale(int count, int cents)
+    {
+        var c = _character!;
         c.Logs = 0;
         c.MoneyCents += cents;
         Rules.AddEffort(c, 3, 2); // dealing fairly with a sawyer is practice for her Charm
         SaveStore.Save(c);
-        _speech.LeadWith("door-open");
         var spoken = PlayVoice($"{VoiceLines.TomLogs} Tom Ashby counts {Say.Count(count, "log")} twice and pays you {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}.");
         ShowGameMenu(spoken);
     }
@@ -473,14 +582,15 @@ public sealed class GameWindow : Form
         if (c.Provisions < Gear.MaxProvisions)
             items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger anywhere in town. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
-        Go(new MenuScreen(_speech, $"{message}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
-            () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
+        _storeScreen = new MenuScreen(_speech, $"{message}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
+            () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }, instantLetters: false);
+        Go(_storeScreen);
     }
 
     private void BuyGear(Gear.Item item)
     {
         var c = _character!;
-        if (c.MoneyCents < item.Cents)
+        if (c.MoneyCents < item.Cents * 85 / 100)
         {
             ShowStore($"Hattie shakes her head. You can't afford the {item.Name.ToLowerInvariant()} yet");
             return;
@@ -490,13 +600,52 @@ public sealed class GameWindow : Form
             ShowStore($"That is too heavy for you to carry right now. You carry {Rules.CarriedLb(c):0.#} of {Rules.CarryLimitLb(c):0.#} pounds, and the {item.Name.ToLowerInvariant()} {Rules.SpokenPounds(item.WeightLb)}");
             return;
         }
-        c.MoneyCents -= item.Cents;
+        var deal = new Haggle(Haggle.Hattie, selling: false, item.Cents);
+        ShowDeal(deal, $"Hattie Mercer sets the {item.Name.ToLowerInvariant()} on the counter.", $"the {item.Name.ToLowerInvariant()}", false,
+            price => CompletePurchase(item, price), () => ShowStore("You leave it on the counter for now"));
+    }
+
+    /// <summary>
+    /// The price is named and she can take it, haggle, or walk away. Selling, the price rises when she haggles well; buying, it falls.
+    /// Two failed tries and the merchant is done talking price for this visit.
+    /// </summary>
+    private void ShowDeal(Haggle deal, string intro, string what, bool selling, Action<int> onAccept, Action onLeave)
+    {
+        var c = _character!;
+        var items = new List<(string, Action)>();
+        var price = OpeningContent.SpokenMoney(deal.PriceCents);
+        items.Add((selling ? $"Take {price} for {what}" : $"Pay {price} for {what}", () => onAccept(deal.PriceCents)));
+        if (deal.CanTry)
+        {
+            var chance = deal.Chance(c);
+            var odds = chance < 35 ? "a slim chance" : chance < 55 ? "a fair chance" : "a good chance";
+            items.Add(($"Haggle for a better price. You have {odds}", () =>
+            {
+                var said = deal.Try(c);
+                ShowDeal(deal, said, what, selling, onAccept, onLeave);
+            }));
+        }
+        items.Add(("Walk away", onLeave));
+        string offer = selling ? $"{deal.Who.Name} offers {price}" : $"{deal.Who.Name} asks {price}";
+        Go(new MenuScreen(_speech, $"{intro} {offer}", items, onLeave, instantLetters: false));
+    }
+
+    private void CompletePurchase(Gear.Item item, int cents)
+    {
+        var c = _character!;
+        if (c.MoneyCents < cents)
+        {
+            ShowStore($"Hattie shakes her head. You can't afford the {item.Name.ToLowerInvariant()} at {OpeningContent.SpokenMoney(cents)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}");
+            return;
+        }
+        c.MoneyCents -= cents;
         c.Items.Add(item.Id);
+        string hold = item.Id is Gear.Shovel or Gear.Axe or Gear.Pick ? " Press E in town to take it in your hands." : "";
         if (item.Id == Gear.Poke) c.PokeCapacityGrains += 100;
         var goal = Goals.Advance(c);
         if (goal.Length > 0) _speech.LeadWith("goal-chime");
         SaveStore.Save(c);
-        ShowStore($"You buy the {item.Name.ToLowerInvariant()}. {goal}".Trim());
+        ShowStore($"You buy the {item.Name.ToLowerInvariant()} for {OpeningContent.SpokenMoney(cents)}.{hold} {goal}".Trim());
     }
 
     private void BuyProvisions()
@@ -622,18 +771,27 @@ public sealed class GameWindow : Form
     private void SellGold()
     {
         var c = _character!;
-        var cents = Rules.SellValueCents(c);
+        Rules.EnsurePieces(c);
+        var deal = new Haggle(Haggle.Ezra, selling: true, Rules.SellValueCents(c));
+        _speech.LeadWith("door-open");
+        ShowDeal(deal, $"At the assayer's office, Ezra Penny weighs your gold twice. You have {Rules.PokeContents(c)}, {Rules.SpokenGold(c.GoldGrains)} in all.",
+            "your gold", true, CompleteGoldSale, () => ShowGameMenu("You decide to keep your gold for now"));
+    }
+
+    private void CompleteGoldSale(int cents)
+    {
+        var c = _character!;
+        var contents = Rules.PokeContents(c);
         var sold = c.GoldGrains;
-        c.GoldGrains = 0;
+        Rules.EmptyPoke(c);
         c.MoneyCents += cents;
         c.EarnedCents += cents;
         Rules.AddEffort(c, 3, 4); // haggling over the weight and price is practice at dealing with people
         var goal = Goals.Advance(c);
-        _speech.LeadWith("door-open");
-        if (goal.Length > 0) _speech.AlsoLeadWith("goal-chime");
+        if (goal.Length > 0) _speech.LeadWith("goal-chime");
         var gathered = _settings.AutoGatherGold && c.LeftInCreek > 0 ? " " + Rules.Gather(c) : "";
         SaveStore.Save(c);
-        ShowGameMenu($"At the assayer's office, Ezra Penny weighs your gold twice and buys {Rules.SpokenGold(sold)} for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}{gathered}".Trim());
+        ShowGameMenu($"Ezra Penny buys {contents}, {Rules.SpokenGold(sold)} in all, for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}{gathered}".Trim());
     }
 
     /// <summary>Saves the current character. Ctrl+S does the same from anywhere in the game.</summary>
@@ -727,8 +885,15 @@ public sealed class GameWindow : Form
     private void ShowModal(Form form)
     {
         _dialogsOpen++;
+        // The game stands still while a window is open: the clock, the ambient messages and every sound wait.
+        bool pausedHere = !_paused;
+        if (pausedHere) _audio.Pause();
         try { form.ShowDialog(this); }
-        finally { _dialogsOpen--; }
+        finally
+        {
+            _dialogsOpen--;
+            if (pausedHere && !_paused) _audio.Resume();
+        }
     }
 
     private void ShowHelpMenu()
@@ -759,8 +924,8 @@ public sealed class GameWindow : Form
             return;
         }
         _speech.Stop();
-        var text = string.Join("\n\n", items.Reverse());
-        using var window = new TextWindow("History, newest first", text);
+        using var window = new HistoryWindow(items, text => _speech.Speak(text));
+        _speech.Speak("History, newest first. Enter copies a message to the clipboard. Escape closes.");
         ShowModal(window);
         _speech.Speak("Back to the game.");
     }
@@ -903,8 +1068,14 @@ public sealed class GameWindow : Form
             else _speech.Speak(Rules.CarryingLine(_character));
             return;
         }
+        if (e.KeyCode == Keys.E && !e.Control && !e.Alt && !e.Shift && _character != null && ReferenceEquals(_screen, _hubScreen))
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            ShowEquipMenu();
+            return;
+        }
         if (!e.Control && !e.Alt && !e.Shift && _inWorld && _character != null
-            && (e.KeyCode is Keys.D or Keys.C or Keys.F or Keys.G or Keys.L))
+            && (e.KeyCode is Keys.D or Keys.C or Keys.F or Keys.G or Keys.L or Keys.Y or Keys.S))
         {
             e.Handled = e.SuppressKeyPress = true;
             _speech.Speak(e.KeyCode switch
@@ -913,6 +1084,8 @@ public sealed class GameWindow : Form
                 Keys.C => Rules.Cash(_character),
                 Keys.G => Goals.Current(_character),
                 Keys.L => Rules.LevelText(_character),
+                Keys.Y => Rules.StatsText(_character),
+                Keys.S => Rules.SkillsText(_character),
                 _ => $"You are facing {_character.Facing}.",
             });
             return;
@@ -939,6 +1112,11 @@ public sealed class GameWindow : Form
         {
             e.Handled = true;
             e.SuppressKeyPress = _creation == null || e.KeyCode == Keys.Enter || e.KeyCode == Keys.Back;
+        }
+        else if (_creation == null && e.KeyCode is Keys.Up or Keys.Down or Keys.Left or Keys.Right or Keys.Home or Keys.End or Keys.Enter or Keys.Space)
+        {
+            // The one-line box that holds the current text must not move its cursor, or a screen reader would start reading letters.
+            e.Handled = e.SuppressKeyPress = true;
         }
         base.OnKeyDown(e);
     }

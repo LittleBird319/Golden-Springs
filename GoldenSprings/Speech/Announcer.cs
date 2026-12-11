@@ -1,4 +1,5 @@
 using GoldenSprings.Audio;
+using GoldenSprings.Saving;
 
 namespace GoldenSprings.Speech;
 
@@ -10,7 +11,11 @@ public sealed class Announcer : ISpeech
 {
     private readonly ISpeech _speech;
     private readonly GameAudio _audio;
+    private readonly Settings _settings;
     private CancellationTokenSource _pending = new();
+
+    /// <summary>Raised with each full sentence the game speaks, so the window can keep the current text where a screen reader can read it.</summary>
+    public event Action<string>? Said;
 
     /// <summary>The last full sentence spoken (single letters from typing echo don't count). Ctrl+R shows it.</summary>
     public string LastSpoken { get; private set; } = "";
@@ -25,6 +30,7 @@ public sealed class Announcer : ISpeech
     {
         if (text.Length <= 1) return;
         LastSpoken = text;
+        Said?.Invoke(text);
         if (_history.Count > 0 && _history[^1] == text) return;
         _history.Add(text);
         if (_history.Count > HistoryLimit) _history.RemoveAt(0);
@@ -40,15 +46,27 @@ public sealed class Announcer : ISpeech
             SoundsThenSpeak(lead, text);
             return;
         }
-        if (text.Length > 1) LastSpoken = text;
+        if (text.Length > 1) { LastSpoken = text; Said?.Invoke(text); }
         CancelPending();
         _speech.Speak(text, true);
     }
 
-    public Announcer(ISpeech speech, GameAudio audio)
+    /// <summary>
+    /// A small ambient message. It waits its turn behind whatever is being said, goes into the history so it can be copied,
+    /// and leaves the "last said" text alone so Ctrl+R still shows what the player was working on.
+    /// </summary>
+    public void Ambient(string text)
+    {
+        if (_history.Count == 0 || _history[^1] != text) _history.Add(text);
+        if (_history.Count > HistoryLimit) _history.RemoveAt(0);
+        _speech.Speak(text, false);
+    }
+
+    public Announcer(ISpeech speech, GameAudio audio, Settings settings)
     {
         _speech = speech;
         _audio = audio;
+        _settings = settings;
     }
 
     private string[]? _leadSounds;
@@ -105,24 +123,8 @@ public sealed class Announcer : ISpeech
         return _speech.SpeakAndWaitAsync(text);
     }
 
-    /// <summary>Plays the sound, then speaks the text once the sound has finished.</summary>
-    public void SoundThenSpeak(string sound, string text)
-    {
-        Remember(text);
-        CancelPending();
-        _speech.Stop();
-        var length = _audio.Play(sound);
-        if (length == TimeSpan.Zero)
-        {
-            _speech.Speak(text);
-            return;
-        }
-        var token = _pending.Token;
-        Task.Delay(length).ContinueWith(_ =>
-        {
-            if (!token.IsCancellationRequested) _speech.Speak(text);
-        }, TaskScheduler.Default);
-    }
+    /// <summary>Plays the sound, then speaks the text once the sound has finished (or together with it, if the player chose that).</summary>
+    public void SoundThenSpeak(string sound, string text) => SoundsThenSpeak(new[] { sound }, text);
 
     /// <summary>
     /// Speaks the first words, then starts something (usually a sound) once they are said, then speaks the rest.
@@ -151,6 +153,10 @@ public sealed class Announcer : ISpeech
     }
 
     /// <summary>Plays several sounds one after another, then speaks. A newer sound or speech cancels what is left.</summary>
+    /// Plays several sounds, then speaks. The player's settings decide two things: whether speech waits for the sounds or talks
+    /// with them, and whether the sounds play one after another or layered on top of each other.
+    /// A newer sound or speech cancels what is left.
+    /// </summary>
     public void SoundsThenSpeak(string[] sounds, string text)
     {
         Remember(text);
@@ -158,6 +164,28 @@ public sealed class Announcer : ISpeech
         _speech.Stop();
         _audio.Stop();
         var token = _pending.Token;
+        bool together = _settings.SpeechWithSounds;
+        if (together) _speech.Speak(text);
+
+        if (_settings.LayerSounds)
+        {
+            var longest = TimeSpan.Zero;
+            foreach (var sound in sounds)
+            {
+                var length = _audio.PlayLayer(sound);
+                if (length > longest) longest = length;
+            }
+            if (!together)
+            {
+                if (longest == TimeSpan.Zero) _speech.Speak(text);
+                else Task.Delay(longest).ContinueWith(_ =>
+                {
+                    if (!token.IsCancellationRequested) _speech.Speak(text);
+                }, TaskScheduler.Default);
+            }
+            return;
+        }
+
         Task.Run(async () =>
         {
             try
@@ -168,7 +196,7 @@ public sealed class Announcer : ISpeech
                     var length = _audio.Play(sound);
                     if (length > TimeSpan.Zero) await Task.Delay(length, token);
                 }
-                if (!token.IsCancellationRequested) _speech.Speak(text);
+                if (!together && !token.IsCancellationRequested) _speech.Speak(text);
             }
             catch (OperationCanceledException) { /* a newer sound took over */ }
         });

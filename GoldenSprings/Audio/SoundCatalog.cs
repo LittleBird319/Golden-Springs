@@ -40,6 +40,13 @@ public static class SoundCatalog
         new("door-close", "Door closing", "A wooden door shutting. You hear this when a door closes."),
         new("axe-hit", "Axe hit", "A sharp chop as the axe bites into wood. You hear this when your swing lands."),
         new("axe-miss", "Axe miss", "A deep whoosh of an axe swinging through the air. You hear this when your swing misses."),
+        new("tree-shudder", "Tree shudder", "A deep thud and a low wooden shiver. You hear this when a heavy blow shakes the whole tree."),
+        new("wood-groan", "Wood groaning", "A long, low groan of wood under strain. You hear this when the tree is weakening."),
+        new("chips-fly", "Chips flying", "A quick scatter of wood chips. You hear this right after the groan."),
+        new("tree-creak", "Tree creaking and leaning", "A slow creak as the trunk starts to lean. You hear this just before the tree comes down."),
+        new("tree-fall", "Tree falling", "The crash of a tree hitting the ground. Not recorded yet."),
+        new("timber-female", "Timber, woman", "A woman shouting timber. Not recorded yet."),
+        new("timber-male", "Timber, man", "A man shouting timber. Not recorded yet."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };
 }
