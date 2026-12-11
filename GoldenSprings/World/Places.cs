@@ -8,6 +8,7 @@ public sealed record Place(string Id, string Name, string Description, int WalkS
     public const string Assayer = "assayer";
     public const string GeneralStore = "general-store";
     public const string Sawmill = "sawmill";
+    public const string GoldenGoose = "golden-goose";
 
     public static readonly Place[] All =
     {
@@ -16,6 +17,7 @@ public sealed record Place(string Id, string Name, string Description, int WalkS
         new(Assayer, "Assayer's office", "Where Ezra Penny weighs your gold and pays you for it.", 150),
         new(GeneralStore, "General store", "Where Hattie Mercer sells tools, food and supplies.", 180),
         new(Sawmill, "Sawmill", "Tom Ashby's sawmill, where you sell the logs you cut and learn more about timber.", 240),
+        new(GoldenGoose, "Golden Goose", "Henrietta Pike's eating house, where you can buy a meal and hear the town gossip.", 200),
     };
 
     public static Place Get(string id) => All.First(p => p.Id == id);

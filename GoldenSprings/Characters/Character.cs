@@ -109,6 +109,9 @@ public sealed class Character
     /// <summary>Nuggets found while panning, over her whole life. Every ten raises the panning boost.</summary>
     public int PanningNuggets { get; set; }
 
+    /// <summary>Set once she has slept rough by the creek, so Hen Pike can hear about it.</summary>
+    public bool SleptRough { get; set; }
+
     /// <summary>Logs she is carrying, cut at the woodlot and sold to Tom Ashby.</summary>
     public int Logs { get; set; }
 

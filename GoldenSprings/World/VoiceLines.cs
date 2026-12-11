@@ -1,7 +1,7 @@
 namespace GoldenSprings.World;
 
 /// <summary>
-/// The lines Dusty and Tom have recordings for. When the game is about to say one of these, it plays the recording
+/// The lines Dusty, Tom and Hen have recordings for. When the game is about to say one of these, it plays the recording
 /// instead and speaks only what comes after it. See docs/DUSTY-LINES.md and docs/TOM-LINES.md.
 /// </summary>
 public static class VoiceLines
@@ -11,6 +11,14 @@ public static class VoiceLines
     public const string DustyAxeMiss = "Whiff. Happens to the best of us. Breathe, set your feet, swing again.";
     public const string DustySawmill = "That's all I know about timber. Tom Ashby at the sawmill knows the rest, and he'll tell you slow enough to remember it.";
     public const string TomLogs = "Good timber. Sound all the way through. I'll give you a fair price, and I'll count it twice.";
+
+    public const string HenIntro = "Oh, mercy! A new face! Sit yourself down, honey. I'm Henrietta Pike, but everybody calls me Hen.";
+    public const string HenBack = "Well, look what the creek washed up! Come in, come in.";
+    public const string HenMeal = "Eat it while it's hot. And while you chew, I'll talk.";
+    public const string HenBroke = "Oh, mercy, your pockets are as empty as a Monday church. Come back when they jingle.";
+    public const string HenNugget = "I heard you pulled a nugget out of that creek! No, don't ask me who told.";
+    public const string HenRough = "Word is you slept by the creek. Honey, the frogs don't even like it out there.";
+    public const string HenEzra = "Now, I shouldn't be telling you this, but Ezra Penny weighs his own breakfast. Twice!";
 
     private static readonly (string Text, string File)[] All =
     {
@@ -33,6 +41,13 @@ public static class VoiceLines
         (TomLogs, "tom-logs"),
         ("Measure twice, and then once more for luck.", "tom-luck"),
         ("Dusty tells you I'm slow, does he? That man talks more than he digs.", "tom-dusty"),
+        (HenIntro, "hen-intro"),
+        (HenBack, "hen-back"),
+        (HenMeal, "hen-meal"),
+        (HenBroke, "hen-broke"),
+        (HenNugget, "hen-nugget"),
+        (HenRough, "hen-rough"),
+        (HenEzra, "hen-ezra"),
     };
 
     /// <summary>The sound file for a recorded line, or null if there is none.</summary>

@@ -1,6 +1,7 @@
 WHAT'S NEW
 
 VERSION 0.19.0
+The Golden Goose is open. Meet Hen Pike, buy a meal and hear the gossip. Ask Dusty where to find it.
 Your pokes now say what is in them: nuggets, flakes and grains of fine dust, and the total. A nugget is 12 grains or more, a flake is 3 to 11, and fine dust comes 1 or 2 grains at a time. Finds are described the same way. The small poke and the roomier poke are both listed and carried together.
 After four empty pans in a row the next pan always holds gold.
 The shovel works with the pan. Press E in town to choose the tool in your hands: pan, shovel, axe or pick. What you hold decides the work offered.

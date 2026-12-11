@@ -348,6 +348,7 @@ public sealed class GameWindow : Form
         items.Add(("Sleep rough by the creek, free", () =>
         {
             c.SleepPlace = "rough";
+            c.SleptRough = true;
             SaveStore.Save(c);
             BeginSleepScene(Rules.RoughWarning);
         }));
@@ -422,6 +423,8 @@ public sealed class GameWindow : Form
             items.Add(($"Sell your logs to Tom Ashby at the sawmill, {Say.Count(c.Logs, "log")}", SellLogs));
         if (c.Knows(Place.BoardingHouse))
             items.Add(($"Eat a plain meal at the boarding house, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal));
+        if (c.Knows(Place.GoldenGoose))
+            items.Add(("Visit the Golden Goose", EnterGoose));
         if (c.Provisions > 0)
             items.Add(($"Eat bread and bacon from your pack, {c.Provisions} left", EatProvisions));
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
@@ -766,6 +769,59 @@ public sealed class GameWindow : Form
         _speech.LeadWith("drink");
         SaveStore.Save(c);
         ShowGameMenu("You kneel at the creek and drink the cold water. You are not thirsty");
+    }
+
+    // ---- The Golden Goose
+
+    private void EnterGoose()
+    {
+        var c = _character!;
+        _speech.LeadWith("door-open", "goose-honk");
+        var text = Goose.Welcome(c);
+        SaveStore.Save(c);
+        ShowGoose(PlayVoice(text));
+    }
+
+    private void ShowGoose(string message)
+    {
+        _inTown = false;
+        _storeScreen = null;
+        _audio.PlayBackground("store-fire");
+        var c = _character!;
+        void Leave()
+        {
+            _speech.LeadWith("door-close");
+            ShowGameMenu("You step back out under the golden goose");
+        }
+        var items = new List<(string, Action)>
+        {
+            ($"Buy a meal, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatAtGoose),
+            ("Hear the gossip", () =>
+            {
+                var said = Goose.Gossip(c);
+                SaveStore.Save(c);
+                ShowGoose(PlayVoice(said));
+            }),
+            ("Leave the Golden Goose", Leave),
+        };
+        var prompt = message.Length > 0 ? message : "At the Golden Goose";
+        Go(new MenuScreen(_speech, $"{prompt} You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));
+    }
+
+    private void EatAtGoose()
+    {
+        var c = _character!;
+        if (c.MoneyCents < Rules.MealCents)
+        {
+            ShowGoose(PlayVoice(VoiceLines.HenBroke));
+            return;
+        }
+        c.MoneyCents -= Rules.MealCents;
+        c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
+        c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
+        _speech.LeadWith("eat");
+        SaveStore.Save(c);
+        ShowGoose(PlayVoice($"{VoiceLines.HenMeal} You eat a hot meal and feel better. You are {Rules.HungerWord(c.Hunger)}."));
     }
 
     private void SellGold()

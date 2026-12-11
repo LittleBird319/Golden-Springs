@@ -47,6 +47,7 @@ public static class SoundCatalog
         new("tree-fall", "Tree falling", "The crash of a tree hitting the ground. Not recorded yet."),
         new("timber-female", "Timber, woman", "A woman shouting timber. Not recorded yet."),
         new("timber-male", "Timber, man", "A man shouting timber. Not recorded yet."),
+        new("goose-honk", "Goose honk", "A goose honking as you open the door of the Golden Goose. Not recorded yet."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };
 }
