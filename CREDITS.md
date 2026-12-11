@@ -22,6 +22,7 @@
 
 - dusty-*.mp3: Dusty's lines, made with Eleven Labs speech using the voice "Dusty Gray", designed for this game (see docs/DUSTY-LINES.md).
 - hen-*.mp3: Hen Pike's lines, made with Eleven Labs speech using the library voice "CiCi - Sweet, Loving and Accepting" (see docs/HEN-LINES.md). Check the voice's licence before any release.
+- goose-honk.wav: cut from "Canada Geese Honks" by Kinoton, freesound.org/s/423346, Creative Commons 0.
 
 - tree-creak.wav, wood-groan.wav, chips-fly.wav and tree-shudder.wav: Kenney "RPG Audio" (creak1, creak3, chop, creak2), CC0, kenney.nl, slowed, lowered and filtered.
 - The crickets under snore-female.wav and snore-male.wav were mixed in louder, using the cricket clip made earlier with Eleven Labs sound effects.
