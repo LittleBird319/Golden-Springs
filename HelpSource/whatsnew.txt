@@ -1,5 +1,14 @@
 WHAT'S NEW
 
+VERSION 0.23.0
+The town is walked now. There is no town menu: walk to a place and press Enter, or press M, choose a place and press Enter to walk there. Escape on the street opens the game menu.
+The boarding house is farther from the creek. The rock face, your cabin site and the woodlot are places on the street now.
+Resting is quicker. Sit in the shade, and every second you grow one step fresher.
+Coffee: 5 cents at the boarding house, and a better cup for 10 cents at the Golden Goose.
+Woodcutting and mining now count points and levels, and tell you when you go up. Each tree gives two logs.
+Ten trees or ten gold strikes add 5 percent to that work. At 25 percent, press A to chop or mine on your own.
+You can raise a cabin at panning level 4 and build yourself a bed.
+
 VERSION 0.22.0
 Your character has a new cheer, says "Aw, shoot" instead of sighing over an empty pan, and shouts "Timber!" when a tree falls, all in the same voice. You now hear the tree crash down, too.
 You can walk around town. Choose "Walk around town" in the town menu, then find doors along Main Street and press Enter to go in. The town menu still works as before.

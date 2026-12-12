@@ -13,6 +13,10 @@ many dollars out west).
 | Plain meal at the boarding house | 12 cents | Boarding with meals ran about $1.25 to $2.25 a week (21 meals) in the 1840s, so 6 to 11 cents a meal, plus a little extra for a single meal. |
 | Hearty meal at the Golden Goose | 15 cents | A game price: a little more than the boarding house, for a bigger meal. |
 | Water from the creek | Free | |
+| Cup of coffee at the boarding house | 5 cents | Ordinary eating houses charged about a nickel a cup from the mid-1800s to the 1890s. |
+| Cup of coffee at the Golden Goose | 10 cents | Higher-class places charged about a dime. |
+| Cabin | 40 logs and $3 nails | An 18 by 16 foot log house took 70 to 80 logs, so 40 is a small one-room cabin. The nail price is a game price. |
+| Bed she builds | 3 logs | A one-post bed fixed into the cabin walls, with split slats and a straw tick, as in frontier cabins. |
 | Day's earnings from panning | About $1 | Common laborers earned 50 cents to $1 a day, and skilled trades $1 to $2. Panning pays like good day labor, with luck on top. |
 
 | Tin gold pan (Hattie's) | 20 cents | Pre-1849 price of a tin pan. |
@@ -33,6 +37,9 @@ many dollars out west).
 
 ## Sources
 
+- Restaurant-ing through history, When coffee was king: restaurant-ingthroughhistory.com/2016/02/21/when-coffee-was-king
+- Theclio, log house construction: theclio.com/entry/23336/tour/7
+- Farm and Dairy, one-post cabin beds: farmanddairy.com/?p=521138
 - Garrett Collection, History of United States Coinage, chapter 11 (gold dust at $16 in San Francisco, $18 or more in the East, September 1848): pcgs.com/books/garret/chapter11
 - University of Missouri library guide, Prices and Wages 1840-1849: libraryguides.missouri.edu/pricesandwages/1840-1849
 - Old Stone Fort wage data, 18th and 19th century wages: theoldstonefort.org

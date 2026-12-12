@@ -13,6 +13,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
     private readonly Random _rng = new();
     private int _swingsLeft;
     private int _total;
+    private int _points;
     private readonly Rules.Haul _haul = new();
     private string _lastText = "";
 
@@ -30,65 +31,97 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         _swingsLeft = _character.SessionMineSwingsLeft > 0 ? _character.SessionMineSwingsLeft : Rules.SwingsPerSession(_character);
         _speech.SetScenePan(0f);
         _speech.PlayBackground("rockface");
-        _lastText = $"You climb to the rock face and set your feet. You have strength for {Say.Count(_swingsLeft, "swing")}. Press Enter to swing the pick, or Escape to stop.";
+        _lastText = $"You climb to the rock face and set your feet. You have strength for {Say.Count(_swingsLeft, "swing")}. Press Enter to swing the pick, or Escape to stop." +
+                    (Rules.AutoMineUnlocked(_character) ? " Press A to do all your swings at once." : "");
         _speech.Speak(_lastText);
     }
 
     public bool HandleKey(Keys key, Keys modifiers)
     {
         if (key == Keys.Enter) { Swing(); return true; }
+        if (key == Keys.A && Rules.AutoMineUnlocked(_character)) { AutoMine(); return true; }
         if (key == Keys.Escape) { Finish(alreadyHeard: true); return true; }
         return false;
     }
 
     private void Swing()
     {
-        _swingsLeft--;
-        Rules.TireSwing(_character);
-        string sound;
-        string text;
-        if (_rng.Next(100) < Rules.SwingChance(_character))
+        int level = Rules.MiningSkillLevel(_character);
+        var (sound, text) = Strike();
+        var sounds = new List<string> { sound };
+        if (Rules.MiningSkillLevel(_character) > level)
         {
-            int grains = Rules.SwingGrains(_character, _rng);
-            int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(_character) - _total));
-            _total += kept;
-            _haul.Add(kept);
-            Rules.AddEffort(_character, 2, 2);
-            sound = "find-nugget";
-            text = $"The rock splits and gold shows in the seam. You pry loose {(Rules.KindOfFind(grains) == "nugget" ? $"a nugget of {Say.Count(grains, "grain")}" : Rules.SpokenGold(grains))}.";
-            if (kept < grains) text += kept == 0 ? " Your poke is full, so the rest stays in the rock." : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)}.";
+            text += $" You reach mining level {Rules.MiningSkillLevel(_character)}.";
+            sounds.Add("goal-chime");
         }
-        else
-        {
-            sound = "find-sand";
-            text = "The pick rings off plain rock. Nothing here.";
-        }
-        if (_swingsLeft <= 0 || Rules.PokeRoom(_character) - _total <= 0)
+        if (Done)
         {
             _lastText = text;
-            _speech.LeadWith(sound);
+            _speech.LeadWith(sounds.ToArray());
             Finish(alreadyHeard: false);
             return;
         }
         _lastText = $"{text} {Say.Count(_swingsLeft, "swing")} left.";
-        _speech.SoundsThenSpeak(new[] { sound }, _lastText);
+        _speech.SoundsThenSpeak(sounds.ToArray(), _lastText);
+    }
+
+    private bool Done => _swingsLeft <= 0 || Rules.PokeRoom(_character) - _total <= 0;
+
+    /// <summary>All her remaining swings at once, told as one short report.</summary>
+    private void AutoMine()
+    {
+        int strikes = _character.GoldStrikes, total = _total, points = _points, level = Rules.MiningSkillLevel(_character);
+        while (!Done) Strike();
+        _lastText = $"Your practiced arms work on their own. You strike gold {Say.Count(_character.GoldStrikes - strikes, "time")}, " +
+                    $"take {Rules.SpokenGold(_total - total)}, and earn {Say.Count(_points - points, "point")}.";
+        if (Rules.MiningSkillLevel(_character) > level) _lastText += $" You reach mining level {Rules.MiningSkillLevel(_character)}.";
+        _speech.LeadWith("find-nugget");
+        Finish(alreadyHeard: false);
+    }
+
+    private (string Sound, string Text) Strike()
+    {
+        _swingsLeft--;
+        Rules.TireSwing(_character);
+        if (_rng.Next(100) >= Rules.SwingChance(_character))
+        {
+            Gain(1);
+            return ("find-sand", "The pick rings off plain rock. Nothing here.");
+        }
+        int grains = Rules.SwingGrains(_character, _rng);
+        int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(_character) - _total));
+        _total += kept;
+        _haul.Add(kept);
+        Rules.AddEffort(_character, 2, 2);
+        Gain(2);
+        _character.GoldStrikes++;
+        var text = $"The rock splits and gold shows in the seam. You pry loose {(Rules.KindOfFind(grains) == "nugget" ? $"a nugget of {Say.Count(grains, "grain")}" : Rules.SpokenGold(grains))}.";
+        if (kept < grains) text += kept == 0 ? " Your poke is full, so the rest stays in the rock." : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)}.";
+        return ("find-nugget", text + Rules.SkillBoostNews(_character.GoldStrikes, "gold strike", "auto mine"));
+    }
+
+    private void Gain(int points)
+    {
+        _character.MiningPoints += points;
+        _points += points;
     }
 
     private void Finish(bool alreadyHeard)
     {
         _haul.ApplyTo(_character);
         var lead = alreadyHeard ? "" : _lastText + " ";
+        var earned = $" You earned {Say.Count(_points, "mining point")}.";
         if (_swingsLeft > 0)
         {
             _character.SessionMineSwingsLeft = _swingsLeft;
             var so = _total > 0 ? $"So far you took {Rules.SpokenGold(_total)} from the rock." : "So far you took no gold from the rock.";
-            _onDone($"{lead}You come down from the rock face. {so} You still have strength for {Say.Count(_swingsLeft, "more swing")} before the day moves on.");
+            _onDone($"{lead}You come down from the rock face. {so}{earned} You still have strength for {Say.Count(_swingsLeft, "more swing")} before the day moves on.");
             return;
         }
         _character.SessionMineSwingsLeft = 0;
         var notes = Rules.EndSession(_character, _total > 0);
         var summary = $"{lead}You come down from the rock face. " +
-                      (_total > 0 ? $"This session you took {Rules.SpokenGold(_total)} from the rock." : "This session you took no gold from the rock.");
+                      (_total > 0 ? $"This session you took {Rules.SpokenGold(_total)} from the rock." : "This session you took no gold from the rock.") + earned;
         if (notes.Length > 0) summary += " " + notes;
         _onDone(summary);
     }

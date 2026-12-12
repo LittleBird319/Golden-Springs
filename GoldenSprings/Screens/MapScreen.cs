@@ -4,30 +4,39 @@ using GoldenSprings.World;
 
 namespace GoldenSprings.Screens;
 
-/// <summary>The places Becky knows about, nearest first. Up and Down to browse, Enter to hear more, Escape to go back.</summary>
+/// <summary>The places Becky knows about, nearest first. Up and Down to browse, Enter to walk there, Escape to go back.</summary>
 public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
 {
     private readonly ISpeech _speech;
     private readonly List<Place> _places;
     private readonly Action _onBack;
+    private readonly Action<Street.Spot> _onGo;
+    private readonly int _x, _y;
     private int _index;
 
-    public MapScreen(ISpeech speech, Character character, Action onBack)
+    public MapScreen(ISpeech speech, Character character, Action<Street.Spot> onGo, Action onBack)
     {
         _speech = speech;
         _onBack = onBack;
-        _places = Place.All.Where(p => character.Knows(p.Id)).OrderBy(p => p.WalkSeconds).ToList();
+        _onGo = onGo;
+        _x = character.StreetX;
+        _y = character.StreetY;
+        _places = Place.All.Where(p => character.Knows(p.Id)).OrderBy(Steps).ToList();
     }
 
+    private int Steps(Place p) => Street.StepsTo(_x, _y, Street.At(p.Id));
+
+    private string Distance(Place p) => Steps(p) == 0 ? "right here" : $"{Say.Count(Steps(p), "step")} away";
+
     public string? ReadableText =>
-        "Places you know\n\n" + string.Join("\n", _places.Select(p => $"{p.Name}, {p.SpokenDistance}. {p.Description}"));
+        "Places you know\n\n" + string.Join("\n", _places.Select(p => $"{p.Name}, {Distance(p)}. {p.Description}"));
 
     public bool HasItemFor(Keys key) => ListNavigator.StartsAny(key, _places.Select(p => p.Name));
 
     public void Enter()
     {
         _index = 0;
-        _speech.Speak($"Places you know, nearest first. Use Up and Down, Home and End, or the first letter. Escape goes back. {Describe()}");
+        _speech.Speak($"Places you know, nearest first. Use Up and Down, Home and End, or the first letter. Enter walks you there. Escape goes back. {Describe()}");
     }
 
     public bool HandleKey(Keys key, Keys modifiers)
@@ -42,7 +51,7 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
         switch (key)
         {
             case Keys.Enter:
-                _speech.Speak(_places[_index].Description);
+                _onGo(Street.At(_places[_index].Id));
                 return true;
             case Keys.Escape:
                 _onBack();
@@ -52,5 +61,5 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
     }
 
     private string Describe() =>
-        $"{_places[_index].Name}, {_places[_index].SpokenDistance}, {_index + 1} of {_places.Count}";
+        $"{_places[_index].Name}, {Distance(_places[_index])}, {_index + 1} of {_places.Count}";
 }

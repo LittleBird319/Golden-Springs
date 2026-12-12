@@ -14,12 +14,13 @@ public static class Rules
     public const int HungerPerDayPart = 15;
     public const int ThirstPerDayPart = 20;
     public const int HungerPerNight = 20;
-    public const int RestRelief = 30;
+    public const int RestStep = 20;
     public const int MealFatigueRelief = 20;
     public const int ProvisionFatigueRelief = 10;
     public const int DrinkFatigueRelief = 5;
     public const int MaxStat = 20;
     public const int BedCents = 50;
+    public const int BunkEffortPercent = 125;
     /// <summary>Overnight stat effort kept, in percent of the day's effort: a bed gives one and a half times as much, a night soaked by a flood gives half.</summary>
     public const int BedEffortPercent = 150, FloodEffortPercent = 50;
     public const int FloodChancePercent = 10;
@@ -132,13 +133,33 @@ public static class Rules
     public const int PointsPerWoodLevel = 25;
 
     public static int WoodcuttingLevel(Character c) => 1 + c.WoodcuttingPoints / PointsPerWoodLevel;
+    public const int PointsPerMineLevel = 25;
+    public static int MiningSkillLevel(Character c) => 1 + c.MiningPoints / PointsPerMineLevel;
+    public const int LogsPerTree = 2;
+    public const int PerBoost = 10;
+
+    private static int Steps(int count) => Math.Min(MaxBoostSteps, count / PerBoost);
+    public static int WoodBoost(Character c) => 5 * Steps(c.TreesFelled);
+    public static int MineBoost(Character c) => 5 * Steps(c.GoldStrikes);
+    public static bool AutoChopUnlocked(Character c) => Steps(c.TreesFelled) >= MaxBoostSteps;
+    public static bool AutoMineUnlocked(Character c) => Steps(c.GoldStrikes) >= MaxBoostSteps;
+
+    /// <summary>What a new tree or gold strike says when it moves a boost up, or "".</summary>
+    public static string SkillBoostNews(int count, string thing, string auto)
+    {
+        if (count == 0 || count % PerBoost != 0 || count / PerBoost > MaxBoostSteps) return "";
+        int percent = 5 * (count / PerBoost);
+        return percent >= 25
+            ? $" That is {Say.Count(count, thing)}. Your boost has reached 25 percent, and you have unlocked {auto}. Press A to do all your remaining swings at once."
+            : $" That is {Say.Count(count, thing)}. Your boost is now {percent} percent.";
+    }
 
     /// <summary>How many axe blows a tree takes before it falls. Better woodcutters need fewer.</summary>
     public static int HitsPerTree(Character c) => Math.Max(3, 6 - (WoodcuttingLevel(c) - 1) / 2);
 
     public static int ChopSwingsPerSession(Character c) => 8 + Effective(c).Endurance / 2 + (Gear.Has(c, Gear.Boots) ? 1 : 0);
 
-    public static int ChopChance(Character c) => Math.Clamp(40 + 3 * Effective(c).Strength + 3 * (WoodcuttingLevel(c) - 1), 25, 92);
+    public static int ChopChance(Character c) => Math.Clamp((40 + 3 * Effective(c).Strength + 3 * (WoodcuttingLevel(c) - 1)) * (100 + WoodBoost(c)) / 100, 25, 95);
 
     public static string[] Directions = { "north", "east", "south", "west" };
 
@@ -152,8 +173,8 @@ public static class Rules
         AddEffort(c, 1, 2);
     }
 
-    public static int SwingChance(Character c) => Math.Clamp(25 + 2 * Effective(c).Wits + (c.Stats.Values[0] - MiningStrength), 15, 80);
-    public static int SwingGrains(Character c, Random rng) => 12 + rng.Next(0, 19) + Effective(c).Strength;
+    public static int SwingChance(Character c) => Math.Clamp((25 + 2 * Effective(c).Wits + (c.Stats.Values[0] - MiningStrength) + 3 * (MiningSkillLevel(c) - 1)) * (100 + MineBoost(c)) / 100, 15, 85);
+    public static int SwingGrains(Character c, Random rng) => (12 + rng.Next(0, 19) + Effective(c).Strength + MiningSkillLevel(c) - 1) * (100 + MineBoost(c)) / 100;
 
     public const int SandPoints = 1;
     public const int FlakePoints = 2;
@@ -201,7 +222,19 @@ public static class Rules
         int level = PanningLevel(c);
         int next = PointsForLevel(level + 1);
         return $"Panning, level {level}. You have {Say.Count(c.PanningPoints, "point")}, and need {Say.Count(next - c.PanningPoints, "more point")} to reach level {level + 1}. " +
-               "A sand pan earns 1 point, a flake 2, and a nugget 5. " + BoostLine(c);
+               "A sand pan earns 1 point, a flake 2, and a nugget 5. " + BoostLine(c) + OtherLevels(c);
+    }
+
+    private static string OtherLevels(Character c)
+    {
+        var text = "";
+        if (c.Skills.Contains(WoodcuttingSkill))
+            text += $" Woodcutting, level {WoodcuttingLevel(c)}. {Say.Count(PointsPerWoodLevel - c.WoodcuttingPoints % PointsPerWoodLevel, "more point")} to the next level. " +
+                    $"You have felled {Say.Count(c.TreesFelled, "tree")}, and your boost is {WoodBoost(c)} percent.";
+        if (MiningUnlocked(c))
+            text += $" Mining, level {MiningSkillLevel(c)}. {Say.Count(PointsPerMineLevel - c.MiningPoints % PointsPerMineLevel, "more point")} to the next level. " +
+                    $"You have struck gold {Say.Count(c.GoldStrikes, "time")}, and your boost is {MineBoost(c)} percent.";
+        return text;
     }
 
     private static string BoostLine(Character c)
@@ -264,13 +297,12 @@ public static class Rules
         "You are getting better with people.",
     };
 
-    /// <summary>A short rest in the shade: she recovers a good part of her strength, at a small cost in hunger and thirst.</summary>
-    public static string Rest(Character c)
+    /// <summary>One real second in the shade takes her one step fresher: worn out, very tired, tired, a little winded, fresh.</summary>
+    public static string RestASecond(Character c)
     {
-        c.Fatigue = Math.Max(0, c.Fatigue - RestRelief);
-        c.Hunger = Math.Min(100, c.Hunger + 4);
-        c.Thirst = Math.Min(100, c.Thirst + 6);
-        return $"You sit in the shade and rest a while. You are {FatigueWord(c.Fatigue)}.";
+        c.Fatigue = c.Fatigue >= 20 ? c.Fatigue / RestStep * RestStep - 1 : 0;
+        var word = FatigueWord(c.Fatigue);
+        return char.ToUpperInvariant(word[0]) + word[1..] + ".";
     }
 
     /// <summary>
@@ -286,7 +318,7 @@ public static class Rules
         rng ??= Random.Shared;
         string place = c.SleepPlace;
         bool flooded = place == "rough" && rng.Next(100) < FloodChancePercent;
-        int percent = place == "bed" ? BedEffortPercent : flooded ? FloodEffortPercent : 100;
+        int percent = place == "bed" ? BedEffortPercent : place == "bunk" ? BunkEffortPercent : flooded ? FloodEffortPercent : 100;
         for (int i = 0; i < Stats.Count; i++)
             c.StatEffort[i] = Math.Max(0, c.StatEffort[i] + c.DayEffort[i] * (percent - 100) / 100);
         c.SleepPlace = "";
@@ -298,6 +330,7 @@ public static class Rules
         c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
         var parts = new List<string> { $"It is 6 o'clock in the morning on day {c.Day}." };
         if (place == "bed") parts.Add("You slept well in a real bed.");
+        if (place == "bunk") parts.Add("You slept well in your own cabin.");
         if (flooded) parts.Add("In the night the creek rose and soaked your blankets. You are cold and rested badly, and your body learned less from yesterday.");
         for (int i = 0; i < Stats.Count; i++)
         {
@@ -593,7 +626,7 @@ public static class Rules
         if (Reached(NoonMinute)) notes.Add("It is noon.");
         if (Reached(BedWarningMinute))
             notes.Add("It is 5 o'clock in the evening. You will need a bed by 10 tonight, or you will sleep rough by the creek." +
-                      (c.Knows(Place.BoardingHouse) ? $" A bed at Widow Bell's boarding house costs {BedCents} cents." : ""));
+                      (c.HasBunk ? " Your own bed is at your cabin." : c.Knows(Place.BoardingHouse) ? $" A bed at Widow Bell's boarding house costs {BedCents} cents." : ""));
         if (Reached(NightfallMinute)) notes.Add("Night falls.");
         if (Reached(DrowsyMinute)) notes.Add("It is 9 o'clock at night. You can hardly keep your eyes open.");
         if (hungrier && Needs(c) is { Length: > 0 } needs) notes.Add(needs);
@@ -651,9 +684,9 @@ public static class Rules
         if (BoostPercent(c) > 0) parts[0] += $", and a practice boost of {BoostPercent(c)} percent";
         if (c.Skills.Contains(WoodcuttingSkill)) parts.Add($"woodcutting is at level {WoodcuttingLevel(c)}, with {Say.Count(c.WoodcuttingPoints, "point")}");
         else if (Gear.Has(c, Gear.Axe)) parts.Add("woodcutting is not learned yet, so ask Dusty to show you how to swing your axe");
-        if (MiningUnlocked(c)) parts.Add(CanMine(c) ? "mining is open to you" : $"mining is open, but you still need a miner's pick and Strength {MiningStrength}");
+        if (MiningUnlocked(c)) parts.Add(CanMine(c) ? $"mining is at level {MiningSkillLevel(c)}, with {Say.Count(c.MiningPoints, "point")}" : $"mining is open, but you still need a miner's pick and Strength {MiningStrength}");
         else parts.Add($"mining opens at panning level {MiningLevel}");
-        return char.ToUpperInvariant(JoinList(parts)[0]) + JoinList(parts)[1..] + ". Press L for how far you are to the next panning level.";
+        return char.ToUpperInvariant(JoinList(parts)[0]) + JoinList(parts)[1..] + ". Press L for how far you are to each next level.";
     }
 
     public static List<string> StatusLines(Character c)
@@ -673,6 +706,9 @@ public static class Rules
             $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} in your pocket",
             PokeText(c),
             $"Panning level {PanningLevel(c)}",
+            c.Skills.Contains(WoodcuttingSkill) ? $"Woodcutting level {WoodcuttingLevel(c)}" : "Woodcutting not learned",
+            MiningUnlocked(c) ? $"Mining level {MiningSkillLevel(c)}" : $"Mining opens at panning level {MiningLevel}",
+            c.HasCabin ? (c.HasBunk ? "You have a cabin with a bed" : "You have a cabin, with no bed yet") : Homestead.Progress(c),
             Goals.Current(c),
         };
     }

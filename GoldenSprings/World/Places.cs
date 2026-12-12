@@ -1,6 +1,6 @@
 namespace GoldenSprings.World;
 
-/// <summary>A place in Golden Springs that Becky can learn about. Distances are walking time from the creek, until walking exists.</summary>
+/// <summary>A place in Golden Springs that Becky can learn about. Where each one stands is in Street.cs.</summary>
 public sealed record Place(string Id, string Name, string Description, int WalkSeconds)
 {
     public const string Creek = "creek";
@@ -9,6 +9,9 @@ public sealed record Place(string Id, string Name, string Description, int WalkS
     public const string GeneralStore = "general-store";
     public const string Sawmill = "sawmill";
     public const string GoldenGoose = "golden-goose";
+    public const string RockFace = "rock-face";
+    public const string Woodlot = "woodlot";
+    public const string Cabin = "cabin";
 
     public static readonly Place[] All =
     {
@@ -18,11 +21,10 @@ public sealed record Place(string Id, string Name, string Description, int WalkS
         new(GeneralStore, "General store", "Where Hattie Mercer sells tools, food and supplies.", 180),
         new(Sawmill, "Sawmill", "Tom Ashby's sawmill, where you sell the logs you cut and learn more about timber.", 240),
         new(GoldenGoose, "Golden Goose", "Henrietta Pike's eating house, where you can buy a meal and hear the town gossip.", 200),
+        new(RockFace, "Rock face", "The rock above the creek, where you work with a pick.", 30),
+        new(Woodlot, "Woodlot", "Where you chop trees.", 220),
+        new(Cabin, "Cabin site", "Your own ground, where your cabin stands or will stand.", 210),
     };
 
     public static Place Get(string id) => All.First(p => p.Id == id);
-
-    public string SpokenDistance => WalkSeconds == 0
-        ? "right here"
-        : WalkSeconds < 60 ? "less than a minute away" : $"about {Math.Max(1, (WalkSeconds + 30) / 60)} minutes away";
 }

@@ -6,7 +6,7 @@ namespace GoldenSprings.World;
 /// </summary>
 public static class Street
 {
-    public const int West = 0, East = 48, South = -2, North = 2;
+    public const int West = 0, East = 56, South = -2, North = 2;
 
     /// <summary>Something to walk up to: stand on (X, Y), face Facing, press Enter.</summary>
     public sealed record Spot(string PlaceId, string Name, int X, int Y, string Facing);
@@ -14,12 +14,22 @@ public static class Street
     public static readonly Spot[] Spots =
     {
         new(Place.Creek, "the creek", West, 0, "west"),
-        new(Place.BoardingHouse, "the boarding house", 8, North, "north"),
-        new(Place.Assayer, "the assayer's office", 16, South, "south"),
-        new(Place.GeneralStore, "the general store", 24, North, "north"),
-        new(Place.GoldenGoose, "the Golden Goose", 32, South, "south"),
+        new(Place.RockFace, "the rock face", 4, North, "north"),
+        new(Place.BoardingHouse, "the boarding house", 20, North, "north"),
+        new(Place.Assayer, "the assayer's office", 26, South, "south"),
+        new(Place.GeneralStore, "the general store", 32, North, "north"),
+        new(Place.GoldenGoose, "the Golden Goose", 38, South, "south"),
+        new(Place.Cabin, "your cabin site", 46, North, "north"),
+        new(Place.Woodlot, "the woodlot", 52, South, "south"),
         new(Place.Sawmill, "the sawmill", East, 0, "east"),
     };
+
+    public static Spot At(string placeId) => Spots.First(s => s.PlaceId == placeId);
+
+    /// <summary>Steps from where she stands to a place: along the street, then across to the door.</summary>
+    public static int StepsTo(int x, int y, Spot s) => Math.Abs(s.X - x) + (s.Facing is "north" or "south" ? Math.Abs(s.Y - y) : 0);
+
+    public static string NameFor(Characters.Character c, Spot s) => s.PlaceId == Place.Cabin && c.HasCabin ? "your cabin" : s.Name;
 
     public static readonly string[] Directions = { "north", "east", "south", "west" };
 

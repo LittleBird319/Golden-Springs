@@ -121,7 +121,7 @@ public sealed class Character
     /// <summary>Pans in a row that found nothing. A long dry spell is cut short (see Rules.DryLimit).</summary>
     public int DryPans { get; set; }
 
-    /// <summary>The tool in her hands: "pan", "shovel", "axe" or "pick". It decides which work the town menu offers.</summary>
+    /// <summary>The tool in her hands: "pan", "shovel", "axe" or "pick". Choosing work at a place takes up the right tool.</summary>
     public string Equipped { get; set; } = "pan";
 
     /// <summary>Axe blows still needed to fell the tree she started, or 0 when she has no tree under way. Kept across visits to the woodlot.</summary>
@@ -154,6 +154,28 @@ public sealed class Character
 
     /// <summary>Experience with an axe. Every few points is a level.</summary>
     public int WoodcuttingPoints { get => _woodcuttingPoints.Value; set => _woodcuttingPoints.Value = value; }
+
+    private Hidden _miningPoints, _goldStrikes, _treesFelled, _cabinLogs;
+
+    /// <summary>Experience with a pick. Every few points is a level.</summary>
+    public int MiningPoints { get => _miningPoints.Value; set => _miningPoints.Value = value; }
+
+    /// <summary>Swings that struck gold, over her whole life. Every ten raises the mining boost.</summary>
+    public int GoldStrikes { get => _goldStrikes.Value; set => _goldStrikes.Value = value; }
+
+    /// <summary>Trees she has felled. Every ten raises the woodcutting boost.</summary>
+    public int TreesFelled { get => _treesFelled.Value; set => _treesFelled.Value = value; }
+
+    /// <summary>Logs stacked at her building site.</summary>
+    public int CabinLogs { get => _cabinLogs.Value; set => _cabinLogs.Value = value; }
+
+    public bool HasCabin { get; set; }
+
+    /// <summary>The bed she built in her cabin.</summary>
+    public bool HasBunk { get; set; }
+
+    /// <summary>Set once her saved position has been moved to the longer Main Street.</summary>
+    public bool StreetMoved { get; set; }
 
     /// <summary>Set once old panning points have been converted to the current point scale.</summary>
     public bool PointsMigrated { get; set; }

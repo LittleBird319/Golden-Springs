@@ -6,7 +6,7 @@ namespace GoldenSprings.Screens;
 
 /// <summary>
 /// Walking Main Street. Up and Down step, Ctrl with them starts and stops auto walk, Shift with Left or Right side steps,
-/// Ctrl with Left or Right turns, Space says what is around, Enter goes in, Escape returns to the town menu.
+/// Ctrl with Left or Right turns, Space says what is around, Enter goes in, Escape opens the game menu.
 /// </summary>
 public sealed class WalkScreen : IScreen, IReadableScreen
 {
@@ -19,6 +19,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     private readonly Action _onRest;
     private readonly Action _onDrink;
     private readonly Action _onBack;
+    private Street.Spot? _goal;
     private readonly System.Windows.Forms.Timer _auto = new() { Interval = 550 };
     private int _autoDirection; // 1 forward, -1 backward, 0 standing
     private bool _otherFoot;
@@ -27,7 +28,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
 
     public WalkScreen(Announcer speech, Character character, string message, bool hints,
         Func<WalkScreen, bool> frozen, Action<Street.Spot> onEnter,
-        Action onRest, Action onDrink, Action onBack)
+        Action onRest, Action onDrink, Action onBack, Street.Spot? goal = null)
     {
         _speech = speech;
         _c = character;
@@ -38,10 +39,13 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         _onRest = onRest;
         _onDrink = onDrink;
         _onBack = onBack;
+        _goal = goal;
         _auto.Tick += (_, _) =>
         {
             // Pause and open windows hold her still; going anywhere else ends the walk.
-            if (!_frozen(this)) Step(_autoDirection);
+            if (_frozen(this)) return;
+            if (_goal != null) TowardGoal();
+            else Step(_autoDirection);
         };
     }
 
@@ -52,9 +56,16 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         Background();
         _arriving = true;
         var help = _hints
-            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. R rests in the shade. K kneels to drink at the creek. M opens the map. Escape returns to the town menu."
+            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. R rests. K kneels to drink at the creek. M opens the map, and Enter on a place walks you there. E changes the tool in your hands. Escape opens the game menu."
             : "";
         var lined = Street.Lined(_c.StreetX, _c.StreetY, _c.Facing);
+        if (_goal != null)
+        {
+            _autoDirection = 1;
+            _auto.Start();
+            Say($"{_message}. Walking to {Street.NameFor(_c, _goal)}.");
+            return;
+        }
         Say($"{_message}. You are on Main Street, facing {_c.Facing}. {lined}{help}");
     }
 
@@ -74,8 +85,11 @@ public sealed class WalkScreen : IScreen, IReadableScreen
                 else Say("You are not tired.");
                 return true;
             case Keys.K when !ctrl && _autoDirection == 0:
-                if (_c.StreetX <= 8) _onDrink();
+                if (_c.StreetX <= 8) { StopAuto(); _onDrink(); }
                 else Say("Walk to the creek, at the west end, to drink.");
+                return true;
+            case Keys.Up or Keys.Down when _goal != null:
+                if (ctrl) { StopAuto(); Say("You stop."); }
                 return true;
             case Keys.Up or Keys.Down:
                 int direction = key == Keys.Up ? 1 : -1;
@@ -124,6 +138,45 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     {
         _auto.Stop();
         _autoDirection = 0;
+        _goal = null;
+    }
+
+    /// <summary>A walk chosen from the map: along the street, then across to the door.</summary>
+    private void TowardGoal()
+    {
+        var goal = _goal!;
+        bool door = goal.Facing is "north" or "south";
+        if (_c.StreetX != goal.X) _c.Facing = goal.X > _c.StreetX ? "east" : "west";
+        else if (door && _c.StreetY != goal.Y) _c.Facing = goal.Y > _c.StreetY ? "north" : "south";
+        else
+        {
+            _c.Facing = goal.Facing;
+            StopAuto();
+            Arrive(goal);
+            return;
+        }
+        var (dx, dy) = Street.Delta(_c.Facing);
+        _c.StreetX += dx;
+        _c.StreetY += dy;
+        Footstep();
+    }
+
+    private void Footstep()
+    {
+        _speech.PlayEffect(_otherFoot ? "step-2" : "step-1");
+        _otherFoot = !_otherFoot;
+        Background();
+    }
+
+    private void Arrive(Street.Spot spot)
+    {
+        var found = "";
+        if (!_c.Knows(spot.PlaceId))
+        {
+            _c.KnownPlaces.Add(spot.PlaceId);
+            found = "You have found a new place. ";
+        }
+        Say($"{found}You are at {Street.NameFor(_c, spot)}. Press Enter.");
     }
 
     private void Step(int direction) => Move(direction > 0 ? _c.Facing : Street.Turn(_c.Facing, 2));
@@ -136,27 +189,19 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         {
             StopAuto();
             var at = Street.Here(_c.StreetX, _c.StreetY, way);
-            Say(at != null ? $"You are at {at.Name}." : "You can't go any farther that way.");
+            Say(at != null ? $"You are at {Street.NameFor(_c, at)}." : "You can't go any farther that way.");
             return;
         }
         _c.StreetX = x;
         _c.StreetY = y;
-        _speech.PlayEffect(_otherFoot ? "step-2" : "step-1");
-        _otherFoot = !_otherFoot;
-        Background();
+        Footstep();
 
         // Say only what is new: a door she has reached, or one that now lines up with her.
         var spot = Street.Here(x, y, _c.Facing);
         if (spot != null)
         {
             StopAuto();
-            var found = "";
-            if (!_c.Knows(spot.PlaceId))
-            {
-                _c.KnownPlaces.Add(spot.PlaceId);
-                found = "You have found a new place. ";
-            }
-            Say($"{found}You are at {spot.Name}. Press Enter.");
+            Arrive(spot);
             return;
         }
         var lined = Street.Lined(x, y, _c.Facing);

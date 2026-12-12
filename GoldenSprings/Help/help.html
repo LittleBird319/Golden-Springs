@@ -42,7 +42,8 @@ nav ul { columns: 2; }
 <li><a href="#play-what-you-carry">What You Carry</a></li>
 <li><a href="#play-woodcutting">Woodcutting</a></li>
 <li><a href="#play-mining">Mining</a></li>
-<li><a href="#play-practice-boost-and-auto-pan">Practice Boost and Auto Pan</a></li>
+<li><a href="#play-practice-boost-and-auto-work">Practice Boost and Auto Work</a></li>
+<li><a href="#play-your-cabin-and-bed">Your Cabin and Bed</a></li>
 <li><a href="#play-sleep">Sleep</a></li>
 <li><a href="#play-stats">Stats</a></li>
 <li><a href="#play-settings-worth-knowing">Settings Worth Knowing</a></li>
@@ -58,6 +59,7 @@ nav ul { columns: 2; }
 </ul></li>
 <li><a href="#whats-new">What&#x27;s new</a>
 <ul>
+<li><a href="#new-version-0-23-0">Version 0.23.0</a></li>
 <li><a href="#new-version-0-22-0">Version 0.22.0</a></li>
 <li><a href="#new-version-0-21-0">Version 0.21.0</a></li>
 <li><a href="#new-version-0-20-0">Version 0.20.0</a></li>
@@ -82,7 +84,7 @@ nav ul { columns: 2; }
 <h2 id="how-to-play">How to play and keys</h2>
 <p>Everything in the game is done with the keyboard. The game speaks through your screen reader. The window also keeps the current text in one line, so your screen reader's "say line" key reads what the game just said.</p>
 <h3 id="play-menus">Menus</h3>
-<p>Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene. In most menus, a letter that starts only one item chooses it right away. The town menu, stores and prices never do that, so a slip can't spend your money. Quit always needs Enter.</p>
+<p>Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene. In most menus, a letter that starts only one item chooses it right away. Place menus, stores and prices never do that, so a slip can't spend your money. Quit always needs Enter.</p>
 <h3 id="play-keys-that-work-anywhere-in-the-game">Keys That Work Anywhere in the Game</h3>
 <ul>
 <li><kbd>F1</kbd>: the help menu. F2: how to play and keys. F3: the read me. F4: what's new. Each opens this help page in your web browser, at its own heading.</li>
@@ -100,18 +102,18 @@ nav ul { columns: 2; }
 </ul>
 <h3 id="play-keys-in-the-world">Keys in the World</h3>
 <ul>
-<li>In a menu or list, a letter goes to the next item that starts with it. If no item starts with that letter, the key does its job below. Shift with the letter always does its job, in a menu or out of it. For example, S in town moves through the items that start with S, and Shift+S reads your skills.</li>
+<li>In a menu or list, a letter goes to the next item that starts with it. If no item starts with that letter, the key does its job below. Shift with the letter always does its job, in a menu or out of it. For example, S in a menu moves through the items that start with S, and Shift+S reads your skills.</li>
 <li><kbd>D</kbd>: the date and time of day, including "night" once night has fallen.</li>
 <li><kbd>C</kbd>: your cash, and what your pokes hold.</li>
 <li><kbd>I</kbd>: a short line of what you carry. Ctrl+I: a list of each thing with its weight.</li>
 <li><kbd>Y</kbd>: your stats: Strength, Endurance, Wits and Charm, and what hunger, thirst or tiredness has taken off.</li>
 <li><kbd>S</kbd>: your skills: panning, woodcutting and mining, with levels.</li>
-<li><kbd>L</kbd>: your panning level, points, and how many more you need for the next level.</li>
+<li><kbd>L</kbd>: your panning, woodcutting and mining levels, and how many points you need for the next one.</li>
 <li><kbd>H</kbd>: how you feel: hunger, thirst, tiredness, and what they cost you.</li>
 <li><kbd>G</kbd>: your current goal.</li>
 <li><kbd>F</kbd>: the direction you are facing.</li>
 <li><kbd>M</kbd>: the places you know about, nearest first.</li>
-<li><kbd>E</kbd>: in the town menu, choose the tool in your hands.</li>
+<li><kbd>E</kbd>: on the street, choose the tool in your hands.</li>
 </ul>
 <h3 id="play-sound-keys">Sound Keys</h3>
 <ul>
@@ -122,41 +124,48 @@ nav ul { columns: 2; }
 <p>You wake at 6 in the morning and must be in bed by 10 at night. That is about fifteen real minutes. The clock runs while you walk and work. It stops in menus, while the game is paused and while a window is open. Press D to hear the date and time. The game tells you when it is noon. At 5 in the evening it warns you to find a bed, about five real minutes before bedtime. Night falls at 7, and at 9 you are told you can hardly keep your eyes open.</p>
 <h3 id="play-walking">Walking</h3>
 <ul>
-<li>In town, choose "Walk around town." One step is one yard.</li>
+<li>There is no town menu. You walk to a place and press Enter, and what you can do there is in that place's list. One step is one yard.</li>
 <li><kbd>Up and Down</kbd>: step forward or back.</li>
 <li><kbd>Ctrl+Up and Ctrl+Down</kbd>: start or stop auto walk. It also stops at the end of the street or at a door ahead.</li>
 <li><kbd>Shift+Left and Shift+Right</kbd>: side step.</li>
 <li><kbd>Ctrl+Left and Ctrl+Right</kbd>: turn. The new direction is spoken.</li>
 <li><kbd>Space</kbd>: what is around you.</li>
 <li><kbd>Enter</kbd>: go in, when you are at a door and facing it.</li>
-<li><kbd>R</kbd>: rest in the shade, when you are tired.</li>
+<li><kbd>R</kbd>: rest, when you are tired.</li>
 <li><kbd>K</kbd>: kneel and drink, at the creek end of the street.</li>
-<li><kbd>M</kbd>: places you know.</li>
-<li><kbd>Escape</kbd>: back to the town menu.</li>
-<li>Main Street runs from the creek at the west end to the sawmill at the east end. Doors are on the north and south sides. As you pass one, you hear which side it is on and how many steps away. Turn to face it and walk up to it. You can hear the creek when you are near the west end.</li>
+<li><kbd>M</kbd>: places you know, nearest first. Press Enter on one and you walk there, with footsteps. Press Ctrl+Up to stop on the way.</li>
+<li><kbd>E</kbd>: choose the tool in your hands.</li>
+<li><kbd>Escape</kbd>: the game menu, with food from your pack, resting, places, tools, review, save and the main menu.</li>
+<li>Main Street runs from the creek at the west end to the sawmill at the east end. From west to east you pass the rock face, the boarding house, the assayer's office, the general store, the Golden Goose, your cabin site and the woodlot. Doors are on the north and south sides. As you pass one, you hear which side it is on and how many steps away. You can hear the creek when you are near the west end.</li>
 </ul>
 <h3 id="play-your-tools-the-e-key">Your Tools: the E Key</h3>
-<p>What you hold decides the work the town menu offers. Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. In town, press E (or choose "Change the tool in your hands") and pick one. Buying a tool does not put it in your hands.</p>
+<p>Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. Press E on the street to change tools. When you choose to chop or mine at a place, you take up the right tool by yourself. Buying a tool does not put it in your hands.</p>
 <h3 id="play-panning">Panning</h3>
-<p>In town, choose "Work the creek, panning for gold" with the pan or shovel in your hands. Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. The day moves on while you pan. See TIME. If you press Escape to climb out early, you keep the pans you have strength for.</p>
+<p>Walk to the creek, press Enter, and choose "Pan for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. The day moves on while you pan. See TIME. If you press Escape to climb out early, you keep the pans you have strength for.</p>
 <h3 id="play-what-your-pokes-hold">What Your Pokes Hold</h3>
 <p>Gold is counted in grains. A nugget is 12 grains or more, a flake is 3 to 11 grains, and fine dust is found 1 or 2 grains at a time. Your pokes say what is in them, for example "1 nugget, 2 flakes and 3 grains of fine dust, 41 grains in all". The small leather poke holds 100 grains. The roomier poke from the general store is holds 200 grains and is carried along with it, so together they hold 300. Sell your gold before they fill. Gold that does not fit stays in the creek, up to 300 grains. When you have room, choose "Gather the gold you left in the creek." That takes no pan, no time and no strength.</p>
 <h3 id="play-selling-buying-and-haggling">Selling, Buying and Haggling</h3>
 <p>Sell gold to Ezra Penny at the assayer's office and logs to Tom Ashby at the sawmill. Buy tools, and bread and bacon, from Hattie Mercer at the general store. Each of them names a price, and you can take it, haggle, or walk away. Charm and Wits help you haggle. A good try moves the price your way. Two failed tries and that person is done talking price for the visit. Nothing is ever lost by haggling.</p>
 <h3 id="play-eating-drinking-and-resting">Eating, Drinking and Resting</h3>
-<p>Eat a plain meal at Widow Bell's boarding house, or eat bread and bacon from your pack. Drink from the creek for free. In town, "Sit in the shade and rest a while" gives back some strength at a small cost in hunger and thirst, and no time of day. Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Nothing stops you from working, so you decide when to rest.</p>
+<ul>
+<li>Eat a plain meal at Widow Bell's boarding house, or eat bread and bacon from your pack. Drink from the creek for free. Coffee quenches thirst and takes away tiredness: a cup costs 5 cents at the boarding house, and the better cup at the Golden Goose costs 10 cents and does more.</li>
+<li>To rest, press R on the street and sit in the shade. Every second takes you one step fresher: worn out, very tired, tired, a little winded, fresh. You get up by yourself when you are fresh, or press Escape or Enter sooner. The clock keeps running while you sit.</li>
+<li>Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Nothing stops you from working, so you decide when to rest.</li>
+</ul>
 <h3 id="play-the-golden-goose">The Golden Goose</h3>
-<p>After Dusty has told you about the general store, talk to him again to hear about the Golden Goose. Choose "Visit the Golden Goose" in town. You can buy a meal from Hen Pike, which costs 15 cents and eases more hunger than the 12 cent meal at the boarding house, or hear the gossip, including what she has heard about you. Press Escape to leave.</p>
+<p>After Dusty has told you about the general store, talk to him again to hear about the Golden Goose. Walk to its door and press Enter. You can drink coffee, buy a meal from Hen Pike, which costs 15 cents and eases more hunger than the 12 cent meal at the boarding house, or hear the gossip, including what she has heard about you. Press Escape to leave.</p>
 <h3 id="play-what-you-carry">What You Carry</h3>
 <p>You can carry 30 pounds plus 2 for each point of Strength. Boots and clothes are worn, so they do not count. Gold dust weighs almost nothing: 7,000 grains make one pound.</p>
 <h3 id="play-woodcutting">Woodcutting</h3>
-<p>Buy a felling axe from Hattie Mercer for 2 dollars and take it in hand with E. Ask Dusty to show you how to swing it. Then choose "Chop wood at the woodlot." Press Enter to swing. The sound tells you how the tree is doing: a shudder, a groan with flying chips, then a creak as it leans, and the shout of Timber as it falls. If you run out of strength before it falls, the tree stays as you left it and you can go back to it. Pressing Escape with swings left does not move the day on. A log weighs 8 pounds. If you cannot carry a log, it lies where it fell. When you come back you pick it up, though now and then someone else has taken it first. Tom Ashby pays 20 cents a log. In Settings you can turn off character voices, and your screen reader will speak Dusty's and Tom's words instead.</p>
+<p>Buy a felling axe from Hattie Mercer for 2 dollars and take it in hand with E. Ask Dusty to show you how to swing it. Then walk to the woodlot, press Enter, and choose "Chop wood." Press Enter to swing. The sound tells you how the tree is doing: a shudder, a groan with flying chips, then a creak as it leans, and the shout of Timber as it falls. If you run out of strength before it falls, the tree stays as you left it and you can go back to it. Pressing Escape with swings left does not move the day on. Every tree gives two logs, and a log weighs 8 pounds. Each hit earns a point and each felled tree 3 more. Every 25 points is a woodcutting level, which helps your swings bite. If you cannot carry a log, it lies where it fell. When you come back you pick it up, though now and then someone else has taken it first. Tom Ashby pays 20 cents a log, or you can stack them at your cabin site. In Settings you can turn off character voices, and your screen reader will speak Dusty's and Tom's words instead.</p>
 <h3 id="play-mining">Mining</h3>
-<p>At panning level 5 the rock face opens up. You need a miner's pick from Hattie Mercer for 4 dollars and Strength 8. Take the pick in hand with E, then choose "Work the rock face with a pick." Each swing tires you twice as much as a pan, but a find is bigger.</p>
-<h3 id="play-practice-boost-and-auto-pan">Practice Boost and Auto Pan</h3>
-<p>Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. It raises your points, your chance of finding gold and the size of your finds. At the limit, auto pan unlocks: while panning, press A and you pan all your remaining pans at once.</p>
+<p>At panning level 5 the rock face opens up. You need a miner's pick from Hattie Mercer for 4 dollars and Strength 8. Walk to the rock face, press Enter, and choose to work it. Each swing tires you twice as much as a pan, but a find is bigger. A swing on plain rock earns 1 point and a gold strike 2. Every 25 points is a mining level, which makes strikes likelier and bigger.</p>
+<h3 id="play-practice-boost-and-auto-work">Practice Boost and Auto Work</h3>
+<p>Every ten nuggets you find adds 5 percent to your panning, every ten trees you fell adds 5 percent to your woodcutting, and every ten gold strikes adds 5 percent to your mining, each up to 25 percent. At 25 percent the auto feature for that work unlocks: press A and you do all your remaining pans or swings at once.</p>
+<h3 id="play-your-cabin-and-bed">Your Cabin and Bed</h3>
+<p>At panning level 4 you can raise a cabin. Carry logs to your cabin site and stack them there. When 40 logs are stacked and you have 3 dollars for nails, choose to raise the cabin. It takes eight hours, so start before 1 in the afternoon. With a cabin, stack 3 more logs and build a bed. Sleeping in your own bed is free, and you grow one and a quarter times as much overnight.</p>
 <h3 id="play-sleep">Sleep</h3>
-<p>From 5 in the evening you can go to bed. A bed at Widow Bell's boarding house costs 50 cents and makes you grow one and a half times as much overnight: walk to her door, or choose it from the town menu. You can also choose to sleep rough by the creek. If you have not gone to bed by 10, you sleep rough by the creek automatically. That is free and never costs you stats, but you rest less well, and now and then the creek rises in the night and halves your growth. A snore and crickets play for about half a minute, then a rooster and birds wake you at 6. Press P to pause the scene. Press Escape to skip it. Skipping costs nothing, and your stats still rise.</p>
+<p>From 5 in the evening you can go to bed. A bed at Widow Bell's boarding house costs 50 cents and makes you grow one and a half times as much overnight: walk to her door and press Enter. You can also choose to sleep rough by the creek. If you have not gone to bed by 10, you sleep rough by the creek automatically. That is free and never costs you stats, but you rest less well, and now and then the creek rises in the night and halves your growth. A snore and crickets play for about half a minute, then a rooster and birds wake you at 6. Press P to pause the scene. Press Escape to skip it. Skipping costs nothing, and your stats still rise.</p>
 <h3 id="play-stats">Stats</h3>
 <p>Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you better prices. Stats rise through what you do. Panning builds Strength and Endurance, reading the sand and learning build Wits, and dealing with people builds Charm. Each morning you hear how you are growing, and when a stat rises by a point. Each point takes longer than the one before.</p>
 <h3 id="play-settings-worth-knowing">Settings Worth Knowing</h3>
@@ -182,6 +191,16 @@ nav ul { columns: 2; }
 <h3 id="readme-historical-note">Historical Note</h3>
 <p>Prices and wages in the game are based on 1848 records. The town of Golden Springs and the people in it are made up.</p>
 <h2 id="whats-new">What&#x27;s new</h2>
+<h3 id="new-version-0-23-0">Version 0.23.0</h3>
+<ul>
+<li>The town is walked now. There is no town menu: walk to a place and press Enter, or press M, choose a place and press Enter to walk there. Escape on the street opens the game menu.</li>
+<li>The boarding house is farther from the creek. The rock face, your cabin site and the woodlot are places on the street now.</li>
+<li>Resting is quicker. Sit in the shade, and every second you grow one step fresher.</li>
+<li>Coffee: 5 cents at the boarding house, and a better cup for 10 cents at the Golden Goose.</li>
+<li>Woodcutting and mining now count points and levels, and tell you when you go up. Each tree gives two logs.</li>
+<li>Ten trees or ten gold strikes add 5 percent to that work. At 25 percent, press A to chop or mine on your own.</li>
+<li>You can raise a cabin at panning level 4 and build yourself a bed.</li>
+</ul>
 <h3 id="new-version-0-22-0">Version 0.22.0</h3>
 <ul>
 <li>Your character has a new cheer, says "Aw, shoot" instead of sighing over an empty pan, and shouts "Timber!" when a tree falls, all in the same voice. You now hear the tree crash down, too.</li>
