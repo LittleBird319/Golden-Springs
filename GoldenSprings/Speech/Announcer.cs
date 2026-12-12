@@ -223,6 +223,8 @@ public sealed class Announcer : ISpeech
 
     public void PlayBackground(string main, string? layer = null) => _audio.PlayBackground(main, layer);
 
+    public void PlayNear(string? place, float nearness) => _audio.PlayNear(place, nearness);
+
     public void PlayAmbientLayer(string name) => _audio.PlayAmbientLayer(name);
 
     public void StopAmbientLayer() => _audio.StopAmbientLayer();

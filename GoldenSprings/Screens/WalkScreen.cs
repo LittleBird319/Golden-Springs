@@ -208,8 +208,12 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         if (lined.Length > 0) Say(lined);
     }
 
-    /// <summary>The creek can be heard near the west end, so she can find it by ear.</summary>
-    private void Background() => _speech.PlayBackground(_c.StreetX <= 8 ? "creek" : "town");
+    /// <summary>Places can be heard as she gets near, so she can find them by ear, and fade as she walks away.</summary>
+    private void Background()
+    {
+        var near = Street.Audible(_c.StreetX, _c.StreetY);
+        _speech.PlayNear(near.Sound, near.Nearness);
+    }
 
     private void Say(string text)
     {

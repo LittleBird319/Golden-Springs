@@ -24,6 +24,25 @@ public static class Street
         new(Place.Sawmill, "the sawmill", East, 0, "east"),
     };
 
+    /// <summary>Places heard from the street: their sound, and how many steps away it can still be heard.</summary>
+    private static readonly (string PlaceId, string Sound, int Range)[] Heard =
+    {
+        (Place.Creek, "creek", 16),
+        (Place.RockFace, "rockface", 10),
+        (Place.GoldenGoose, "goose", 7),
+        (Place.Cabin, "cabin", 8),
+        (Place.Woodlot, "woodlot", 10),
+        (Place.Sawmill, "sawmill", 10),
+    };
+
+    /// <summary>The loudest place from here: its sound, and 1 when she is there down to 0 when out of earshot.</summary>
+    public static (string? Sound, float Nearness) Audible(int x, int y)
+    {
+        var best = Heard.Select(h => (h.Sound, Nearness: 1f - StepsTo(x, y, At(h.PlaceId)) / (float)h.Range))
+            .OrderByDescending(h => h.Nearness).First();
+        return best.Nearness > 0 ? (best.Sound, best.Nearness) : (null, 0f);
+    }
+
     public static Spot At(string placeId) => Spots.First(s => s.PlaceId == placeId);
 
     /// <summary>Steps from where she stands to a place: along the street, then across to the door.</summary>

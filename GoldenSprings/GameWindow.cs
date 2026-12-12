@@ -362,12 +362,13 @@ public sealed class GameWindow : Form
     private void OpenFromGame(bool settings)
     {
         var back = _screen;
-        var background = _audio.Background; // learn game sounds plays loops of its own, so remember where she was
+        var background = _audio.Background;
+        var scales = _audio.Scales; // learn game sounds plays loops of its own, so remember where she was
         void Return()
         {
             _screen = back;
             _audio.StopMusic(fade: false);
-            if (background is { } b) _audio.PlayBackground(b.Main, b.Layer);
+            if (background is { } b) _audio.Restore(b, scales);
             else _audio.PlayBackground("town");
             _speech.Speak("Back to the game.");
         }

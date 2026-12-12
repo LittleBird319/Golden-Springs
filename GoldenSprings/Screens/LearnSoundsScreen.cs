@@ -70,7 +70,7 @@ public sealed class LearnSoundsScreen : IScreen, IReadableScreen, ILetterList
             _speech.Speak($"{name} {entry.Description} This kind of sound is turned off right now, so you will not hear it. Turn it on in Settings.");
             return;
         }
-        Func<TimeSpan> start = entry.Ambient ? () => { _audio.PlayAmbient(entry.File); return TimeSpan.Zero; }
+        Func<TimeSpan> start = entry.Ambient ? () => { _audio.PlayNear(null, 0); _audio.StopAmbient(fade: false); _audio.PlayAmbient(entry.File); return TimeSpan.Zero; }
             : entry.Music ? () => { _audio.PlayMusic(entry.File); return TimeSpan.Zero; }
             : () => _audio.Play(entry.File);
         _speech.SpeakThenStartThenSpeak(name, start, entry.Description);

@@ -186,8 +186,8 @@ public sealed class GameAudio : IDisposable
         if (path == null || !_settings.AmbienceOn) return;
         try
         {
-            StopAmbient(fade: false);
-            _ambReader = new AudioFileReader(path) { Volume = _settings.AmbienceVolume / 100f };
+            StopAmbient(fade: true);
+            _ambReader = new AudioFileReader(path) { Volume = MainVolume };
             _ambOutput = new WaveOutEvent();
             _ambOutput.Init(Place(new LoopStream(_ambReader).ToSampleProvider(), name).ToWaveProvider());
             _ambOutput.Play();
@@ -214,23 +214,51 @@ public sealed class GameAudio : IDisposable
     /// <summary>The background the game last asked for, kept even while background sounds are off, so it can come back.</summary>
     public (string Main, string? Layer)? Background { get; private set; }
 
+    // How loud each loop is for where she stands: walking away from a place turns it down.
+    private float _mainScale = 1f;
+    private float _layerScale = 0.7f;
+
     /// <summary>
     /// Sets where she is by ear: a main loop and, if given, a second loop under it (the store's fire under its clock).
     /// A place whose sound is missing falls back to the creek, which is never far away.
     /// </summary>
     public void PlayBackground(string main, string? layer = null)
     {
+        // The layer sits a little under the main loop so the two blend rather than compete.
+        SetBackground(main, layer, 1f, 0.7f);
+    }
+
+    /// <summary>
+    /// Out on the street: the town, with the nearest place you can hear over it. Nearness is 1 at the place and
+    /// falls to 0 as she walks away, so its sound fades while the town comes back up.
+    /// </summary>
+    public void PlayNear(string? place, float nearness)
+    {
+        if (place == null || nearness <= 0f || !Exists(place)) SetBackground("town", null, 1f, 0.7f);
+        else SetBackground("town", place, 1f - 0.8f * nearness, nearness);
+    }
+
+    private void SetBackground(string main, string? layer, float mainScale, float layerScale)
+    {
         Background = (main, layer);
+        _mainScale = mainScale;
+        _layerScale = layerScale;
         bool have = Exists(main);
         PlayAmbient(have ? main : "creek");
         if (have && layer != null) PlayAmbientLayer(layer);
-        else StopAmbientLayer(fade: false);
+        else StopAmbientLayer(fade: true);
+        ApplyVolumes();
     }
+
+    public (float Main, float Layer) Scales => (_mainScale, _layerScale);
+
+    public void Restore((string Main, string? Layer) background, (float Main, float Layer) scales) =>
+        SetBackground(background.Main, background.Layer, scales.Main, scales.Layer);
 
     /// <summary>Plays the last background again, after it was turned back on or the player returns from learn game sounds.</summary>
     public void RestoreBackground()
     {
-        if (Background is { } b) PlayBackground(b.Main, b.Layer);
+        if (Background is { } b) SetBackground(b.Main, b.Layer, _mainScale, _layerScale);
     }
 
     /// <summary>Starts a second looping background sound that plays along with the first, at the background volume.</summary>
@@ -241,7 +269,7 @@ public sealed class GameAudio : IDisposable
         if (path == null || !_settings.AmbienceOn) return;
         try
         {
-            StopAmbientLayer(fade: false);
+            StopAmbientLayer(fade: true);
             _layerReader = new AudioFileReader(path) { Volume = LayerVolume };
             _layerOutput = new WaveOutEvent();
             _layerOutput.Init(new LoopStream(_layerReader));
@@ -251,8 +279,8 @@ public sealed class GameAudio : IDisposable
         catch (Exception) { /* silent is fine */ }
     }
 
-    /// <summary>The layer sits a little under the main loop so the two blend rather than compete.</summary>
-    private float LayerVolume => _settings.AmbienceVolume / 100f * 0.7f;
+    private float MainVolume => _settings.AmbienceVolume / 100f * _mainScale;
+    private float LayerVolume => _settings.AmbienceVolume / 100f * _layerScale;
 
     public void StopAmbientLayer(bool fade = true)
     {
@@ -270,6 +298,7 @@ public sealed class GameAudio : IDisposable
     public void PreviewAmbient(string name)
     {
         StopAmbient(fade: false);
+        _mainScale = 1f;
         PlayAmbient(name);
         var token = _ambToken;
         Task.Delay(3000).ContinueWith(_ =>
@@ -328,7 +357,7 @@ public sealed class GameAudio : IDisposable
             if (_reader != null) _reader.Volume = _settings.EffectsVolume / 100f;
             lock (_layers) foreach (var l in _layers) l.Reader.Volume = _settings.EffectsVolume / 100f;
             if (_musicReader != null) _musicReader.Volume = _settings.MusicVolume / 100f;
-            if (_ambReader != null) _ambReader.Volume = _settings.AmbienceVolume / 100f;
+            if (_ambReader != null) _ambReader.Volume = MainVolume;
             if (_layerReader != null) _layerReader.Volume = LayerVolume;
         }
         catch (Exception) { /* sound ended while we changed it */ }
