@@ -115,7 +115,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         {
             _character.SessionMineSwingsLeft = _swingsLeft;
             var so = _total > 0 ? $"So far you took {Rules.SpokenGold(_total)} from the rock." : "So far you took no gold from the rock.";
-            _onDone($"{lead}You come down from the rock face. {so}{earned} You still have strength for {Say.Count(_swingsLeft, "more swing")} before the day moves on.");
+            _onDone($"{lead}You come down from the rock face. {so}{earned} You still have strength for {Say.Count(_swingsLeft, "more swing")} today.");
             return;
         }
         _character.SessionMineSwingsLeft = 0;

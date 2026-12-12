@@ -51,7 +51,7 @@ public static class Street
         s.Facing == facing && s.X == x && (facing is "east" or "west" || s.Y == y));
 
     /// <summary>What lines up with her: a door to the left or right as she walks the street, or ahead or behind across it.</summary>
-    public static string Lined(int x, int y, string facing)
+    public static string Lined(int x, int y, string facing, Characters.Character? c = null)
     {
         var parts = new List<string>();
         foreach (var s in Spots.Where(s => s.X == x && s.Facing is "north" or "south"))
@@ -59,22 +59,23 @@ public static class Street
             var side = s.Facing == facing ? "ahead" : s.Facing == Turn(facing, 2) ? "behind you"
                 : s.Facing == Turn(facing, -1) ? "on your left" : "on your right";
             int steps = Math.Abs(s.Y - y);
-            var name = char.ToUpperInvariant(s.Name[0]) + s.Name[1..];
+            var called = c == null ? s.Name : NameFor(c, s);
+            var name = char.ToUpperInvariant(called[0]) + called[1..];
             parts.Add(steps == 0 ? $"{name} is right {(side == "ahead" ? "in front of you" : side)}." : $"{name} {side}, {Say.Count(steps, "step")}.");
         }
         return string.Join(" ", parts);
     }
 
     /// <summary>The Space key: the nearest thing to the west and to the east.</summary>
-    public static string Around(int x, int y)
+    public static string Around(int x, int y, Characters.Character? c = null)
     {
         var parts = new List<string>();
         var here = Spots.FirstOrDefault(s => s.X == x && s.Facing is "north" or "south");
-        if (here != null) parts.Add(Lined(x, y, here.Facing).Replace("ahead", "to the " + here.Facing).Replace("in front of you", "to the " + here.Facing));
+        if (here != null) parts.Add(Lined(x, y, here.Facing, c).Replace("ahead", "to the " + here.Facing).Replace("in front of you", "to the " + here.Facing));
         var west = Spots.Where(s => s.X < x).OrderByDescending(s => s.X).FirstOrDefault();
         var east = Spots.Where(s => s.X > x).OrderBy(s => s.X).FirstOrDefault();
-        if (west != null) parts.Add($"West: {west.Name}, {Say.Count(x - west.X, "step")}.");
-        if (east != null) parts.Add($"East: {east.Name}, {Say.Count(east.X - x, "step")}.");
+        if (west != null) parts.Add($"West: {(c == null ? west.Name : NameFor(c, west))}, {Say.Count(x - west.X, "step")}.");
+        if (east != null) parts.Add($"East: {(c == null ? east.Name : NameFor(c, east))}, {Say.Count(east.X - x, "step")}.");
         return string.Join(" ", parts);
     }
 }

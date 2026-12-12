@@ -49,7 +49,7 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
             _name = _restarting.Name;
             _rolls.Clear();
             _step = Step.StatMethod;
-            _announcer.Speak($"Starting {_character.Name} over. Her stats are back at zero. {MethodPrompt()}");
+            _announcer.Speak($"Starting {_character.Name} over. {(_character.Gender == Gender.Female ? "Her" : "His")} stats are back at zero. {MethodPrompt()}");
             return;
         }
         _step = Step.Name;
@@ -128,6 +128,11 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
                 _announcer.Speak("Please type a name first.");
                 return true;
             }
+            if (SaveStore.Exists(_name.Trim()))
+            {
+                _announcer.Speak($"You already have a character named {_name.Trim()}. Press Backspace and type a different name, or press Escape and delete or reset that character from the main menu.");
+                return true;
+            }
             _character.Name = _name.Trim();
             _step = Step.Gender;
             _announcer.Speak($"{_character.Name}. Press F for female or M for male. Escape goes back.");
@@ -150,7 +155,7 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
         int left = StatRoller.MaxRolls - _rolls.Count;
         string rolls = _rolls.Count == 0
             ? "Press R to roll your stats, up to five times"
-            : $"Press R to roll again, {left} rolls left, or L to look back at your rolls";
+            : $"Press R to roll again, {Say.Count(left, "roll")} left, or L to look back at your rolls";
         return $"{rolls}, or P for an even split of points. Escape goes back.";
     }
 

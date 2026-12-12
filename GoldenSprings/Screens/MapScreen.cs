@@ -12,6 +12,7 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
     private readonly Action _onBack;
     private readonly Action<Street.Spot> _onGo;
     private readonly int _x, _y;
+    private readonly bool _hasCabin;
     private int _index;
 
     public MapScreen(ISpeech speech, Character character, Action<Street.Spot> onGo, Action onBack)
@@ -19,6 +20,7 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
         _speech = speech;
         _onBack = onBack;
         _onGo = onGo;
+        _hasCabin = character.HasCabin;
         _x = character.StreetX;
         _y = character.StreetY;
         _places = Place.All.Where(p => character.Knows(p.Id)).OrderBy(Steps).ToList();
@@ -28,10 +30,12 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
 
     private string Distance(Place p) => Steps(p) == 0 ? "right here" : $"{Say.Count(Steps(p), "step")} away";
 
-    public string? ReadableText =>
-        "Places you know\n\n" + string.Join("\n", _places.Select(p => $"{p.Name}, {Distance(p)}. {p.Description}"));
+    private string Called(Place p) => p.Id == Place.Cabin && _hasCabin ? "Your cabin" : p.Name;
 
-    public bool HasItemFor(Keys key) => ListNavigator.StartsAny(key, _places.Select(p => p.Name));
+    public string? ReadableText =>
+        "Places you know\n\n" + string.Join("\n", _places.Select(p => $"{Called(p)}, {Distance(p)}. {p.Description}"));
+
+    public bool HasItemFor(Keys key) => ListNavigator.StartsAny(key, _places.Select(Called));
 
     public void Enter()
     {
@@ -41,7 +45,7 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
 
     public bool HandleKey(Keys key, Keys modifiers)
     {
-        var moved = ListNavigator.Move(key, modifiers, _places.Select(p => p.Name).ToList(), _index);
+        var moved = ListNavigator.Move(key, modifiers, _places.Select(Called).ToList(), _index);
         if (moved != null)
         {
             _index = moved.Value;
@@ -61,5 +65,5 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
     }
 
     private string Describe() =>
-        $"{_places[_index].Name}, {Distance(_places[_index])}, {_index + 1} of {_places.Count}";
+        $"{Called(_places[_index])}, {Distance(_places[_index])}, {_index + 1} of {_places.Count}";
 }

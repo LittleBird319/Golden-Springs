@@ -257,7 +257,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
         {
             // Leaving early is only a break: the part of the day hasn't passed.
             _character.SessionChopsLeft = _swingsLeft;
-            _onDone($"{lead}You shoulder the axe. So far {cut} You still have strength for {Say.Count(_swingsLeft, "more swing")} before the day moves on.");
+            _onDone($"{lead}You shoulder the axe. So far {cut} You still have strength for {Say.Count(_swingsLeft, "more swing")} today.");
             return;
         }
         _character.SessionChopsLeft = 0;

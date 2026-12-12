@@ -237,6 +237,7 @@ public sealed class GameWindow : Form
         _audio.StopAmbient(fade: false);
         _audio.StopMusic(fade: false);
         _creation = null;
+        _character = null;
         var saves = SaveStore.List();
         if (SaveStore.Refused > 0)
         {
@@ -285,9 +286,10 @@ public sealed class GameWindow : Form
     {
         var old = entry.Save.Character;
         var name = old.Name;
+        bool female = old.Gender == Gender.Female;
         var items = new List<(string, Action)>
         {
-            ($"No, keep {name} as she is", () => ShowMainMenu()),
+            ($"No, keep {name} as {(female ? "she" : "he")} is", () => ShowMainMenu()),
             ($"Yes, start {name} over", () =>
             {
                 // The same person starts again: name and gender stay, stats go back to zero and are rolled again.
@@ -297,7 +299,7 @@ public sealed class GameWindow : Form
             }),
         };
         Go(new MenuScreen(_speech,
-            $"Start {name} over? Her name and gender stay. Her stats go back to zero and you roll them again or pick an even split, and her money, gold, points, tools, places, days and everything else go. The opening story plays again. This cannot be undone",
+            $"Start {name} over? {(female ? "Her" : "His")} name and gender stay. {(female ? "Her" : "His")} stats go back to zero and you roll them again or pick an even split, and {(female ? "her" : "his")} money, gold, points, tools, places, days and everything else go. The opening story plays again. This cannot be undone",
             items, () => ShowMainMenu(), instantLetters: false));
     }
 
@@ -501,6 +503,7 @@ public sealed class GameWindow : Form
 
     private void ShowMap()
     {
+        (_screen as WalkScreen)?.Halt();
         Homestead.LearnPlaces(_character!);
         Go(new MapScreen(_speech, _character!,
             spot => ShowStreet("You set off", spot), () => ShowGameMenu("Back on the street")));
@@ -689,6 +692,7 @@ public sealed class GameWindow : Form
         var c = _character!;
         var items = new List<(string, Action)>();
         void Do(string said) { SaveStore.Save(c); ShowCabin(said); }
+        message = message.TrimEnd('.');
         if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () => Do(Homestead.Stack(c))));
         if (!c.HasCabin)
         {
@@ -699,7 +703,12 @@ public sealed class GameWindow : Form
                     _speech.LeadWith("axe-hit", "axe-hit", "goal-chime");
                     Do(Homestead.Raise(c));
                 }));
-            else message = $"{message}. {Homestead.Progress(c)} {(blocker == Homestead.Progress(c) ? "" : blocker)}".Trim();
+            else
+            {
+                var progress = Homestead.Progress(c);
+                if (!message.Contains(progress.TrimEnd('.'))) message = $"{message}. {progress}".TrimEnd('.');
+                if (blocker != progress) message = $"{message}. {blocker}";
+            }
         }
         else
         {
@@ -724,6 +733,7 @@ public sealed class GameWindow : Form
     /// <summary>E on the street: choose the tool she holds. Whatever she holds decides the work: pan or shovel pans, axe chops, pick mines.</summary>
     private void ShowEquipMenu()
     {
+        (_screen as WalkScreen)?.Halt();
         var c = _character!;
         Rules.FixEquipped(c);
         var items = new List<(string, Action)>();
@@ -792,7 +802,7 @@ public sealed class GameWindow : Form
         var c = _character!;
         if (Rules.CarriedLb(c) + Rules.LogWeightLb > Rules.CarryLimitLb(c))
         {
-            ShowGameMenu("You can't carry another log right now. Sell the ones you have first");
+            Stay("You can't carry another log right now. Sell them, or stack them at your cabin site, first");
             return;
         }
         Go(new ChoppingScreen(_speech, _settings, c, summary =>
@@ -808,7 +818,6 @@ public sealed class GameWindow : Form
         var c = _character!;
         var count = c.Logs;
         var deal = new Haggle(Haggle.Tom, selling: true, count * Rules.LogCents);
-        _speech.LeadWith("door-open");
         // Tom greets the timber as she brings it in, before any price is named.
         ShowDeal(deal, PlayVoice($"{VoiceLines.TomLogs} At the sawmill, Tom Ashby looks over your {Say.Count(count, "log")}."), $"your {Say.Count(count, "log")}", true,
             cents => CompleteLogSale(count, cents), () => Stay("You decide to hold on to your logs for now"));
@@ -841,7 +850,7 @@ public sealed class GameWindow : Form
             items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
         items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
-        _storeScreen = new MenuScreen(_speech, $"{message}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
+        _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
             () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }, instantLetters: false);
         Go(_storeScreen);
     }
@@ -971,7 +980,7 @@ public sealed class GameWindow : Form
     {
         if (Rules.PokeRoom(_character!) == 0)
         {
-            ShowGameMenu("Your poke is full. Sell your gold first");
+            Stay("Your poke is full. Sell your gold first");
             return;
         }
         Go(new PanningScreen(_speech, _settings, _character!,
@@ -981,7 +990,7 @@ public sealed class GameWindow : Form
                 if (_character!.SleepPending) StartSleep(summary);
                 else ShowGameMenu(summary);
             },
-            () => ShowGameMenu("You decide not to pan just yet")));
+            () => Stay("You decide not to pan just yet")));
     }
 
     /// <summary>Ctrl+I: everything she carries and wears, with weights. Escape returns to where she was.</summary>
@@ -1004,7 +1013,7 @@ public sealed class GameWindow : Form
         var c = _character!;
         var blocker = Rules.MiningBlocker(c);
         if (blocker != "") { ShowGameMenu(blocker); return; }
-        if (Rules.PokeRoom(c) == 0) { ShowGameMenu("Your poke is full. Sell your gold first"); return; }
+        if (Rules.PokeRoom(c) == 0) { Stay("Your poke is full. Sell your gold first"); return; }
         Go(new MiningScreen(_speech, c, summary =>
         {
             SaveStore.Save(c);
@@ -1103,7 +1112,6 @@ public sealed class GameWindow : Form
         var c = _character!;
         Rules.EnsurePieces(c);
         var deal = new Haggle(Haggle.Ezra, selling: true, Rules.SellValueCents(c));
-        _speech.LeadWith("door-open");
         ShowDeal(deal, $"At the assayer's office, Ezra Penny weighs your gold twice. You have {Rules.PokeContents(c)}, {Rules.SpokenGold(c.GoldGrains)} in all.",
             "your gold", true, CompleteGoldSale, () => Stay("You decide to keep your gold for now"));
     }
@@ -1166,8 +1174,12 @@ public sealed class GameWindow : Form
         catch (Exception) { /* offline or GitHub is busy: stay quiet */ }
     }
 
+    private bool _updating;
+
     private async void CheckForUpdates()
     {
+        if (_updating) { _speech.Speak("The update is already on its way."); return; }
+        _updating = true;
         _speech.Speak("Checking for updates.");
         try
         {
@@ -1180,6 +1192,7 @@ public sealed class GameWindow : Form
             await _speech.SpeakAndWaitAsync($"Version {Updater.Describe(update.Version)} is available. Downloading it now.");
             var installer = await Updater.DownloadAsync(update);
             await _speech.SpeakAndWaitAsync("The update is downloaded. The game will close now, install the update, and open again by itself. This takes a few seconds.");
+            if (_character is { OpeningDone: true } playing) SaveStore.Save(playing);
             Updater.StartInstaller(installer);
             Close();
         }
@@ -1187,6 +1200,7 @@ public sealed class GameWindow : Form
         {
             _speech.Speak("I couldn't reach GitHub to check for updates. Please try again later.");
         }
+        finally { _updating = false; }
     }
 
     private void Go(IScreen screen)

@@ -19,7 +19,7 @@ public static class Homestead
         c.Thirst = Math.Max(0, c.Thirst - (goose ? GooseCoffeeThirst : CoffeeThirst));
         c.Fatigue = Math.Max(0, c.Fatigue - (goose ? GooseCoffeeFatigue : CoffeeFatigue));
         var cup = goose ? "Hen pours you a cup of her good coffee, fresh ground, with a spoon of sugar." : "Widow Bell pours you a tin cup of strong, plain coffee.";
-        return $"{cup} You are {Rules.ThirstWord(c.Thirst)} and {Rules.FatigueWord(c.Fatigue)}.";
+        return $"{cup} You are {Rules.ThirstWord(c.Thirst)}, and you feel {Rules.FatigueWord(c.Fatigue)}.";
     }
 
     /// <summary>Places she has reason to know are put on her map, even if she has never walked up to them.</summary>
@@ -53,7 +53,7 @@ public static class Homestead
     {
         if (c.HasCabin) return $"You have {Say.Count(c.CabinLogs, "log")} stacked by your cabin.";
         int left = Math.Max(0, CabinLogsNeeded - c.CabinLogs);
-        var logs = $"{c.CabinLogs} of {CabinLogsNeeded} logs are stacked.";
+        var logs = $"{c.CabinLogs} of {CabinLogsNeeded} logs {(c.CabinLogs == 1 ? "is" : "are")} stacked.";
         return left > 0 ? $"{logs} You need {Say.Count(left, "more log")}." : $"{logs} That is enough for the walls and roof.";
     }
 

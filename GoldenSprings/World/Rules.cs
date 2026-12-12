@@ -325,6 +325,7 @@ public static class Rules
         c.Fatigue = 0;
         c.DayClock = 0;
         c.DayPart = 0;
+        c.SessionPansLeft = c.SessionChopsLeft = c.SessionMineSwingsLeft = 0;
         c.SleepPending = false;
         c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
         var parts = new List<string> { $"It is 6 o'clock in the morning on day {c.Day}." };

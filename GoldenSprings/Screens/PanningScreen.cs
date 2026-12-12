@@ -252,7 +252,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
                 : "You have found no gold yet. ");
             if (Rules.PanningLevel(_character) > levelBefore)
                 early += $"Your panning has improved. You are now level {Rules.PanningLevel(_character)}. ";
-            early += $"You still have strength for {Say.Count(_pansLeft, "more pan")} before the day moves on.";
+            early += $"You still have strength for {Say.Count(_pansLeft, "more pan")} today.";
             _speech.AlsoLeadWith("wade-out");
             _onDone(early);
             return;

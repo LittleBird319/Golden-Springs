@@ -58,7 +58,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         var help = _hints
             ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. R rests. K kneels to drink at the creek. M opens the map, and Enter on a place walks you there. E changes the tool in your hands. Escape opens the game menu."
             : "";
-        var lined = Street.Lined(_c.StreetX, _c.StreetY, _c.Facing);
+        var lined = Street.Lined(_c.StreetX, _c.StreetY, _c.Facing, _c);
         if (_goal != null)
         {
             _autoDirection = 1;
@@ -111,12 +111,12 @@ public sealed class WalkScreen : IScreen, IReadableScreen
                 {
                     _c.Facing = Street.Turn(_c.Facing, quarter);
                     var name = char.ToUpperInvariant(_c.Facing[0]) + _c.Facing[1..];
-                    Say($"{name}. {Street.Lined(_c.StreetX, _c.StreetY, _c.Facing)}".Trim());
+                    Say($"{name}. {Street.Lined(_c.StreetX, _c.StreetY, _c.Facing, _c)}".Trim());
                 }
                 else if (shift && _autoDirection == 0) Move(Street.Turn(_c.Facing, quarter));
                 return true;
             case Keys.Space:
-                Say(Street.Around(_c.StreetX, _c.StreetY));
+                Say(Street.Around(_c.StreetX, _c.StreetY, _c));
                 return true;
             case Keys.Enter when _autoDirection == 0:
                 var spot = Street.Here(_c.StreetX, _c.StreetY, _c.Facing);
@@ -204,7 +204,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
             Arrive(spot);
             return;
         }
-        var lined = Street.Lined(x, y, _c.Facing);
+        var lined = Street.Lined(x, y, _c.Facing, _c);
         if (lined.Length > 0) Say(lined);
     }
 

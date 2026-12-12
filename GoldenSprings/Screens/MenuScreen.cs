@@ -28,7 +28,7 @@ public class MenuScreen : IScreen, IReadableScreen, ILetterList
     public void Enter()
     {
         _index = 0;
-        _speech.Browse($"{_title}. {Describe()}");
+        _speech.Browse($"{_title.TrimEnd('.')}. {Describe()}");
     }
 
     public string? ReadableText =>

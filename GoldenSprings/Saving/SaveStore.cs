@@ -79,6 +79,10 @@ public static class SaveStore
         settings.Save();
     }
 
+    /// <summary>True if a character who loads is already saved under this name.</summary>
+    public static bool Exists(string name) => List().Any(e =>
+        string.Equals(Path.GetFileNameWithoutExtension(e.Path), FileNameFor(name), StringComparison.OrdinalIgnoreCase));
+
     /// <summary>All saves that pass their check, most recent first.</summary>
     public static List<Entry> List()
     {
