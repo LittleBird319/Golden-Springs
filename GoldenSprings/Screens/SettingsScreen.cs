@@ -5,7 +5,7 @@ using GoldenSprings.Speech;
 namespace GoldenSprings.Screens;
 
 /// <summary>Up/Down to move, Enter (or Space) to change a setting, Escape to go back.</summary>
-public sealed class SettingsScreen : IScreen
+public sealed class SettingsScreen : IScreen, ILetterList
 {
     private readonly ISpeech _speech;
     private readonly Settings _settings;
@@ -89,6 +89,8 @@ public sealed class SettingsScreen : IScreen
         _index = 0;
         _speech.Speak($"Settings. {Describe()}. Enter changes a setting. For volume, Left and Right lower and raise it. Escape goes back.");
     }
+
+    public bool HasItemFor(Keys key) => ListNavigator.StartsAny(key, _items.Select(i => i.Name));
 
     public bool HandleKey(Keys key, Keys modifiers)
     {

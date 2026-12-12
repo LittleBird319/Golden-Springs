@@ -7,12 +7,12 @@ public sealed class Stats
     public const int Count = 4;
     public static readonly string[] Names = { "Strength", "Endurance", "Wits", "Charm" };
 
-    public int[] Values { get; set; } = new int[Count];
+    public HiddenInts Values { get; set; } = new(Count);
 
     public Stats Clone()
     {
         var copy = new Stats();
-        Array.Copy(Values, copy.Values, Count);
+        for (int i = 0; i < Count; i++) copy.Values[i] = Values[i];
         return copy;
     }
 
@@ -29,8 +29,10 @@ public sealed class Character
     /// <summary>The reason the player chose for leaving home (an id from OpeningContent).</summary>
     public string LeftHomeBecause { get; set; } = "";
 
+    private Hidden _moneyCents;
+
     /// <summary>Money in cents, so there are never rounding surprises.</summary>
-    public int MoneyCents { get; set; }
+    public int MoneyCents { get => _moneyCents.Value; set => _moneyCents.Value = value; }
 
     /// <summary>True when the character arrived in Golden Springs with a child.</summary>
     public bool HasChild { get; set; }
@@ -48,14 +50,20 @@ public sealed class Character
     /// <summary>0 morning, 1 midday, 2 afternoon. Each panning session uses up one.</summary>
     public int DayPart { get; set; }
 
+    private Hidden _hunger;
+
     /// <summary>0 (comfortable) to 100 (starving).</summary>
-    public int Hunger { get; set; }
+    public int Hunger { get => _hunger.Value; set => _hunger.Value = value; }
+
+    private Hidden _thirst;
 
     /// <summary>0 (comfortable) to 100 (parched).</summary>
-    public int Thirst { get; set; }
+    public int Thirst { get => _thirst.Value; set => _thirst.Value = value; }
+
+    private Hidden _goldGrains;
 
     /// <summary>Gold dust she carries, in troy grains (480 grains to an ounce).</summary>
-    public int GoldGrains { get; set; }
+    public int GoldGrains { get => _goldGrains.Value; set => _goldGrains.Value = value; }
 
     /// <summary>Ids of the places she has learned about (see World/Places.cs). She starts out knowing only the creek.</summary>
     public List<string> KnownPlaces { get; set; } = new() { "creek" };
@@ -68,8 +76,10 @@ public sealed class Character
 
     public bool Knows(string placeId) => KnownPlaces.Contains(placeId);
 
+    private Hidden _earnedCents;
+
     /// <summary>Everything she has been paid for gold, in cents. Goals are measured against it.</summary>
-    public int EarnedCents { get; set; }
+    public int EarnedCents { get => _earnedCents.Value; set => _earnedCents.Value = value; }
 
     /// <summary>How far along her goals she is (see World/Goals.cs).</summary>
     public int GoalStage { get; set; }
@@ -80,16 +90,26 @@ public sealed class Character
     /// <summary>How many times she has talked to someone with nothing new to say. Picks the small talk.</summary>
     public int TalkCount { get; set; }
 
+    private Hidden _provisions;
+
     /// <summary>Bread and bacon she carries, which she can eat anywhere in town.</summary>
-    public int Provisions { get; set; }
+    public int Provisions { get => _provisions.Value; set => _provisions.Value = value; }
+
+    private Hidden _leftInCreek;
 
     /// <summary>Grains of gold she found but could not fit in her poke. They stay at the creek until she gathers them.</summary>
-    public int LeftInCreek { get; set; }
+    public int LeftInCreek { get => _leftInCreek.Value; set => _leftInCreek.Value = value; }
+
+    private Hidden _pokeNuggets;
+
+    private Hidden _pokeFlakes;
+
+    private Hidden _pokeDust;
 
     /// <summary>What her pokes hold, by kind. A nugget is 12 grains or more, a flake 3 to 11, and anything smaller is fine dust (counted in grains).</summary>
-    public int PokeNuggets { get; set; }
-    public int PokeFlakes { get; set; }
-    public int PokeDust { get; set; }
+    public int PokeNuggets { get => _pokeNuggets.Value; set => _pokeNuggets.Value = value; }
+    public int PokeFlakes { get => _pokeFlakes.Value; set => _pokeFlakes.Value = value; }
+    public int PokeDust { get => _pokeDust.Value; set => _pokeDust.Value = value; }
 
     /// <summary>Pans in a row that found nothing. A long dry spell is cut short (see Rules.DryLimit).</summary>
     public int DryPans { get; set; }
@@ -100,29 +120,41 @@ public sealed class Character
     /// <summary>Axe blows still needed to fell the tree she started, or 0 when she has no tree under way. Kept across visits to the woodlot.</summary>
     public int TreeHitsLeft { get; set; }
 
+    private Hidden _leftLogs;
+
     /// <summary>Logs she cut but could not carry. They lie at the woodlot until she comes back, if nobody has taken them.</summary>
-    public int LeftLogs { get; set; }
+    public int LeftLogs { get => _leftLogs.Value; set => _leftLogs.Value = value; }
+
+    private Hidden _pokeCapacityGrains = Start(100);
 
     /// <summary>How many grains of gold dust her poke (a small leather pouch) holds.</summary>
-    public int PokeCapacityGrains { get; set; } = 100;
+    public int PokeCapacityGrains { get => _pokeCapacityGrains.Value; set => _pokeCapacityGrains.Value = value; }
+
+    private Hidden _panningNuggets;
 
     /// <summary>Nuggets found while panning, over her whole life. Every ten raises the panning boost.</summary>
-    public int PanningNuggets { get; set; }
+    public int PanningNuggets { get => _panningNuggets.Value; set => _panningNuggets.Value = value; }
 
     /// <summary>Set once she has slept rough by the creek, so Hen Pike can hear about it.</summary>
     public bool SleptRough { get; set; }
 
+    private Hidden _logs;
+
     /// <summary>Logs she is carrying, cut at the woodlot and sold to Tom Ashby.</summary>
-    public int Logs { get; set; }
+    public int Logs { get => _logs.Value; set => _logs.Value = value; }
+
+    private Hidden _woodcuttingPoints;
 
     /// <summary>Experience with an axe. Every few points is a level.</summary>
-    public int WoodcuttingPoints { get; set; }
+    public int WoodcuttingPoints { get => _woodcuttingPoints.Value; set => _woodcuttingPoints.Value = value; }
 
     /// <summary>Set once old panning points have been converted to the current point scale.</summary>
     public bool PointsMigrated { get; set; }
 
+    private Hidden _panningPoints;
+
     /// <summary>Experience with a pan. Every four points is a level.</summary>
-    public int PanningPoints { get; set; }
+    public int PanningPoints { get => _panningPoints.Value; set => _panningPoints.Value = value; }
 
     /// <summary>Pans she still has strength for in this part of the day, when she climbed out of the creek early. 0 means a fresh session.</summary>
     public int SessionPansLeft { get; set; }
@@ -131,8 +163,10 @@ public sealed class Character
     public int SessionChopsLeft { get; set; }
     public int SessionMineSwingsLeft { get; set; }
 
+    private Hidden _fatigue;
+
     /// <summary>0 (fresh) to 100 (worn out). Effort builds it; rest, food, drink and sleep take it down.</summary>
-    public int Fatigue { get; set; }
+    public int Fatigue { get => _fatigue.Value; set => _fatigue.Value = value; }
 
     /// <summary>Effort toward the next point of each stat (same order as the stats). Rises with the work she does; spent overnight.</summary>
     public int[] StatEffort { get; set; } = new int[Stats.Count];
@@ -148,4 +182,6 @@ public sealed class Character
 
     /// <summary>False until the opening sequence has been played, so a save made earlier resumes it.</summary>
     public bool OpeningDone { get; set; }
+
+    private static Hidden Start(int value) => new() { Value = value };
 }

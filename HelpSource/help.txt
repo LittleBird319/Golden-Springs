@@ -11,9 +11,16 @@ F8: settings. F9: learn game sounds. Escape returns you to exactly where you wer
 Ctrl+R: shows what was just said in a window you can read with your screen reader's keys.
 Ctrl+H: the history, newest first, one message to a line. Enter copies the message you are on to the clipboard. Ctrl+Shift+C copies the whole history. Escape closes it.
 Ctrl+S: saves your game.
+
+REVIEWING HOW YOU ARE DOING
+In town, choose "Review how you are doing." Up and Down read it one line at a time: your stats, how you feel, your money and gold, your panning level and your goal. Escape goes back to town.
+
+WHERE YOUR CHARACTERS ARE SAVED
+Each character is one file in your Documents folder, inside "Golden Springs", then "Saves". The file is named for the character and ends in .gsv. The file is locked: it can't be read or edited, and a changed file will not load. You can still copy it to keep a backup.
 P: pauses and resumes the game and all its sounds. Windows such as the history and help also pause the game while they are open.
 
 KEYS IN THE WORLD
+In a menu or list, a letter goes to the next item that starts with it. If no item starts with that letter, the key does its job below. Shift with the letter always does its job, in a menu or out of it. For example, S in town moves through the items that start with S, and Shift+S reads your skills.
 D: the date and time of day, including "night" once night has fallen.
 C: your cash, and what your pokes hold.
 I: a short line of what you carry. Ctrl+I: a list of each thing with its weight.

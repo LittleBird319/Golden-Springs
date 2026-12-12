@@ -55,7 +55,7 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
         _step = Step.Name;
         _name = "";
         _rolls.Clear();
-        _announcer.Speak("Create your character. Type a name, then press Enter. F1 reads the name back. Escape goes back to the main menu.");
+        _announcer.Speak("Create your character. Type a name, then press Enter. Control plus R shows the name in a window. Escape goes back to the main menu.");
     }
 
     public bool HandleKey(Keys key, Keys modifiers)
@@ -119,11 +119,6 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
             char removed = _name[^1];
             _name = _name[..^1];
             if (_settings.KeyboardEcho) _announcer.Speak($"{removed} deleted");
-            return true;
-        }
-        if (key == Keys.F1)
-        {
-            _announcer.Speak(_name.Length == 0 ? "The name is empty." : $"The name so far is {_name}.");
             return true;
         }
         if (key == Keys.Enter)

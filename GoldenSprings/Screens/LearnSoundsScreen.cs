@@ -4,7 +4,7 @@ using GoldenSprings.Speech;
 namespace GoldenSprings.Screens;
 
 /// <summary>Lets the player hear each game sound and read what it means. Enter replays; Escape goes back.</summary>
-public sealed class LearnSoundsScreen : IScreen, IReadableScreen
+public sealed class LearnSoundsScreen : IScreen, IReadableScreen, ILetterList
 {
     private readonly Announcer _speech;
     private readonly GameAudio _audio;
@@ -19,6 +19,8 @@ public sealed class LearnSoundsScreen : IScreen, IReadableScreen
         _onBack = onBack;
         _sounds = SoundCatalog.All.Where(e => audio.Exists(e.File)).ToList();
     }
+
+    public bool HasItemFor(Keys key) => ListNavigator.StartsAny(key, _sounds.Select(s => s.Name));
 
     public void Enter()
     {

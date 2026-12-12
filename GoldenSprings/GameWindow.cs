@@ -69,6 +69,7 @@ public sealed class GameWindow : Form
 
     public GameWindow()
     {
+        SaveStore.SealOldSaves(_settings);
         _audio = new GameAudio(_settings);
         _router = new SpeechRouter(_settings, this);
         _speech = new Announcer(_router, _audio, _settings);
@@ -191,6 +192,13 @@ public sealed class GameWindow : Form
         _audio.StopMusic(fade: false);
         _creation = null;
         var saves = SaveStore.List();
+        if (SaveStore.Refused > 0)
+        {
+            var refused = SaveStore.Refused == 1
+                ? "1 character file has been changed or damaged and can't be loaded"
+                : $"{SaveStore.Refused} character files have been changed or damaged and can't be loaded";
+            message = message == null ? refused : message + ". " + refused;
+        }
         var items = new List<(string, Action)>();
         if (saves.Count > 0)
         {
@@ -413,7 +421,7 @@ public sealed class GameWindow : Form
                 items.Add((Rules.ShovelOn(c) ? "Work the creek, panning for gold, with your shovel" : "Work the creek, panning for gold", StartPanning));
                 break;
         }
-        items.Add(($"Change the tool in your hands, E. You are holding {Rules.EquippedName(c)}", ShowEquipMenu));
+        items.Add(($"Change the tool in your hands, Shift plus E. You are holding {Rules.EquippedName(c)}", ShowEquipMenu));
         if (c.LeftInCreek > 0 && Rules.PokeRoom(c) > 0)
             items.Add((Rules.GatherText(c), () =>
             {
@@ -443,13 +451,24 @@ public sealed class GameWindow : Form
         if (c.Knows(Place.Assayer) && c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
         items.Add(("Talk to someone", ShowPeopleMenu));
-        items.Add(("Review how you are doing", () => ShowGameMenu(Rules.Status(c))));
+        items.Add(("Review how you are doing", ShowReview));
         items.Add(("Save game", () => SaveCurrentGame()));
         items.Add(("Back to the main menu", ShowMainMenu));
         // A slip must never buy a meal or sell your gold, so a lone letter only moves to the item and Enter chooses it.
         _storeScreen = null;
         _hubScreen = new MenuScreen(_speech, $"{message}. {Rules.Clock(c)}", items, ShowMainMenu, instantLetters: false);
         Go(_hubScreen);
+    }
+
+    /// <summary>"Review how you are doing": one fact to a line, so Up and Down read them one at a time.</summary>
+    private void ShowReview()
+    {
+        var c = _character!;
+        void Back() => ShowGameMenu("Back in town");
+        var items = Rules.StatusLines(c).Select(line => (line, (Action)(() => { }))).ToList();
+        items.Add(("Back to town", Back));
+        Go(new MenuScreen(_speech, "How you are doing. Up and Down read one line at a time. Escape goes back",
+            items, Back, instantLetters: false));
     }
 
     // ---- The tool in her hands
@@ -1130,6 +1149,21 @@ public sealed class GameWindow : Form
         _speech.Speak($"{label}, {value} percent");
     }
 
+    /// <summary>
+    /// Ctrl+R has to be caught here: the read-only line that holds the current text treats it as "align right"
+    /// and swallows it, so it never reaches OnKeyDown.
+    /// </summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == (Keys.Control | Keys.R))
+        {
+            _keyUsed = true;
+            ShowReadWindow();
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
         _keyUsed = true;
@@ -1140,24 +1174,10 @@ public sealed class GameWindow : Form
             else ShowHelpFile(e.KeyCode - Keys.F2);
             return;
         }
-        if (e.KeyCode == Keys.B && e.Control && e.Alt && _inWorld && _character != null)
-        {
-            // A tester's shortcut: sets panning to its maximum boost so the automatic feature can be tried.
-            e.Handled = e.SuppressKeyPress = true;
-            _character.PanningNuggets = Rules.NuggetsPerBoost * Rules.MaxBoostSteps;
-            _speech.Speak("Test shortcut: panning boost set to its limit. Auto pan is unlocked.");
-            return;
-        }
         if (e.KeyCode == Keys.H && e.Control && !e.Shift && !e.Alt)
         {
             e.Handled = e.SuppressKeyPress = true;
             ShowHistory();
-            return;
-        }
-        if (e.KeyCode == Keys.R && e.Control && !e.Shift && !e.Alt)
-        {
-            e.Handled = e.SuppressKeyPress = true;
-            ShowReadWindow();
             return;
         }
         if (_paused)
@@ -1166,13 +1186,15 @@ public sealed class GameWindow : Form
             if (e.KeyCode == Keys.P && !e.Control && !e.Alt) TogglePause();
             return;
         }
-        if (e.KeyCode == Keys.P && !e.Control && !e.Alt && !e.Shift && (_inWorld || _inOpening))
+        // In a list, a letter that starts one of its items goes to that item. Shift with the letter is always the shortcut.
+        bool listLetter = !e.Shift && _screen is ILetterList list && list.HasItemFor(e.KeyCode);
+        if (e.KeyCode == Keys.P && !e.Control && !e.Alt && !listLetter && (_inWorld || _inOpening))
         {
             e.Handled = e.SuppressKeyPress = true;
             TogglePause();
             return;
         }
-        if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !e.Shift && _inTown && _character != null)
+        if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !listLetter && _inTown && _character != null)
         {
             e.Handled = e.SuppressKeyPress = true;
             _inTown = false;
@@ -1192,20 +1214,20 @@ public sealed class GameWindow : Form
             ToggleSound(e.KeyCode);
             return;
         }
-        if (e.KeyCode == Keys.I && !e.Alt && !e.Shift && _inWorld && _character != null && _screen is not SleepScreen)
+        if (e.KeyCode == Keys.I && !e.Alt && (e.Control ? !e.Shift : !listLetter) && _inWorld && _character != null && _screen is not SleepScreen)
         {
             e.Handled = e.SuppressKeyPress = true;
             if (e.Control) ShowInventory();
             else _speech.Speak(Rules.CarryingLine(_character));
             return;
         }
-        if (e.KeyCode == Keys.E && !e.Control && !e.Alt && !e.Shift && _character != null && ReferenceEquals(_screen, _hubScreen))
+        if (e.KeyCode == Keys.E && !e.Control && !e.Alt && !listLetter && _character != null && ReferenceEquals(_screen, _hubScreen))
         {
             e.Handled = e.SuppressKeyPress = true;
             ShowEquipMenu();
             return;
         }
-        if (!e.Control && !e.Alt && !e.Shift && _inWorld && _character != null
+        if (!e.Control && !e.Alt && !listLetter && _inWorld && _character != null
             && (e.KeyCode is Keys.D or Keys.C or Keys.F or Keys.G or Keys.L or Keys.Y or Keys.S))
         {
             e.Handled = e.SuppressKeyPress = true;
@@ -1221,7 +1243,7 @@ public sealed class GameWindow : Form
             });
             return;
         }
-        if (e.KeyCode == Keys.H && !e.Control && !e.Alt && !e.Shift && _inWorld && _character != null)
+        if (e.KeyCode == Keys.H && !e.Control && !e.Alt && !listLetter && _inWorld && _character != null)
         {
             e.Handled = e.SuppressKeyPress = true;
             _speech.Speak(Rules.Condition(_character));

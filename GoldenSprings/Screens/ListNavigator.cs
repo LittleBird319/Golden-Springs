@@ -24,6 +24,9 @@ public static class ListNavigator
         return found >= 0 ? found : null;
     }
 
+    public static bool StartsAny(Keys key, IEnumerable<string> labels) =>
+        key >= Keys.A && key <= Keys.Z && labels.Any(l => l.Length > 0 && char.ToUpperInvariant(l[0]) == (char)key);
+
     /// <summary>Returns the new position, or null if the key isn't a list-navigation key.</summary>
     public static int? Move(Keys key, Keys modifiers, IReadOnlyList<string> labels, int index)
     {

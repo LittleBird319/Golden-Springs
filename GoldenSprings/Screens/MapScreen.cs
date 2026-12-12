@@ -5,7 +5,7 @@ using GoldenSprings.World;
 namespace GoldenSprings.Screens;
 
 /// <summary>The places Becky knows about, nearest first. Up and Down to browse, Enter to hear more, Escape to go back.</summary>
-public sealed class MapScreen : IScreen, IReadableScreen
+public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
 {
     private readonly ISpeech _speech;
     private readonly List<Place> _places;
@@ -21,6 +21,8 @@ public sealed class MapScreen : IScreen, IReadableScreen
 
     public string? ReadableText =>
         "Places you know\n\n" + string.Join("\n", _places.Select(p => $"{p.Name}, {p.SpokenDistance}. {p.Description}"));
+
+    public bool HasItemFor(Keys key) => ListNavigator.StartsAny(key, _places.Select(p => p.Name));
 
     public void Enter()
     {

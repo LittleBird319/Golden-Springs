@@ -1,5 +1,9 @@
 WHAT'S NEW
 
+VERSION 0.21.0
+First-letter navigation now works in menus and lists. If an item starts with the letter you press, you go to it. Shift with the letter still reads your cash, skills and so on. Character files are now locked, so they can't be edited, and the game is harder to change with cheat programs. Your existing characters are locked automatically.
+Ctrl+R now works: it shows what was just said in a window you can read with your screen reader. "Review how you are doing" is now a list you read one line at a time with Up and Down. Help now says where your characters are saved.
+
 VERSION 0.20.0
 Help is now a web page with headings. F1 opens the help menu, and F2, F3 and F4 open how to play, the read me and what is new, each at its own heading. The game waits while the page is open and carries on when you switch back to it.
 

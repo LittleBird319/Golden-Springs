@@ -6,7 +6,7 @@ using GoldenSprings.World;
 namespace GoldenSprings.Screens;
 
 /// <summary>One panning session: pick a spot, then press Enter for each pan until her strength runs out.</summary>
-public sealed class PanningScreen : IScreen, IReadableScreen
+public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
 {
     private enum Phase { ChooseSpot, Panning }
 
@@ -42,6 +42,8 @@ public sealed class PanningScreen : IScreen, IReadableScreen
     }
 
     public string? ReadableText => _lastText.Length > 0 ? _lastText : null;
+
+    public bool HasItemFor(Keys key) => _phase == Phase.ChooseSpot && ListNavigator.StartsAny(key, _spots.Select(s => s.Name));
 
     public void Enter()
     {

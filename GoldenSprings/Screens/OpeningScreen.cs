@@ -8,7 +8,7 @@ namespace GoldenSprings.Screens;
 /// The opening. Scenes are read in one go (R hears them again, Ctrl+R shows them in a window, Enter continues,
 /// Escape skips), then the player chooses why they left home, arrives in town, and is offered a panning lesson.
 /// </summary>
-public sealed class OpeningScreen : IScreen, IReadableScreen
+public sealed class OpeningScreen : IScreen, IReadableScreen, ILetterList
 {
     private enum Phase { Intro, Reason, Arrival, Lesson, Finish }
 
@@ -35,6 +35,8 @@ public sealed class OpeningScreen : IScreen, IReadableScreen
         Phase.Finish => FinishText(),
         _ => _blockText,
     };
+
+    public bool HasItemFor(Keys key) => _phase == Phase.Reason && ListNavigator.StartsAny(key, OpeningContent.Reasons.Select(r => r.Label));
 
     public void Enter()
     {

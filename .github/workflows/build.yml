@@ -53,6 +53,18 @@ jobs:
           name: GoldenSprings-Setup
           path: dist/GoldenSprings-Setup.exe
 
+      - name: Write the release notes from What's New
+        if: env.PUBLISH == 'true'
+        shell: pwsh
+        run: |
+          $notes = @(); $on = $false
+          foreach ($line in Get-Content HelpSource/whatsnew.txt -Encoding utf8) {
+            if ($line -like 'VERSION *') { $on = ($line.Trim() -eq "VERSION $env:APP_VERSION"); continue }
+            if ($on) { $notes += $line }
+          }
+          if (-not ($notes -join '').Trim()) { throw "HelpSource/whatsnew.txt has nothing under VERSION $env:APP_VERSION" }
+          $notes | Set-Content release-notes.md -Encoding utf8
+
       - name: Publish release
         if: env.PUBLISH == 'true'
         uses: softprops/action-gh-release@v2
@@ -60,3 +72,4 @@ jobs:
           tag_name: v${{ env.APP_VERSION }}
           target_commitish: ${{ github.sha }}
           files: dist/GoldenSprings-Setup.exe
+          body_path: release-notes.md

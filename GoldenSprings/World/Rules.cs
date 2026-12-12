@@ -601,16 +601,24 @@ public static class Rules
         return char.ToUpperInvariant(JoinList(parts)[0]) + JoinList(parts)[1..] + ". Press L for how far you are to the next panning level.";
     }
 
-    public static string Status(Character c)
+    public static List<string> StatusLines(Character c)
     {
         var e = Effective(c);
         var s = c.Stats.Values;
         string Stat(string n, int baseV, int eff) => eff == baseV ? $"{n} {baseV}" : $"{n} {baseV}, now {eff}";
-        return $"{c.Name}, age {c.Age}. {Clock(c)}. " +
-               $"{Stat("Strength", s[0], e.Strength)}. {Stat("Endurance", s[1], e.Endurance)}. " +
-               $"{Stat("Wits", s[2], e.Wits)}. {Stat("Charm", s[3], e.Charm)}. " +
-               $"You are {HungerWord(c.Hunger)}, {ThirstWord(c.Thirst)}, and {FatigueWord(c.Fatigue)}. " +
-               $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} in your pocket. {PokeText(c)} " +
-               $"Panning level {PanningLevel(c)}. {Goals.Current(c)}";
+        return new List<string>
+        {
+            $"{c.Name}, age {c.Age}",
+            Clock(c),
+            Stat("Strength", s[0], e.Strength),
+            Stat("Endurance", s[1], e.Endurance),
+            Stat("Wits", s[2], e.Wits),
+            Stat("Charm", s[3], e.Charm),
+            $"You are {HungerWord(c.Hunger)}, {ThirstWord(c.Thirst)}, and {FatigueWord(c.Fatigue)}",
+            $"You have {OpeningContent.SpokenMoney(c.MoneyCents)} in your pocket",
+            PokeText(c),
+            $"Panning level {PanningLevel(c)}",
+            Goals.Current(c),
+        };
     }
 }

@@ -21,6 +21,9 @@ public enum ScoopFeedback
 /// <summary>Player settings, kept in the user's AppData folder so they survive updates.</summary>
 public sealed class Settings
 {
+    /// <summary>Set once the plain-text saves from before 0.21.0 have been locked.</summary>
+    public bool SavesSealed { get; set; }
+
     /// <summary>Speak each letter as the player types a name.</summary>
     public bool KeyboardEcho { get; set; } = true;
 

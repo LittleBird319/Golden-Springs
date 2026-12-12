@@ -8,7 +8,7 @@ HOW TO GET HELP
 F1 opens the help menu. F2 opens how to play and the list of keys. F3 opens this read me. F4 shows what is new in this version. All of them open one help page in your web browser, with headings you can move between: press H in your screen reader. Close the browser tab, or switch back to the game, and the game carries on.
 
 SAVING
-The game saves when you leave a place or finish a session, and when you press Ctrl+S. Characters are saved in your own folder, and you can have as many as you like. Delete a character from the main menu.
+The game saves when you leave a place or finish a session, and when you press Ctrl+S. Characters are saved in your Documents folder, inside Golden Springs, then Saves, and you can have as many as you like. Delete a character from the main menu.
 
 UPDATES
 Choose "Check for updates" on the main menu. If there is a new version, the game downloads it, installs it, and opens again by itself.

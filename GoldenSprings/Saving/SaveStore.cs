@@ -30,9 +30,9 @@ public static class SaveStore
                 SavedAt = DateTime.Now,
                 Character = character,
             };
-            var path = Path.Combine(Folder, FileNameFor(character.Name) + ".json");
+            var path = Path.Combine(Folder, FileNameFor(character.Name) + Extension);
             var temp = path + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(save, Options));
+            File.WriteAllBytes(temp, SaveSeal.Seal(JsonSerializer.Serialize(save, Options)));
             File.Move(temp, path, overwrite: true); // a crash mid-save never damages the old save
             return null;
         }
@@ -42,19 +42,57 @@ public static class SaveStore
         }
     }
 
-    /// <summary>All readable saves, most recent first. Damaged files are skipped.</summary>
+    private const string Extension = ".gsv";
+    private const string OldBackup = ".before-seal";
+
+    /// <summary>How many save files the last List() refused because they were changed or damaged.</summary>
+    public static int Refused { get; private set; }
+
+    /// <summary>
+    /// Locks the plain-text saves made before 0.21.0. It runs until it has worked once. Remove it in a later version,
+    /// so a hand-written plain file can never be brought in.
+    /// </summary>
+    public static void SealOldSaves(Settings settings)
+    {
+        if (settings.SavesSealed) return;
+        bool allDone = true;
+        try
+        {
+            if (Directory.Exists(Folder))
+                foreach (var path in Directory.GetFiles(Folder, "*.json"))
+                {
+                    try
+                    {
+                        var text = File.ReadAllText(path);
+                        if (JsonSerializer.Deserialize<SaveGame>(text, Options) == null) continue;
+                        var sealedPath = Path.ChangeExtension(path, Extension);
+                        if (!File.Exists(sealedPath)) File.WriteAllBytes(sealedPath, SaveSeal.Seal(text));
+                        File.Move(path, path + OldBackup, overwrite: true);
+                    }
+                    catch (JsonException) { /* not one of ours */ }
+                    catch (Exception) { allDone = false; }
+                }
+        }
+        catch (Exception) { allDone = false; }
+        if (!allDone) return;
+        settings.SavesSealed = true;
+        settings.Save();
+    }
+
+    /// <summary>All saves that pass their check, most recent first.</summary>
     public static List<Entry> List()
     {
         var result = new List<Entry>();
+        Refused = 0;
         if (!Directory.Exists(Folder)) return result;
-        foreach (var path in Directory.GetFiles(Folder, "*.json"))
+        foreach (var path in Directory.GetFiles(Folder, "*" + Extension))
         {
             try
             {
-                var save = JsonSerializer.Deserialize<SaveGame>(File.ReadAllText(path), Options);
+                var save = JsonSerializer.Deserialize<SaveGame>(SaveSeal.Open(File.ReadAllBytes(path)), Options);
                 if (save != null) result.Add(new Entry(path, save));
             }
-            catch (Exception) { /* skip files that aren't ours or are damaged */ }
+            catch (Exception) { Refused++; }
         }
         return result.OrderByDescending(e => e.Save.SavedAt).ToList();
     }
@@ -65,6 +103,7 @@ public static class SaveStore
         try
         {
             File.Delete(path);
+            File.Delete(Path.ChangeExtension(path, ".json") + OldBackup); // deleted for good means the old copy too
             return null;
         }
         catch (Exception ex)
