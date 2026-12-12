@@ -1,0 +1,70 @@
+namespace GoldenSprings.World;
+
+/// <summary>
+/// Main Street as a grid, one step to a yard. x runs from the creek (0) east to the sawmill; y runs from the south side
+/// (-2) to the north side (2). Doors sit just off the street: she stands at the edge, faces one, and presses Enter.
+/// </summary>
+public static class Street
+{
+    public const int West = 0, East = 48, South = -2, North = 2;
+
+    /// <summary>Something to walk up to: stand on (X, Y), face Facing, press Enter.</summary>
+    public sealed record Spot(string PlaceId, string Name, int X, int Y, string Facing);
+
+    public static readonly Spot[] Spots =
+    {
+        new(Place.Creek, "the creek", West, 0, "west"),
+        new(Place.BoardingHouse, "the boarding house", 8, North, "north"),
+        new(Place.Assayer, "the assayer's office", 16, South, "south"),
+        new(Place.GeneralStore, "the general store", 24, North, "north"),
+        new(Place.GoldenGoose, "the Golden Goose", 32, South, "south"),
+        new(Place.Sawmill, "the sawmill", East, 0, "east"),
+    };
+
+    public static readonly string[] Directions = { "north", "east", "south", "west" };
+
+    public static string Turn(string facing, int quarter) =>
+        Directions[(Array.IndexOf(Directions, facing) + quarter + 4) % 4];
+
+    public static (int X, int Y) Delta(string facing) => facing switch
+    {
+        "north" => (0, 1),
+        "east" => (1, 0),
+        "south" => (0, -1),
+        _ => (-1, 0),
+    };
+
+    public static bool Inside(int x, int y) => x >= West && x <= East && y >= South && y <= North;
+
+    /// <summary>The door (or creek) she is standing at and facing, if any. The ends of the street are as wide as the street.</summary>
+    public static Spot? Here(int x, int y, string facing) => Spots.FirstOrDefault(s =>
+        s.Facing == facing && s.X == x && (facing is "east" or "west" || s.Y == y));
+
+    /// <summary>What lines up with her: a door to the left or right as she walks the street, or ahead or behind across it.</summary>
+    public static string Lined(int x, int y, string facing)
+    {
+        var parts = new List<string>();
+        foreach (var s in Spots.Where(s => s.X == x && s.Facing is "north" or "south"))
+        {
+            var side = s.Facing == facing ? "ahead" : s.Facing == Turn(facing, 2) ? "behind you"
+                : s.Facing == Turn(facing, -1) ? "on your left" : "on your right";
+            int steps = Math.Abs(s.Y - y);
+            var name = char.ToUpperInvariant(s.Name[0]) + s.Name[1..];
+            parts.Add(steps == 0 ? $"{name} is right {(side == "ahead" ? "in front of you" : side)}." : $"{name} {side}, {Say.Count(steps, "step")}.");
+        }
+        return string.Join(" ", parts);
+    }
+
+    /// <summary>The Space key: the nearest thing to the west and to the east.</summary>
+    public static string Around(int x, int y)
+    {
+        var parts = new List<string>();
+        var here = Spots.FirstOrDefault(s => s.X == x && s.Facing is "north" or "south");
+        if (here != null) parts.Add(Lined(x, y, here.Facing).Replace("ahead", "to the " + here.Facing).Replace("in front of you", "to the " + here.Facing));
+        var west = Spots.Where(s => s.X < x).OrderByDescending(s => s.X).FirstOrDefault();
+        var east = Spots.Where(s => s.X > x).OrderBy(s => s.X).FirstOrDefault();
+        if (west != null) parts.Add($"West: {west.Name}, {Say.Count(x - west.X, "step")}.");
+        if (east != null) parts.Add($"East: {east.Name}, {Say.Count(east.X - x, "step")}.");
+        return string.Join(" ", parts);
+    }
+}

@@ -23,6 +23,7 @@ public sealed class GameWindow : Form
     private bool _inOpening;
     private bool _inTown;
     private bool _paused;
+    private bool _walking; // out on Main Street: everything that returns to town returns to the street
     private readonly TextBox _focusBox;
     private MenuScreen? _hubScreen;
     private MenuScreen? _storeScreen;
@@ -49,6 +50,28 @@ public sealed class GameWindow : Form
         _ when ReferenceEquals(_screen, _storeScreen) => Ambient.Store,
         _ => Ambient.Town,
     };
+
+    /// <summary>
+    /// The day moves while she is walking or working. Menus, pause and open windows stop it. If night falls in the
+    /// middle of a session, she finishes it first.
+    /// </summary>
+    private void ClockTick()
+    {
+        if (_screen is not (WalkScreen or PanningScreen or ChoppingScreen or MiningScreen)
+            || _paused || _dialogsOpen > 0 || _character is not { } c) return;
+        var said = Rules.PassASecond(c);
+        if (said.Length == 0) return;
+        SaveStore.Save(c);
+        if (!c.SleepPending || _screen is not WalkScreen walk)
+        {
+            // Queued, so it follows what is being said instead of cutting it off.
+            _speech.Speak(said, interrupt: false);
+            return;
+        }
+        walk.Halt();
+        _walking = false;
+        StartSleep(said);
+    }
 
     /// <summary>Counts seconds of play (never while paused, in a window, asleep or in the opening) and says an ambient message when the player's chosen time is up.</summary>
     private void AmbientTick()
@@ -95,7 +118,7 @@ public sealed class GameWindow : Form
             if (!IsHandleCreated || IsDisposed) return;
             try { BeginInvoke(() => ShowCurrent(text)); } catch (Exception) { /* closing */ }
         };
-        _ambientTimer.Tick += (_, _) => AmbientTick();
+        _ambientTimer.Tick += (_, _) => { ClockTick(); AmbientTick(); };
         _ambientTimer.Start();
         Shown += (_, _) =>
         {
@@ -187,6 +210,7 @@ public sealed class GameWindow : Form
         _inWorld = false;
         _inTown = false;
         _inOpening = false;
+        _walking = false;
         _paused = false;
         _audio.StopAmbient(fade: false);
         _audio.StopMusic(fade: false);
@@ -280,6 +304,7 @@ public sealed class GameWindow : Form
 
     private void LoadGame(SaveGame save)
     {
+        _walking = false;
         _character = save.Character;
         if (!_character.PlacesMigrated && _character.OpeningDone)
         {
@@ -334,36 +359,46 @@ public sealed class GameWindow : Form
         var c = _character!;
         if (c.SleepPlace == "")
         {
-            ChooseSleepPlace(before);
+            // Bedtime came and she had not found a bed.
+            SleepRough(before);
             return;
         }
         BeginSleepScene(before);
     }
 
-    private void ChooseSleepPlace(string before)
+    private void SleepRough(string before)
     {
         var c = _character!;
-        var items = new List<(string, Action)>();
-        bool canAfford = c.MoneyCents >= Rules.BedCents;
-        if (c.Knows(Place.BoardingHouse))
-            items.Add(($"Pay {OpeningContent.SpokenMoney(Rules.BedCents)} for a bed at Widow Bell's boarding house" + (canAfford ? "" : ", you can't afford it"), () =>
-            {
-                if (!canAfford) { ChooseSleepPlace("You do not have enough money for a bed tonight."); return; }
-                c.MoneyCents -= Rules.BedCents;
-                c.SleepPlace = "bed";
-                SaveStore.Save(c);
-                // What was said before the menu (the end of the session) has been heard already, so it is not said again.
-                BeginSleepScene($"You pay {OpeningContent.SpokenMoney(Rules.BedCents)} and Widow Bell shows you to a bed.");
-            }));
-        items.Add(("Sleep rough by the creek, free", () =>
-        {
-            c.SleepPlace = "rough";
-            c.SleptRough = true;
-            SaveStore.Save(c);
-            BeginSleepScene(Rules.RoughWarning);
-        }));
-        Go(new MenuScreen(_speech, (before.Length > 0 ? before + " " : "") + "Where will you sleep tonight? A bed helps you grow more overnight. Sleeping rough is never penalized, but it carries risks", items, null, instantLetters: false));
+        c.SleepPlace = "rough";
+        c.SleptRough = true;
+        c.SleepPending = true;
+        c.StreetX = 2; // she wakes by the creek
+        c.StreetY = 0;
+        _walking = false;
+        SaveStore.Save(c);
+        BeginSleepScene($"{before} You lie down by the creek. {Rules.RoughWarning}".Trim());
     }
+
+    private void GoToBed()
+    {
+        var c = _character!;
+        if (c.MoneyCents < Rules.BedCents)
+        {
+            ShowGameMenu("Widow Bell is sorry, but you do not have enough money for a bed");
+            return;
+        }
+        c.MoneyCents -= Rules.BedCents;
+        c.SleepPlace = "bed";
+        c.SleepPending = true;
+        c.StreetX = 8; // outside the boarding house
+        c.StreetY = 0;
+        _walking = false;
+        SaveStore.Save(c);
+        BeginSleepScene($"You pay {OpeningContent.SpokenMoney(Rules.BedCents)} and Widow Bell shows you to a bed.");
+    }
+
+    private (string, Action) BedItem() =>
+        ($"Go to bed at Widow Bell's boarding house, {OpeningContent.SpokenMoney(Rules.BedCents)}", GoToBed);
 
     private void BeginSleepScene(string before)
     {
@@ -402,6 +437,18 @@ public sealed class GameWindow : Form
         _inWorld = true;
         _inTown = true;
         _inOpening = false;
+        if (_character!.SleepPending)
+        {
+            // Night fell while she was at work.
+            _walking = false;
+            StartSleep(message.TrimEnd('.') + ".");
+            return;
+        }
+        if (_walking)
+        {
+            ShowStreet(message);
+            return;
+        }
         _audio.PlayBackground("town");
         var c = _character!;
         Rules.FixEquipped(c);
@@ -421,6 +468,7 @@ public sealed class GameWindow : Form
                 items.Add((Rules.ShovelOn(c) ? "Work the creek, panning for gold, with your shovel" : "Work the creek, panning for gold", StartPanning));
                 break;
         }
+        items.Add(("Walk around town", () => { _walking = true; ShowStreet("You step out to stretch your legs"); }));
         items.Add(($"Change the tool in your hands, Shift plus E. You are holding {Rules.EquippedName(c)}", ShowEquipMenu));
         if (c.LeftInCreek > 0 && Rules.PokeRoom(c) > 0)
             items.Add((Rules.GatherText(c), () =>
@@ -450,6 +498,11 @@ public sealed class GameWindow : Form
             }));
         if (c.Knows(Place.Assayer) && c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
+        if (Rules.CanGoToBed(c))
+        {
+            if (c.Knows(Place.BoardingHouse)) items.Add(BedItem());
+            items.Add(("Sleep rough by the creek, free", () => SleepRough("")));
+        }
         items.Add(("Talk to someone", ShowPeopleMenu));
         items.Add(("Review how you are doing", ShowReview));
         items.Add(("Save game", () => SaveCurrentGame()));
@@ -469,6 +522,70 @@ public sealed class GameWindow : Form
         items.Add(("Back to town", Back));
         Go(new MenuScreen(_speech, "How you are doing. Up and Down read one line at a time. Escape goes back",
             items, Back, instantLetters: false));
+    }
+
+    // ---- Walking Main Street
+
+    private void ShowStreet(string message)
+    {
+        _inWorld = true;
+        _inTown = false;
+        _storeScreen = null;
+        var c = _character!;
+        Go(new WalkScreen(_speech, c, message.TrimEnd('.'), _settings.HintsOn,
+            screen => _paused || _dialogsOpen > 0 || !ReferenceEquals(_screen, screen),
+            EnterSpot,
+            RestAwhile,
+            DrinkFromCreek,
+            () => { _walking = false; SaveStore.Save(c); ShowGameMenu("Back to the town menu"); }));
+    }
+
+    /// <summary>Enter at a door, the creek or the sawmill.</summary>
+    private void EnterSpot(Street.Spot spot)
+    {
+        var c = _character!;
+        SaveStore.Save(c);
+        void Back() => ShowGameMenu("Back on the street");
+        void Choose(string title, List<(string, Action)> items)
+        {
+            items.Add(("Back to the street", Back));
+            Go(new MenuScreen(_speech, title, items, Back, instantLetters: false));
+        }
+        switch (spot.PlaceId)
+        {
+            case Place.Creek:
+                var creek = new List<(string, Action)>();
+                if (c.Equipped is "pan" or "shovel") creek.Add(("Pan for gold", StartPanning));
+                creek.Add(("Kneel and drink from the creek", DrinkFromCreek));
+                if (Rules.CanGoToBed(c)) creek.Add(("Sleep rough here, free", () => SleepRough("")));
+                Choose("At the creek", creek);
+                break;
+            case Place.BoardingHouse:
+                _speech.LeadWith("door-open");
+                var house = new List<(string, Action)>
+                {
+                    ($"Eat a plain meal, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal),
+                };
+                if (Rules.CanGoToBed(c)) house.Add(BedItem());
+                Choose("Widow Bell's boarding house", house);
+                break;
+            case Place.Assayer:
+                _speech.LeadWith("door-open");
+                if (c.GoldGrains > 0) SellGold();
+                else ShowGameMenu("Ezra Penny looks up from his scales. You have no gold to sell yet");
+                break;
+            case Place.GeneralStore:
+                _speech.LeadWith("door-open");
+                ShowStore("You step into Hattie Mercer's general store");
+                break;
+            case Place.GoldenGoose:
+                EnterGoose();
+                break;
+            default:
+                if (c.Logs > 0) SellLogs();
+                else ShowGameMenu("Tom Ashby waves from his saw. You have no logs to sell");
+                break;
+        }
     }
 
     // ---- The tool in her hands
@@ -1194,7 +1311,7 @@ public sealed class GameWindow : Form
             TogglePause();
             return;
         }
-        if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !listLetter && _inTown && _character != null)
+        if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !listLetter && (_inTown || _screen is WalkScreen) && _character != null)
         {
             e.Handled = e.SuppressKeyPress = true;
             _inTown = false;
