@@ -27,4 +27,5 @@
 - tree-creak.wav, wood-groan.wav, chips-fly.wav and tree-shudder.wav: Kenney "RPG Audio" (creak1, creak3, chop, creak2), CC0, kenney.nl, slowed, lowered and filtered.
 - The crickets under snore-female.wav and snore-male.wav were mixed in louder, using the cricket clip made earlier with Eleven Labs sound effects.
 
+- tree-fall.wav: "R22-44-Tree Falls and Hits Ground" by craigsmith on Freesound (https://freesound.org/s/486263/), Creative Commons 0. Trimmed and levelled.
 - cheer-female.wav and timber-female.wav: Eleven Labs speech, library voice "Clover". cheer-male.wav and timber-male.wav: library voice "Harry - Fierce Warrior". sigh-female.wav and sigh-male.wav ("Aw, shoot") use the same two voices. Trimmed and levelled. Generated on a paid Eleven Labs plan, which includes a commercial licence.

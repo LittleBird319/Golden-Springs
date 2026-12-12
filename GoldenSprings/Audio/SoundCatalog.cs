@@ -44,7 +44,7 @@ public static class SoundCatalog
         new("wood-groan", "Wood groaning", "A long, low groan of wood under strain. You hear this when the tree is weakening."),
         new("chips-fly", "Chips flying", "A quick scatter of wood chips. You hear this right after the groan."),
         new("tree-creak", "Tree creaking and leaning", "A slow creak as the trunk starts to lean. You hear this just before the tree comes down."),
-        new("tree-fall", "Tree falling", "The crash of a tree hitting the ground. Not recorded yet."),
+        new("tree-fall", "Tree falling", "The crack and crash of a tree hitting the ground, after the shout of timber."),
         new("timber-female", "Timber, woman", "A woman shouting timber. You hear it when your tree falls, if your character is a woman."),
         new("timber-male", "Timber, man", "A man shouting timber. You hear it when your tree falls, if your character is a man."),
         new("goose-honk", "Goose honk", "A goose honking as you open the door of the Golden Goose."),
