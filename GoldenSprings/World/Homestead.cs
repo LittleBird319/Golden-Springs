@@ -72,13 +72,16 @@ public static class Homestead
     {
         c.MoneyCents -= NailsCents;
         c.CabinLogs -= CabinLogsNeeded;
-        for (int i = 0; i < BuildSeconds; i++) Rules.PassASecond(c);
+        var passed = new List<string>(); // noon and the five o'clock warning go by while she works
+        for (int i = 0; i < BuildSeconds; i++)
+            if (Rules.PassASecond(c) is { Length: > 0 } note) passed.Add(note);
         c.HasCabin = true;
         c.Fatigue = Math.Min(100, c.Fatigue + 50);
         Rules.AddEffort(c, 0, 10);
         Rules.AddEffort(c, 1, 10);
         return "Tom Ashby comes over to lend a hand. You notch the logs, roll them up one course at a time, split shakes for the roof and hang a door. " +
-               $"By evening you have a cabin of your own. It is {Rules.SpokenTime(Rules.MinuteOfDay(c))}.";
+               $"When you finish, you have a cabin of your own. It is {Rules.SpokenTime(Rules.MinuteOfDay(c))}." +
+               (passed.Count > 0 ? " While you worked: " + string.Join(" ", passed) : "");
     }
 
     public static string BuildBunk(Character c)

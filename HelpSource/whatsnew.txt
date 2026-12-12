@@ -1,5 +1,11 @@
 WHAT'S NEW
 
+VERSION 0.23.5
+Resting at the creek, the woodlot, the rock face or your cabin now leaves you there.
+The woodlot and the rock face have their own background sounds as soon as you arrive.
+While you raise your cabin, you now hear the time notices that pass.
+The Golden Goose menu no longer runs two sentences together.
+
 VERSION 0.23.4
 A bug hunt.
 A new character can no longer take the name of one you already have, which would have replaced that character.

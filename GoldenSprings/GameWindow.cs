@@ -438,12 +438,12 @@ public sealed class GameWindow : Form
     private void RestAwhile()
     {
         var c = _character!;
-        if (c.Fatigue < 20) { ShowGameMenu("You are fresh already"); return; }
+        if (c.Fatigue < 20) { Stay("You are fresh already"); return; }
         RestScreen? rest = null;
         rest = new RestScreen(_speech, c, () => _paused || _dialogsOpen > 0 || !ReferenceEquals(_screen, rest), said =>
         {
             SaveStore.Save(c);
-            ShowGameMenu(said.TrimEnd('.'));
+            Stay(said.TrimEnd('.'));
         });
         Go(rest);
     }
@@ -559,12 +559,15 @@ public sealed class GameWindow : Form
             Place.Assayer => ShowAssayer,
             Place.GeneralStore => ShowStore,
             Place.Sawmill => ShowSawmill,
-            _ => null, // the Golden Goose, the cabin and the work places already look after themselves
+            Place.Cabin => ShowCabin,
+            Place.Woodlot => ShowWoodlot,
+            Place.RockFace => ShowRockFace,
+            _ => null, // the Golden Goose looks after itself
         };
         switch (spot.PlaceId)
         {
             case Place.Creek: ShowCreek("At the creek"); break;
-            case Place.RockFace: ShowRockFace(); break;
+            case Place.RockFace: ShowRockFace("At the rock face"); break;
             case Place.BoardingHouse:
                 _speech.LeadWith("door-open");
                 ShowBoardingHouse("Widow Bell's boarding house");
@@ -579,7 +582,7 @@ public sealed class GameWindow : Form
                 break;
             case Place.GoldenGoose: EnterGoose(); break;
             case Place.Cabin: ShowCabin("Your own ground"); break;
-            case Place.Woodlot: ShowWoodlot(); break;
+            case Place.Woodlot: ShowWoodlot("At the woodlot"); break;
             default: ShowSawmill("The sawmill"); break;
         }
     }
@@ -628,13 +631,14 @@ public sealed class GameWindow : Form
         PlaceMenu(message, items);
     }
 
-    private void ShowRockFace()
+    private void ShowRockFace(string message)
     {
+        _speech.PlayBackground("rockface");
         var c = _character!;
         var items = new List<(string, Action)>();
         var blocker = Rules.MiningBlocker(c);
         if (blocker == "") items.Add(Work("Work the rock face with your pick", "pick", StartMining));
-        PlaceMenu(blocker == "" ? "At the rock face" : $"At the rock face. {blocker}", items);
+        PlaceMenu(blocker == "" ? message : $"{message.TrimEnd('.')}. {blocker}", items);
     }
 
     private void ShowBoardingHouse(string title)
@@ -667,11 +671,12 @@ public sealed class GameWindow : Form
         PlaceMenu(message, items);
     }
 
-    private void ShowWoodlot()
+    private void ShowWoodlot(string message)
     {
+        _speech.PlayBackground("woodlot");
         var c = _character!;
         var items = new List<(string, Action)>();
-        string title = "At the woodlot";
+        string title = message.TrimEnd('.');
         if (!Gear.Has(c, Gear.Axe)) title += ". You need a felling axe. Hattie Mercer's general store sells one";
         else if (!c.Skills.Contains(Rules.WoodcuttingSkill)) title += ". Ask Dusty at the creek to show you how to swing your axe";
         else items.Add(Work("Chop wood", "axe", StartChopping));
@@ -1088,7 +1093,7 @@ public sealed class GameWindow : Form
             ("Leave the Golden Goose", Leave),
         };
         var prompt = message.Length > 0 ? message : "At the Golden Goose";
-        Go(new MenuScreen(_speech, $"{prompt} You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));
+        Go(new MenuScreen(_speech, $"{prompt.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));
     }
 
     private void EatAtGoose()
