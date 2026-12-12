@@ -85,7 +85,7 @@ MINING
 At panning level 5 the rock face opens up. You need a miner's pick from Hattie Mercer for 4 dollars and Strength 8. Walk to the rock face, press Enter, and choose to work it. Each swing tires you twice as much as a pan, but a find is bigger. A swing on plain rock earns 1 point and a gold strike 2. Every 25 points is a mining level, which makes strikes likelier and bigger.
 
 PRACTICE BOOST AND AUTO WORK
-Every ten nuggets you find adds 5 percent to your panning, every ten trees you fell adds 5 percent to your woodcutting, and every ten gold strikes adds 5 percent to your mining, each up to 25 percent. At 25 percent the auto feature for that work unlocks: press A and you do all your remaining pans or swings at once.
+Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. In woodcutting and mining, each level after the first adds 5 percent, so level 6 gives 25 percent. At 25 percent the auto feature for that work unlocks: press A and you do all your remaining pans or swings at once.
 
 YOUR CABIN AND BED
 At panning level 4 you can raise a cabin. Carry logs to your cabin site and stack them there. When 40 logs are stacked and you have 3 dollars for nails, choose to raise the cabin. It takes eight hours, so start before 1 in the afternoon. With a cabin, stack 3 more logs and build a bed. Sleeping in your own bed is free, and you grow one and a quarter times as much overnight.

@@ -173,7 +173,6 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
                 text += took == Rules.LogsPerTree ? $" You cut {Say.Count(took, "good log")} from it."
                     : took > 0 ? $" You can carry only {Say.Count(took, "log")}, so the rest stays here for you to come back for."
                     : " You can't carry any more, so the logs stay here for you to come back for.";
-                text += Rules.SkillBoostNews(_character.TreesFelled, "tree", "auto chop");
             }
             else
             {
@@ -213,7 +212,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
 
         if (Rules.WoodcuttingLevel(_character) > level)
         {
-            text += $" You reach woodcutting level {Rules.WoodcuttingLevel(_character)}.";
+            text += $" You reach woodcutting level {Rules.WoodcuttingLevel(_character)}." + Rules.SkillBoostNews(Rules.WoodcuttingLevel(_character), "auto chop");
             sounds.Add("goal-chime");
         }
         bool done = _swingsLeft <= 0 || full;

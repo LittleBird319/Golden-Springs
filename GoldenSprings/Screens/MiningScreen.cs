@@ -51,7 +51,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         var sounds = new List<string> { sound };
         if (Rules.MiningSkillLevel(_character) > level)
         {
-            text += $" You reach mining level {Rules.MiningSkillLevel(_character)}.";
+            text += $" You reach mining level {Rules.MiningSkillLevel(_character)}." + Rules.SkillBoostNews(Rules.MiningSkillLevel(_character), "auto mine");
             sounds.Add("goal-chime");
         }
         if (Done)
@@ -97,7 +97,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         _character.GoldStrikes++;
         var text = $"The rock splits and gold shows in the seam. You pry loose {(Rules.KindOfFind(grains) == "nugget" ? $"a nugget of {Say.Count(grains, "grain")}" : Rules.SpokenGold(grains))}.";
         if (kept < grains) text += kept == 0 ? " Your poke is full, so the rest stays in the rock." : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)}.";
-        return ("find-nugget", text + Rules.SkillBoostNews(_character.GoldStrikes, "gold strike", "auto mine"));
+        return ("find-nugget", text);
     }
 
     private void Gain(int points)

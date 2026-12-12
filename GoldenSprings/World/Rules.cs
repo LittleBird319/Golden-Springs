@@ -136,22 +136,21 @@ public static class Rules
     public const int PointsPerMineLevel = 25;
     public static int MiningSkillLevel(Character c) => 1 + c.MiningPoints / PointsPerMineLevel;
     public const int LogsPerTree = 2;
-    public const int PerBoost = 10;
+    /// <summary>Woodcutting and mining gain 5 percent with each level after the first, so level 6 reaches 25 percent.</summary>
+    private static int LevelBoost(int level) => 5 * Math.Min(MaxBoostSteps, level - 1);
+    public static int WoodBoost(Character c) => LevelBoost(WoodcuttingLevel(c));
+    public static int MineBoost(Character c) => LevelBoost(MiningSkillLevel(c));
+    public static bool AutoChopUnlocked(Character c) => WoodBoost(c) >= 25;
+    public static bool AutoMineUnlocked(Character c) => MineBoost(c) >= 25;
 
-    private static int Steps(int count) => Math.Min(MaxBoostSteps, count / PerBoost);
-    public static int WoodBoost(Character c) => 5 * Steps(c.TreesFelled);
-    public static int MineBoost(Character c) => 5 * Steps(c.GoldStrikes);
-    public static bool AutoChopUnlocked(Character c) => Steps(c.TreesFelled) >= MaxBoostSteps;
-    public static bool AutoMineUnlocked(Character c) => Steps(c.GoldStrikes) >= MaxBoostSteps;
-
-    /// <summary>What a new tree or gold strike says when it moves a boost up, or "".</summary>
-    public static string SkillBoostNews(int count, string thing, string auto)
+    /// <summary>What reaching a new level says about the boost, or "" once it is already at its limit.</summary>
+    public static string SkillBoostNews(int level, string auto)
     {
-        if (count == 0 || count % PerBoost != 0 || count / PerBoost > MaxBoostSteps) return "";
-        int percent = 5 * (count / PerBoost);
+        if (level < 2 || level > MaxBoostSteps + 1) return "";
+        int percent = LevelBoost(level);
         return percent >= 25
-            ? $" That is {Say.Count(count, thing)}. Your boost has reached 25 percent, and you have unlocked {auto}. Press A to do all your remaining swings at once."
-            : $" That is {Say.Count(count, thing)}. Your boost is now {percent} percent.";
+            ? $" Your boost has reached 25 percent, and you have unlocked {auto}. Press A to do all your remaining swings at once."
+            : $" Your boost is now {percent} percent.";
     }
 
     /// <summary>How many axe blows a tree takes before it falls. Better woodcutters need fewer.</summary>

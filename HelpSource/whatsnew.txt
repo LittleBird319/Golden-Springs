@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.23.3
+Your woodcutting and mining boosts now rise with your level: 5 percent at level 2, up to 25 percent at level 6, which unlocks auto chop or auto mine.
+
 VERSION 0.23.2
 After you eat, sell, talk or drink at a place, you stay there with its choices until you choose to leave.
 
