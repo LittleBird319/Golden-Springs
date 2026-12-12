@@ -22,6 +22,7 @@
 
 - dusty-*.mp3: Dusty's lines, made with Eleven Labs speech using the voice "Dusty Gray", designed for this game (see docs/DUSTY-LINES.md).
 - hen-*.mp3: Hen Pike's lines, made with Eleven Labs speech using the library voice "CiCi - Sweet, Loving and Accepting" (see docs/HEN-LINES.md). Generated on a paid Eleven Labs plan, which includes a commercial licence.
+- sawmill.mp3: "Sawmill #1" (S1536), cabin.mp3: "Forest #4" (S2749), boarding-house.mp3: "Restaurant #3" (S3377), goose.mp3: "Atmosphere Bar #2" (S0481, by DavidGreck), assayer.mp3: "Coins #2" (S0194). BigSoundBank.com, CC0; all by Joseph Sardin unless noted. Trimmed, looped and levelled.
 - goose-honk.wav: cut from "Canada Geese Honks" by Kinoton, freesound.org/s/423346, Creative Commons 0.
 
 - tree-creak.wav, wood-groan.wav, chips-fly.wav and tree-shudder.wav: Kenney "RPG Audio" (creak1, creak3, chop, creak2), CC0, kenney.nl, slowed, lowered and filtered.

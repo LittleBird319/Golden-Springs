@@ -644,6 +644,7 @@ public sealed class GameWindow : Form
 
     private void ShowBoardingHouse(string title)
     {
+        _speech.PlayBackground("boarding-house");
         var c = _character!;
         var items = new List<(string, Action)>
         {
@@ -663,6 +664,7 @@ public sealed class GameWindow : Form
 
     private void ShowAssayer(string message)
     {
+        _speech.PlayBackground("assayer");
         var c = _character!;
         var items = new List<(string, Action)>();
         if (c.GoldGrains > 0) items.Add(($"Sell your gold, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
@@ -686,6 +688,7 @@ public sealed class GameWindow : Form
 
     private void ShowSawmill(string message)
     {
+        _speech.PlayBackground("sawmill");
         var c = _character!;
         var items = new List<(string, Action)>();
         if (c.Logs > 0) items.Add(($"Sell your logs, {Say.Count(c.Logs, "log")}", SellLogs));
@@ -695,6 +698,7 @@ public sealed class GameWindow : Form
 
     private void ShowCabin(string message)
     {
+        _speech.PlayBackground("cabin");
         var c = _character!;
         var items = new List<(string, Action)>();
         void Do(string said) { SaveStore.Save(c); ShowCabin(said); }
@@ -1068,7 +1072,7 @@ public sealed class GameWindow : Form
     private void ShowGoose(string message)
     {
         _storeScreen = null;
-        _audio.PlayBackground("store-fire");
+        _audio.PlayBackground("goose", "store-fire");
         var c = _character!;
         void Leave()
         {
