@@ -13,6 +13,8 @@ public sealed class GameAudio : IDisposable
     private readonly string _folder = Path.Combine(AppContext.BaseDirectory, "Sounds");
     private readonly Settings _settings;
     private WaveOutEvent? _output;
+    // The game and the thread that plays sounds one after another both start and stop effects, so they take turns.
+    private readonly object _effect = new();
     private AudioFileReader? _reader;
     private WaveOutEvent? _musicOutput;
     private AudioFileReader? _musicReader;
@@ -77,12 +79,15 @@ public sealed class GameAudio : IDisposable
         if (path == null || !_settings.SoundsOn) return TimeSpan.Zero;
         try
         {
-            Stop();
-            _reader = new AudioFileReader(path) { Volume = _settings.EffectsVolume / 100f };
-            _output = new WaveOutEvent();
-            _output.Init(Place(_reader, name).ToWaveProvider());
-            _output.Play();
-            return _reader.TotalTime;
+            lock (_effect)
+            {
+                Stop();
+                _reader = new AudioFileReader(path) { Volume = _settings.EffectsVolume / 100f };
+                _output = new WaveOutEvent();
+                _output.Init(Place(_reader, name).ToWaveProvider());
+                _output.Play();
+                return _reader.TotalTime;
+            }
         }
         catch (Exception)
         {
@@ -92,10 +97,15 @@ public sealed class GameAudio : IDisposable
 
     public void Stop()
     {
-        _output?.Dispose();
-        _reader?.Dispose();
-        _output = null;
-        _reader = null;
+        lock (_effect)
+        {
+            var output = _output;
+            var reader = _reader;
+            _output = null;
+            _reader = null;
+            try { output?.Dispose(); reader?.Dispose(); }
+            catch (Exception) { /* a sound that won't stop cleanly must never stop the game */ }
+        }
         (WaveOutEvent Output, AudioFileReader Reader)[] layers;
         lock (_layers) { layers = _layers.ToArray(); _layers.Clear(); }
         foreach (var (output, reader) in layers)
