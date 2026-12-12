@@ -404,7 +404,7 @@ public sealed class GameWindow : Form
         var c = _character!;
         if (c.MoneyCents < Rules.BedCents)
         {
-            ShowGameMenu("Widow Bell is sorry, but you do not have enough money for a bed");
+            Stay("Widow Bell is sorry, but you do not have enough money for a bed");
             return;
         }
         c.MoneyCents -= Rules.BedCents;
@@ -531,6 +531,7 @@ public sealed class GameWindow : Form
     {
         _inWorld = true;
         _storeScreen = null;
+        _place = null;
         var c = _character!;
         Homestead.LearnPlaces(c);
         Go(new WalkScreen(_speech, c, message.TrimEnd('.'), _settings.HintsOn,
@@ -548,9 +549,18 @@ public sealed class GameWindow : Form
         var c = _character!;
         SaveStore.Save(c);
         Rules.FixEquipped(c);
+        _place = spot.PlaceId switch
+        {
+            Place.Creek => ShowCreek,
+            Place.BoardingHouse => ShowBoardingHouse,
+            Place.Assayer => ShowAssayer,
+            Place.GeneralStore => ShowStore,
+            Place.Sawmill => ShowSawmill,
+            _ => null, // the Golden Goose, the cabin and the work places already look after themselves
+        };
         switch (spot.PlaceId)
         {
-            case Place.Creek: ShowCreek(); break;
+            case Place.Creek: ShowCreek("At the creek"); break;
             case Place.RockFace: ShowRockFace(); break;
             case Place.BoardingHouse:
                 _speech.LeadWith("door-open");
@@ -558,7 +568,7 @@ public sealed class GameWindow : Form
                 break;
             case Place.Assayer:
                 _speech.LeadWith("door-open");
-                ShowAssayer();
+                ShowAssayer("The assayer's office");
                 break;
             case Place.GeneralStore:
                 _speech.LeadWith("door-open");
@@ -567,8 +577,17 @@ public sealed class GameWindow : Form
             case Place.GoldenGoose: EnterGoose(); break;
             case Place.Cabin: ShowCabin("Your own ground"); break;
             case Place.Woodlot: ShowWoodlot(); break;
-            default: ShowSawmill(); break;
+            default: ShowSawmill("The sawmill"); break;
         }
+    }
+
+    private Action<string>? _place; // the menu of the place she is in, or null out on the street
+
+    /// <summary>After doing something indoors she stays there, with that place's choices, until she chooses to leave.</summary>
+    private void Stay(string message)
+    {
+        if (_place == null || _character!.SleepPending) ShowGameMenu(message);
+        else _place(message.TrimEnd('.'));
     }
 
     private void PlaceMenu(string title, List<(string, Action)> items)
@@ -582,7 +601,7 @@ public sealed class GameWindow : Form
     private (string, Action) Work(string label, string tool, Action start) =>
         (label, () => { _character!.Equipped = tool; start(); });
 
-    private void ShowCreek()
+    private void ShowCreek(string message)
     {
         var c = _character!;
         var items = new List<(string, Action)>
@@ -595,7 +614,7 @@ public sealed class GameWindow : Form
             {
                 var said = Rules.Gather(c);
                 SaveStore.Save(c);
-                ShowGameMenu(said);
+                Stay(said);
             }));
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
         items.Add(("Talk to Dusty", () => TalkTo(People.Dusty)));
@@ -603,7 +622,7 @@ public sealed class GameWindow : Form
             items.Add(("Ask Dusty to show you how to swing your axe", AxeLesson));
         if (c.Fatigue >= 20) items.Add(("Sit in the shade and rest", RestAwhile));
         if (Rules.CanGoToBed(c)) items.Add(("Sleep rough here, free", () => SleepRough("")));
-        PlaceMenu("At the creek", items);
+        PlaceMenu(message, items);
     }
 
     private void ShowRockFace()
@@ -634,7 +653,7 @@ public sealed class GameWindow : Form
         PlaceMenu(title, items);
     }
 
-    private void ShowAssayer()
+    private void ShowAssayer(string message)
     {
         var c = _character!;
         var items = new List<(string, Action)>();
@@ -642,7 +661,7 @@ public sealed class GameWindow : Form
         if (c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
         items.Add(("Talk to Ezra Penny", () => TalkTo(People.EzraPenny)));
-        PlaceMenu("The assayer's office", items);
+        PlaceMenu(message, items);
     }
 
     private void ShowWoodlot()
@@ -656,13 +675,13 @@ public sealed class GameWindow : Form
         PlaceMenu(title, items);
     }
 
-    private void ShowSawmill()
+    private void ShowSawmill(string message)
     {
         var c = _character!;
         var items = new List<(string, Action)>();
         if (c.Logs > 0) items.Add(($"Sell your logs, {Say.Count(c.Logs, "log")}", SellLogs));
         items.Add(("Talk to Tom Ashby", () => TalkTo(People.TomAshby)));
-        PlaceMenu("The sawmill", items);
+        PlaceMenu(message, items);
     }
 
     private void ShowCabin(string message)
@@ -740,7 +759,7 @@ public sealed class GameWindow : Form
         }
         SaveStore.Save(c);
         var spoken = PlayVoice(text);
-        ShowGameMenu(spoken.Length > 0 ? spoken : "Back on the street");
+        Stay(spoken.Length > 0 ? spoken : "You finish talking");
     }
 
     /// <summary>
@@ -765,7 +784,7 @@ public sealed class GameWindow : Form
         SaveStore.Save(c);
         var spoken = PlayVoice(VoiceLines.DustyAxeLesson +
             " Dusty walks you through your first swings, and you learn woodcutting. At the woodlot, press Enter to swing and listen to the tree. A log is heavy, so mind how much you can carry.");
-        ShowGameMenu(spoken);
+        Stay(spoken);
     }
 
     private void StartChopping()
@@ -792,7 +811,7 @@ public sealed class GameWindow : Form
         _speech.LeadWith("door-open");
         // Tom greets the timber as she brings it in, before any price is named.
         ShowDeal(deal, PlayVoice($"{VoiceLines.TomLogs} At the sawmill, Tom Ashby looks over your {Say.Count(count, "log")}."), $"your {Say.Count(count, "log")}", true,
-            cents => CompleteLogSale(count, cents), () => ShowGameMenu("You decide to hold on to your logs for now"));
+            cents => CompleteLogSale(count, cents), () => Stay("You decide to hold on to your logs for now"));
     }
 
     private void CompleteLogSale(int count, int cents)
@@ -803,7 +822,7 @@ public sealed class GameWindow : Form
         Rules.AddEffort(c, 3, 2); // dealing fairly with a sawyer is practice for her Charm
         SaveStore.Save(c);
         var spoken = $"Tom Ashby counts {Say.Count(count, "log")} twice and pays you {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}.";
-        ShowGameMenu(spoken);
+        Stay(spoken);
     }
 
     private void ShowStore(string message)
@@ -937,7 +956,7 @@ public sealed class GameWindow : Form
         var c = _character!;
         if (c.MoneyCents < Gear.ClaimCents)
         {
-            ShowGameMenu($"Ezra Penny shakes his head. A claim costs {OpeningContent.SpokenMoney(Gear.ClaimCents)}, and you have {OpeningContent.SpokenMoney(c.MoneyCents)}");
+            Stay($"Ezra Penny shakes his head. A claim costs {OpeningContent.SpokenMoney(Gear.ClaimCents)}, and you have {OpeningContent.SpokenMoney(c.MoneyCents)}");
             return;
         }
         c.MoneyCents -= Gear.ClaimCents;
@@ -945,7 +964,7 @@ public sealed class GameWindow : Form
         var goal = Goals.Advance(c);
         if (goal.Length > 0) _speech.LeadWith("goal-chime");
         SaveStore.Save(c);
-        ShowGameMenu($"Ezra Penny writes your name in his book. The claim is yours. Your claim is now a place to pan at the creek. {goal}".Trim());
+        Stay($"Ezra Penny writes your name in his book. The claim is yours. Your claim is now a place to pan at the creek. {goal}".Trim());
     }
 
     private void StartPanning()
@@ -999,7 +1018,7 @@ public sealed class GameWindow : Form
         var c = _character!;
         if (c.MoneyCents < Rules.MealCents)
         {
-            ShowGameMenu("You can't afford a meal. Sell some gold first");
+            Stay("You can't afford a meal. Sell some gold first");
             return;
         }
         c.MoneyCents -= Rules.MealCents;
@@ -1007,7 +1026,7 @@ public sealed class GameWindow : Form
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("eat");
         SaveStore.Save(c);
-        ShowGameMenu($"You eat a plain, hot meal at the boarding house and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
+        Stay($"You eat a plain, hot meal at the boarding house and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
     }
 
     private void DrinkFromCreek()
@@ -1017,7 +1036,7 @@ public sealed class GameWindow : Form
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.DrinkFatigueRelief);
         _speech.LeadWith("drink");
         SaveStore.Save(c);
-        ShowGameMenu("You kneel at the creek and drink the cold water. You are not thirsty");
+        Stay("You kneel at the creek and drink the cold water. You are not thirsty");
     }
 
     // ---- The Golden Goose
@@ -1086,7 +1105,7 @@ public sealed class GameWindow : Form
         var deal = new Haggle(Haggle.Ezra, selling: true, Rules.SellValueCents(c));
         _speech.LeadWith("door-open");
         ShowDeal(deal, $"At the assayer's office, Ezra Penny weighs your gold twice. You have {Rules.PokeContents(c)}, {Rules.SpokenGold(c.GoldGrains)} in all.",
-            "your gold", true, CompleteGoldSale, () => ShowGameMenu("You decide to keep your gold for now"));
+            "your gold", true, CompleteGoldSale, () => Stay("You decide to keep your gold for now"));
     }
 
     private void CompleteGoldSale(int cents)
@@ -1102,7 +1121,7 @@ public sealed class GameWindow : Form
         if (goal.Length > 0) _speech.LeadWith("goal-chime");
         var gathered = _settings.AutoGatherGold && c.LeftInCreek > 0 ? " " + Rules.Gather(c) : "";
         SaveStore.Save(c);
-        ShowGameMenu($"Ezra Penny buys {contents}, {Rules.SpokenGold(sold)} in all, for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}{gathered}".Trim());
+        Stay($"Ezra Penny buys {contents}, {Rules.SpokenGold(sold)} in all, for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}{gathered}".Trim());
     }
 
     /// <summary>Saves the current character. Ctrl+S does the same from anywhere in the game.</summary>

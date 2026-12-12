@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.23.2
+After you eat, sell, talk or drink at a place, you stay there with its choices until you choose to leave.
+
 VERSION 0.23.1
 Walking no longer repeats the welcome back message with your steps.
 The woodlot is now on the map once you have an axe or have learned woodcutting. The rock face and your cabin site are added once they are open to you.
