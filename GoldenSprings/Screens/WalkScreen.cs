@@ -1,0 +1,153 @@
+using GoldenSprings.Characters;
+using GoldenSprings.Speech;
+using GoldenSprings.World;
+
+namespace GoldenSprings.Screens;
+
+/// <summary>
+/// Walking Main Street. Up and Down step, Ctrl with them starts and stops auto walk, Shift with Left or Right side steps,
+/// Ctrl with Left or Right turns, Space says what is around, Enter goes in, Escape returns to the town menu.
+/// </summary>
+public sealed class WalkScreen : IScreen, IReadableScreen
+{
+    private readonly Announcer _speech;
+    private readonly Character _c;
+    private readonly string _message;
+    private readonly bool _hints;
+    private readonly Func<WalkScreen, bool> _frozen;
+    private readonly Action<Street.Spot> _onEnter;
+    private readonly Action _onBack;
+    private readonly System.Windows.Forms.Timer _auto = new() { Interval = 550 };
+    private int _autoDirection; // 1 forward, -1 backward, 0 standing
+    private bool _otherFoot;
+    private string _lastText = "";
+
+    public WalkScreen(Announcer speech, Character character, string message, bool hints,
+        Func<WalkScreen, bool> frozen, Action<Street.Spot> onEnter, Action onBack)
+    {
+        _speech = speech;
+        _c = character;
+        _message = message;
+        _hints = hints;
+        _frozen = frozen;
+        _onEnter = onEnter;
+        _onBack = onBack;
+        _auto.Tick += (_, _) =>
+        {
+            // Pause and open windows hold her still; going anywhere else ends the walk.
+            if (!_frozen(this)) Step(_autoDirection);
+        };
+    }
+
+    public string? ReadableText => _lastText.Length > 0 ? _lastText : null;
+
+    public void Enter()
+    {
+        Background();
+        var help = _hints
+            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. Escape returns to the town menu."
+            : "";
+        var lined = Street.Lined(_c.StreetX, _c.StreetY, _c.Facing);
+        Say($"{_message}. You are on Main Street, facing {_c.Facing}. {lined}{help}");
+    }
+
+    public bool HandleKey(Keys key, Keys modifiers)
+    {
+        bool ctrl = (modifiers & Keys.Control) != 0, shift = (modifiers & Keys.Shift) != 0;
+        switch (key)
+        {
+            case Keys.Up or Keys.Down:
+                int direction = key == Keys.Up ? 1 : -1;
+                if (ctrl)
+                {
+                    if (_autoDirection == direction) StopAuto();
+                    else
+                    {
+                        _autoDirection = direction;
+                        _auto.Start();
+                        Step(direction);
+                    }
+                }
+                else if (_autoDirection == 0) Step(direction);
+                return true;
+            case Keys.Left or Keys.Right:
+                int quarter = key == Keys.Right ? 1 : -1;
+                if (ctrl)
+                {
+                    _c.Facing = Street.Turn(_c.Facing, quarter);
+                    var name = char.ToUpperInvariant(_c.Facing[0]) + _c.Facing[1..];
+                    Say($"{name}. {Street.Lined(_c.StreetX, _c.StreetY, _c.Facing)}".Trim());
+                }
+                else if (shift && _autoDirection == 0) Move(Street.Turn(_c.Facing, quarter));
+                return true;
+            case Keys.Space:
+                Say(Street.Around(_c.StreetX, _c.StreetY));
+                return true;
+            case Keys.Enter when _autoDirection == 0:
+                var spot = Street.Here(_c.StreetX, _c.StreetY, _c.Facing);
+                if (spot == null) Say("There is nothing to open here. Face a door and walk up to it.");
+                else _onEnter(spot);
+                return true;
+            case Keys.Escape:
+                StopAuto();
+                _onBack();
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Stops auto walk when the game takes her somewhere else.</summary>
+    public void Halt() => StopAuto();
+
+    private void StopAuto()
+    {
+        _auto.Stop();
+        _autoDirection = 0;
+    }
+
+    private void Step(int direction) => Move(direction > 0 ? _c.Facing : Street.Turn(_c.Facing, 2));
+
+    private void Move(string way)
+    {
+        var (dx, dy) = Street.Delta(way);
+        int x = _c.StreetX + dx, y = _c.StreetY + dy;
+        if (!Street.Inside(x, y))
+        {
+            StopAuto();
+            var at = Street.Here(_c.StreetX, _c.StreetY, way);
+            Say(at != null ? $"You are at {at.Name}." : "You can't go any farther that way.");
+            return;
+        }
+        _c.StreetX = x;
+        _c.StreetY = y;
+        _speech.PlayEffect(_otherFoot ? "step-2" : "step-1");
+        _otherFoot = !_otherFoot;
+        Background();
+
+        // Say only what is new: a door she has reached, or one that now lines up with her.
+        var spot = Street.Here(x, y, _c.Facing);
+        if (spot != null)
+        {
+            StopAuto();
+            var found = "";
+            if (!_c.Knows(spot.PlaceId))
+            {
+                _c.KnownPlaces.Add(spot.PlaceId);
+                found = "You have found a new place. ";
+            }
+            Say($"{found}You are at {spot.Name}. Press Enter.");
+            return;
+        }
+        var lined = Street.Lined(x, y, _c.Facing);
+        if (lined.Length > 0) Say(lined);
+    }
+
+    /// <summary>The creek can be heard near the west end, so she can find it by ear.</summary>
+    private void Background() => _speech.PlayBackground(_c.StreetX <= 8 ? "creek" : "town");
+
+    private void Say(string text)
+    {
+        _lastText = text;
+        _speech.Speak(text);
+    }
+}

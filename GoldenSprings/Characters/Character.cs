@@ -47,8 +47,15 @@ public sealed class Character
     /// <summary>The compass direction she faces: north, east, south or west.</summary>
     public string Facing { get; set; } = "north";
 
-    /// <summary>0 morning, 1 midday, 2 afternoon. Each panning session uses up one.</summary>
+    /// <summary>Where she stands on Main Street (see World/Street.cs).</summary>
+    public int StreetX { get; set; } = 12;
+    public int StreetY { get; set; }
+
+    /// <summary>0 morning, 1 midday, 2 afternoon. The clock moves it on.</summary>
     public int DayPart { get; set; }
+
+    /// <summary>Seconds of walking and working since this part of the day began (see Rules.PassASecond).</summary>
+    public int DayClock { get; set; }
 
     private Hidden _hunger;
 

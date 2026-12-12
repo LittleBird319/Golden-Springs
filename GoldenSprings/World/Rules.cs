@@ -11,8 +11,8 @@ public static class Rules
     /// <summary>Hen's meal at the Golden Goose costs more than the boarding house table and eases more hunger.</summary>
     public const int GooseMealCents = 15;
     public const int GooseMealRelief = 65;
-    public const int HungerPerSession = 15;
-    public const int ThirstPerSession = 20;
+    public const int HungerPerDayPart = 15;
+    public const int ThirstPerDayPart = 20;
     public const int HungerPerNight = 20;
     public const int RestRelief = 30;
     public const int MealFatigueRelief = 20;
@@ -534,26 +534,39 @@ public static class Rules
 
     public static string Clock(Character c) => $"Day {c.Day}, {DayPartName(c)}";
 
-    /// <summary>One session is done: time moves on, and she gets hungrier and thirstier. Returns what to say.</summary>
-    public static string EndSession(Character c, bool foundGold)
+    /// <summary>Each part of the day lasts five real minutes, so a whole day is about fifteen.</summary>
+    public const int SecondsPerDayPart = 5 * 60;
+
+    /// <summary>
+    /// One second of play, out walking or at work. When a part of the day is used up, time moves on and she gets
+    /// hungrier and thirstier, and this returns what to say. Otherwise it returns nothing.
+    /// </summary>
+    public static string PassASecond(Character c)
     {
-        c.Hunger = Math.Min(100, c.Hunger + HungerPerSession);
-        c.Thirst = Math.Min(100, c.Thirst + ThirstPerSession);
-        var notes = new List<string>();
+        if (c.SleepPending || ++c.DayClock < SecondsPerDayPart) return "";
+        c.DayClock = 0;
+        c.Hunger = Math.Min(100, c.Hunger + HungerPerDayPart);
+        c.Thirst = Math.Min(100, c.Thirst + ThirstPerDayPart);
         c.DayPart++;
         if (c.DayPart >= DayParts.Length)
         {
             // Night falls. The sleep scene follows, and WakeUp starts the new day.
             c.DayPart = 0;
             c.SleepPending = true;
-            notes.Add("Night falls.");
+            return "Night falls.";
         }
-        else
-        {
-            if (c.Fatigue >= 40) notes.Add($"You are {FatigueWord(c.Fatigue)}.");
-            if (c.Hunger >= 40) notes.Add($"You are {HungerWord(c.Hunger)}.");
-            if (c.Thirst >= 40) notes.Add($"You are {ThirstWord(c.Thirst)}.");
-        }
+        return $"It is {DayPartName(c)} now. {Needs(c)}".Trim();
+    }
+
+    /// <summary>One session is done. The clock, not the session, moves the day on. Returns what to say.</summary>
+    public static string EndSession(Character c, bool foundGold) => c.SleepPending ? "Night has fallen." : Needs(c);
+
+    private static string Needs(Character c)
+    {
+        var notes = new List<string>();
+        if (c.Fatigue >= 40) notes.Add($"You are {FatigueWord(c.Fatigue)}.");
+        if (c.Hunger >= 40) notes.Add($"You are {HungerWord(c.Hunger)}.");
+        if (c.Thirst >= 40) notes.Add($"You are {ThirstWord(c.Thirst)}.");
         return string.Join(" ", notes);
     }
 

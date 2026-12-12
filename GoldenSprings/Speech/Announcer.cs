@@ -218,6 +218,9 @@ public sealed class Announcer : ISpeech
 
     public void StopAmbient() => _audio.StopAmbient();
 
+    /// <summary>Plays a sound effect without touching speech. For footsteps.</summary>
+    public void PlayEffect(string sound) => _audio.Play(sound);
+
     public void PlayBackground(string main, string? layer = null) => _audio.PlayBackground(main, layer);
 
     public void PlayAmbientLayer(string name) => _audio.PlayAmbientLayer(name);

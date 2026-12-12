@@ -37,11 +37,25 @@ SOUND KEYS
 F5: sound effects on or off. F6: background sounds on or off. F7: music on or off.
 Page Up and Page Down: sound effects volume. Ctrl with them: music volume. Alt with them: background sound volume.
 
+TIME
+A day lasts about fifteen real minutes, in three parts of five minutes each: morning, midday and afternoon. The clock runs while you walk and work. It stops in menus, while the game is paused and while a window is open. The game says when the time of day changes. If night falls while you are working, you can finish what you are doing. Press D to hear the date and time of day.
+
+WALKING
+In town, choose "Walk around town." One step is one yard.
+Up and Down: step forward or back.
+Ctrl+Up and Ctrl+Down: start or stop auto walk. It also stops at the end of the street or at a door ahead.
+Shift+Left and Shift+Right: side step.
+Ctrl+Left and Ctrl+Right: turn. The new direction is spoken.
+Space: what is around you.
+Enter: go in, when you are at a door and facing it.
+Escape: back to the town menu.
+Main Street runs from the creek at the west end to the sawmill at the east end. Doors are on the north and south sides. As you pass one, you hear which side it is on and how many steps away. Turn to face it and walk up to it. You can hear the creek when you are near the west end.
+
 YOUR TOOLS: THE E KEY
 What you hold decides the work the town menu offers. Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. In town, press E (or choose "Change the tool in your hands") and pick one. Buying a tool does not put it in your hands.
 
 PANNING
-In town, choose "Work the creek, panning for gold" with the pan or shovel in your hands. Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. Each session uses part of the day: morning, midday, afternoon, and then night falls. If you press Escape to climb out early, the part of the day does not pass. You keep the pans you have strength for.
+In town, choose "Work the creek, panning for gold" with the pan or shovel in your hands. Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. The day moves on while you pan. See TIME. If you press Escape to climb out early, you keep the pans you have strength for.
 
 WHAT YOUR POKES HOLD
 Gold is counted in grains. A nugget is 12 grains or more, a flake is 3 to 11 grains, and fine dust is found 1 or 2 grains at a time. Your pokes say what is in them, for example "1 nugget, 2 flakes and 3 grains of fine dust, 41 grains in all". The small leather poke holds 100 grains. The roomier poke from the general store is holds 200 grains and is carried along with it, so together they hold 300. Sell your gold before they fill. Gold that does not fit stays in the creek, up to 300 grains. When you have room, choose "Gather the gold you left in the creek." That takes no pan, no time and no strength.
@@ -68,7 +82,7 @@ PRACTICE BOOST AND AUTO PAN
 Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. It raises your points, your chance of finding gold and the size of your finds. At the limit, auto pan unlocks: while panning, press A and you pan all your remaining pans at once.
 
 SLEEP
-When the afternoon session ends, night falls and you choose where to sleep. A bed at the boarding house costs 50 cents and makes you grow one and a half times as much overnight. Sleeping rough is free and never costs you stats, but you rest less well, and now and then the creek rises in the night and halves your growth. A snore and crickets play for about half a minute, then a rooster and birds wake you. Press P to pause the scene. Press Escape to skip it. Skipping costs nothing, and your stats still rise.
+When the afternoon ends, night falls and you choose where to sleep. A bed at the boarding house costs 50 cents and makes you grow one and a half times as much overnight. Sleeping rough is free and never costs you stats, but you rest less well, and now and then the creek rises in the night and halves your growth. A snore and crickets play for about half a minute, then a rooster and birds wake you. Press P to pause the scene. Press Escape to skip it. Skipping costs nothing, and your stats still rise.
 
 STATS
 Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you better prices. Stats rise through what you do. Panning builds Strength and Endurance, reading the sand and learning build Wits, and dealing with people builds Charm. Each morning you hear how you are growing, and when a stat rises by a point. Each point takes longer than the one before.

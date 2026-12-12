@@ -8,7 +8,7 @@
 
 - goal-chime.wav and test-scoop-0 to 4.wav: made for this game with synthesized tones and filtered noise (no outside sources).
 
-- pan-swirl, find-nugget, find-flake, find-sand, cheer-female, sigh-female, cheer-male, sigh-male, eat, drink: made with Eleven Labs sound effects, then trimmed and levelled.
+- pan-swirl, find-nugget, find-flake, find-sand, eat, drink: made with Eleven Labs sound effects, then trimmed and levelled.
 
 - snore-male.wav: "Man Snoring" by Joseph Sardin, BigSoundBank.com (S0170), CC0, levelled.
 - snore-female.mp3: "Snoring of a woman" (S0653), crickets.mp3: "Field cricket" (S1020), town.mp3: "Countryside" (S0097), store-clock.mp3: "Grandfather clock, ticking" (S1567), store-fire.mp3: "Fireplace #2" (S0031), woodlot.mp3: "Forest" (S0100), rockface.mp3: "Wind in Tall Grass" (S0908). All by Joseph Sardin, BigSoundBank.com, CC0.
@@ -26,3 +26,5 @@
 
 - tree-creak.wav, wood-groan.wav, chips-fly.wav and tree-shudder.wav: Kenney "RPG Audio" (creak1, creak3, chop, creak2), CC0, kenney.nl, slowed, lowered and filtered.
 - The crickets under snore-female.wav and snore-male.wav were mixed in louder, using the cricket clip made earlier with Eleven Labs sound effects.
+
+- cheer-female.wav and timber-female.wav: Eleven Labs speech, library voice "Clover". cheer-male.wav and timber-male.wav: library voice "Harry - Fierce Warrior". sigh-female.wav and sigh-male.wav ("Aw, shoot") use the same two voices. Trimmed and levelled. Generated on a paid Eleven Labs plan, which includes a commercial licence.
