@@ -16,14 +16,18 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     private readonly bool _hints;
     private readonly Func<WalkScreen, bool> _frozen;
     private readonly Action<Street.Spot> _onEnter;
+    private readonly Action _onRest;
+    private readonly Action _onDrink;
     private readonly Action _onBack;
     private readonly System.Windows.Forms.Timer _auto = new() { Interval = 550 };
     private int _autoDirection; // 1 forward, -1 backward, 0 standing
     private bool _otherFoot;
     private string _lastText = "";
+    private bool _arriving;
 
     public WalkScreen(Announcer speech, Character character, string message, bool hints,
-        Func<WalkScreen, bool> frozen, Action<Street.Spot> onEnter, Action onBack)
+        Func<WalkScreen, bool> frozen, Action<Street.Spot> onEnter,
+        Action onRest, Action onDrink, Action onBack)
     {
         _speech = speech;
         _c = character;
@@ -31,6 +35,8 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         _hints = hints;
         _frozen = frozen;
         _onEnter = onEnter;
+        _onRest = onRest;
+        _onDrink = onDrink;
         _onBack = onBack;
         _auto.Tick += (_, _) =>
         {
@@ -44,8 +50,9 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     public void Enter()
     {
         Background();
+        _arriving = true;
         var help = _hints
-            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. Escape returns to the town menu."
+            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. R rests in the shade. K kneels to drink at the creek. M opens the map. Escape returns to the town menu."
             : "";
         var lined = Street.Lined(_c.StreetX, _c.StreetY, _c.Facing);
         Say($"{_message}. You are on Main Street, facing {_c.Facing}. {lined}{help}");
@@ -54,8 +61,22 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     public bool HandleKey(Keys key, Keys modifiers)
     {
         bool ctrl = (modifiers & Keys.Control) != 0, shift = (modifiers & Keys.Shift) != 0;
+        // Her first step cuts short the news she arrived with, so it doesn't turn up mid-street.
+        if (_arriving && (key is Keys.Up or Keys.Down || (shift && key is Keys.Left or Keys.Right)))
+        {
+            _arriving = false;
+            _speech.Stop();
+        }
         switch (key)
         {
+            case Keys.R when !ctrl && _autoDirection == 0:
+                if (_c.Fatigue > 0) _onRest();
+                else Say("You are not tired.");
+                return true;
+            case Keys.K when !ctrl && _autoDirection == 0:
+                if (_c.StreetX <= 8) _onDrink();
+                else Say("Walk to the creek, at the west end, to drink.");
+                return true;
             case Keys.Up or Keys.Down:
                 int direction = key == Keys.Up ? 1 : -1;
                 if (ctrl)

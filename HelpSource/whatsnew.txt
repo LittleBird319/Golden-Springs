@@ -3,7 +3,8 @@ WHAT'S NEW
 VERSION 0.22.0
 Your character has a new cheer, says "Aw, shoot" instead of sighing over an empty pan, and shouts "Timber!" when a tree falls, all in the same voice.
 You can walk around town. Choose "Walk around town" in the town menu, then find doors along Main Street and press Enter to go in. The town menu still works as before.
-A day now lasts about fifteen real minutes. The clock runs while you walk and work, so a session no longer jumps the day ahead.
+The game has a real clock now. You wake at 6 in the morning and must be in bed by 10 at night, about fifteen real minutes. At 5 in the evening you are warned to find a bed. You can go to bed from then on, and if you haven't by 10, you sleep rough by the creek.
+While walking, press R to rest, K at the creek to drink, and M for places you know.
 
 VERSION 0.21.1
 Fixed a crash that could happen while chopping wood when you pressed Enter quickly.

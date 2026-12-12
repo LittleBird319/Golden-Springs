@@ -38,7 +38,7 @@ F5: sound effects on or off. F6: background sounds on or off. F7: music on or of
 Page Up and Page Down: sound effects volume. Ctrl with them: music volume. Alt with them: background sound volume.
 
 TIME
-A day lasts about fifteen real minutes, in three parts of five minutes each: morning, midday and afternoon. The clock runs while you walk and work. It stops in menus, while the game is paused and while a window is open. The game says when the time of day changes. If night falls while you are working, you can finish what you are doing. Press D to hear the date and time of day.
+You wake at 6 in the morning and must be in bed by 10 at night. That is about fifteen real minutes. The clock runs while you walk and work. It stops in menus, while the game is paused and while a window is open. Press D to hear the date and time. The game tells you when it is noon. At 5 in the evening it warns you to find a bed, about five real minutes before bedtime. Night falls at 7, and at 9 you are told you can hardly keep your eyes open.
 
 WALKING
 In town, choose "Walk around town." One step is one yard.
@@ -48,6 +48,9 @@ Shift+Left and Shift+Right: side step.
 Ctrl+Left and Ctrl+Right: turn. The new direction is spoken.
 Space: what is around you.
 Enter: go in, when you are at a door and facing it.
+R: rest in the shade, when you are tired.
+K: kneel and drink, at the creek end of the street.
+M: places you know.
 Escape: back to the town menu.
 Main Street runs from the creek at the west end to the sawmill at the east end. Doors are on the north and south sides. As you pass one, you hear which side it is on and how many steps away. Turn to face it and walk up to it. You can hear the creek when you are near the west end.
 
@@ -82,7 +85,7 @@ PRACTICE BOOST AND AUTO PAN
 Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. It raises your points, your chance of finding gold and the size of your finds. At the limit, auto pan unlocks: while panning, press A and you pan all your remaining pans at once.
 
 SLEEP
-When the afternoon ends, night falls and you choose where to sleep. A bed at the boarding house costs 50 cents and makes you grow one and a half times as much overnight. Sleeping rough is free and never costs you stats, but you rest less well, and now and then the creek rises in the night and halves your growth. A snore and crickets play for about half a minute, then a rooster and birds wake you. Press P to pause the scene. Press Escape to skip it. Skipping costs nothing, and your stats still rise.
+From 5 in the evening you can go to bed. A bed at Widow Bell's boarding house costs 50 cents and makes you grow one and a half times as much overnight: walk to her door, or choose it from the town menu. You can also choose to sleep rough by the creek. If you have not gone to bed by 10, you sleep rough by the creek automatically. That is free and never costs you stats, but you rest less well, and now and then the creek rises in the night and halves your growth. A snore and crickets play for about half a minute, then a rooster and birds wake you at 6. Press P to pause the scene. Press Escape to skip it. Skipping costs nothing, and your stats still rise.
 
 STATS
 Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you better prices. Stats rise through what you do. Panning builds Strength and Endurance, reading the sand and learning build Wits, and dealing with people builds Charm. Each morning you hear how you are growing, and when a stat rises by a point. Each point takes longer than the one before.

@@ -292,9 +292,11 @@ public static class Rules
         c.SleepPlace = "";
         c.Day++;
         c.Fatigue = 0;
+        c.DayClock = 0;
+        c.DayPart = 0;
         c.SleepPending = false;
         c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
-        var parts = new List<string> { $"It is morning on day {c.Day}." };
+        var parts = new List<string> { $"It is 6 o'clock in the morning on day {c.Day}." };
         if (place == "bed") parts.Add("You slept well in a real bed.");
         if (flooded) parts.Add("In the night the creek rose and soaked your blankets. You are cold and rested badly, and your body learned less from yesterday.");
         for (int i = 0; i < Stats.Count; i++)
@@ -507,10 +509,38 @@ public static class Rules
 
     /// <summary>The D key: the calendar date and time of day.</summary>
     public static string DateAndTime(Character c) =>
-        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {DayPartName(c)}. Day {c.Day} in Golden Springs.";
+        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {TimeOfDay(c)}. Day {c.Day} in Golden Springs.";
 
     /// <summary>Morning, midday or afternoon, and "night" from the moment night falls until she wakes (the day count only rolls over at waking).</summary>
-    public static string DayPartName(Character c) => c.SleepPending ? "night" : DayParts[c.DayPart];
+    public static string TimeOfDay(Character c) => c.SleepPending ? "night" : SpokenTime(MinuteOfDay(c));
+
+    // The clock. She wakes at 6 and has to be in bed by 10 at night; in between is about fifteen real minutes.
+    public const int WakeMinute = 6 * 60, NoonMinute = 12 * 60, BedWarningMinute = 17 * 60, NightfallMinute = 19 * 60,
+        DrowsyMinute = 21 * 60, BedtimeMinute = 22 * 60;
+    public const int SecondsPerDay = 15 * 60;
+
+    /// <summary>Real seconds since 6 in the morning. Older saves only knew the part of the day.</summary>
+    private static int SecondsAwake(Character c) => Math.Max(c.DayClock, c.DayPart * (SecondsPerDay / 3));
+
+    /// <summary>The game time, in minutes after midnight.</summary>
+    public static int MinuteOfDay(Character c) => MinuteAt(SecondsAwake(c));
+
+    private static int MinuteAt(int seconds) => WakeMinute + seconds * (BedtimeMinute - WakeMinute) / SecondsPerDay;
+
+    /// <summary>A time as people say it, to the ten minutes.</summary>
+    public static string SpokenTime(int minute)
+    {
+        minute -= minute % 10;
+        if (minute == NoonMinute) return "noon";
+        int hour = minute / 60, past = minute % 60;
+        int twelve = hour % 12 == 0 ? 12 : hour % 12;
+        var clock = past == 0 ? $"{twelve} o'clock" : $"{twelve}:{past:00}";
+        var part = hour < 12 ? "in the morning" : hour < 17 ? "in the afternoon" : minute < NightfallMinute ? "in the evening" : "at night";
+        return $"{clock} {part}";
+    }
+
+    /// <summary>From the evening warning on, she can turn in.</summary>
+    public static bool CanGoToBed(Character c) => MinuteOfDay(c) >= BedWarningMinute;
 
     /// <summary>The C key: what she is carrying.</summary>
     public static string Cash(Character c) =>
@@ -532,34 +562,46 @@ public static class Rules
         return ($"You swirl a small test scoop from the {spot.Name.ToLowerInvariant()}. The sand looks {words[level]}.", level);
     }
 
-    public static string Clock(Character c) => $"Day {c.Day}, {DayPartName(c)}";
-
-    /// <summary>Each part of the day lasts five real minutes, so a whole day is about fifteen.</summary>
-    public const int SecondsPerDayPart = 5 * 60;
+    public static string Clock(Character c) => $"Day {c.Day}, {TimeOfDay(c)}";
 
     /// <summary>
-    /// One second of play, out walking or at work. When a part of the day is used up, time moves on and she gets
-    /// hungrier and thirstier, and this returns what to say. Otherwise it returns nothing.
+    /// One second of play, out walking or at work. Returns what to say when the time matters: noon, the warning to find
+    /// a bed, nightfall, growing sleepy, and bedtime. She grows hungrier and thirstier at three points in the day.
     /// </summary>
     public static string PassASecond(Character c)
     {
-        if (c.SleepPending || ++c.DayClock < SecondsPerDayPart) return "";
-        c.DayClock = 0;
-        c.Hunger = Math.Min(100, c.Hunger + HungerPerDayPart);
-        c.Thirst = Math.Min(100, c.Thirst + ThirstPerDayPart);
-        c.DayPart++;
-        if (c.DayPart >= DayParts.Length)
+        if (c.SleepPending) return "";
+        int was = SecondsAwake(c), now = was + 1;
+        c.DayClock = now;
+        const int part = SecondsPerDay / 3;
+        bool hungrier = now / part > was / part;
+        if (hungrier)
         {
-            // Night falls. The sleep scene follows, and WakeUp starts the new day.
-            c.DayPart = 0;
-            c.SleepPending = true;
-            return "Night falls.";
+            c.Hunger = Math.Min(100, c.Hunger + HungerPerDayPart);
+            c.Thirst = Math.Min(100, c.Thirst + ThirstPerDayPart);
         }
-        return $"It is {DayPartName(c)} now. {Needs(c)}".Trim();
+        c.DayPart = Math.Min(DayParts.Length - 1, now / part);
+        int before = MinuteAt(was), after = MinuteAt(now);
+        bool Reached(int minute) => before < minute && after >= minute;
+        if (Reached(BedtimeMinute))
+        {
+            // The sleep scene follows, and WakeUp starts the new day.
+            c.SleepPending = true;
+            return "It is 10 o'clock at night. You cannot stay awake any longer.";
+        }
+        var notes = new List<string>();
+        if (Reached(NoonMinute)) notes.Add("It is noon.");
+        if (Reached(BedWarningMinute))
+            notes.Add("It is 5 o'clock in the evening. You will need a bed by 10 tonight, or you will sleep rough by the creek." +
+                      (c.Knows(Place.BoardingHouse) ? $" A bed at Widow Bell's boarding house costs {BedCents} cents." : ""));
+        if (Reached(NightfallMinute)) notes.Add("Night falls.");
+        if (Reached(DrowsyMinute)) notes.Add("It is 9 o'clock at night. You can hardly keep your eyes open.");
+        if (hungrier && Needs(c) is { Length: > 0 } needs) notes.Add(needs);
+        return string.Join(" ", notes);
     }
 
     /// <summary>One session is done. The clock, not the session, moves the day on. Returns what to say.</summary>
-    public static string EndSession(Character c, bool foundGold) => c.SleepPending ? "Night has fallen." : Needs(c);
+    public static string EndSession(Character c, bool foundGold) => c.SleepPending ? "It is bedtime." : Needs(c);
 
     private static string Needs(Character c)
     {

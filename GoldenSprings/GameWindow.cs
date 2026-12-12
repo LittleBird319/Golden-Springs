@@ -64,7 +64,8 @@ public sealed class GameWindow : Form
         SaveStore.Save(c);
         if (!c.SleepPending || _screen is not WalkScreen walk)
         {
-            _speech.Speak(said);
+            // Queued, so it follows what is being said instead of cutting it off.
+            _speech.Speak(said, interrupt: false);
             return;
         }
         walk.Halt();
@@ -358,36 +359,46 @@ public sealed class GameWindow : Form
         var c = _character!;
         if (c.SleepPlace == "")
         {
-            ChooseSleepPlace(before);
+            // Bedtime came and she had not found a bed.
+            SleepRough(before);
             return;
         }
         BeginSleepScene(before);
     }
 
-    private void ChooseSleepPlace(string before)
+    private void SleepRough(string before)
     {
         var c = _character!;
-        var items = new List<(string, Action)>();
-        bool canAfford = c.MoneyCents >= Rules.BedCents;
-        if (c.Knows(Place.BoardingHouse))
-            items.Add(($"Pay {OpeningContent.SpokenMoney(Rules.BedCents)} for a bed at Widow Bell's boarding house" + (canAfford ? "" : ", you can't afford it"), () =>
-            {
-                if (!canAfford) { ChooseSleepPlace("You do not have enough money for a bed tonight."); return; }
-                c.MoneyCents -= Rules.BedCents;
-                c.SleepPlace = "bed";
-                SaveStore.Save(c);
-                // What was said before the menu (the end of the session) has been heard already, so it is not said again.
-                BeginSleepScene($"You pay {OpeningContent.SpokenMoney(Rules.BedCents)} and Widow Bell shows you to a bed.");
-            }));
-        items.Add(("Sleep rough by the creek, free", () =>
-        {
-            c.SleepPlace = "rough";
-            c.SleptRough = true;
-            SaveStore.Save(c);
-            BeginSleepScene(Rules.RoughWarning);
-        }));
-        Go(new MenuScreen(_speech, (before.Length > 0 ? before + " " : "") + "Where will you sleep tonight? A bed helps you grow more overnight. Sleeping rough is never penalized, but it carries risks", items, null, instantLetters: false));
+        c.SleepPlace = "rough";
+        c.SleptRough = true;
+        c.SleepPending = true;
+        c.StreetX = 2; // she wakes by the creek
+        c.StreetY = 0;
+        _walking = false;
+        SaveStore.Save(c);
+        BeginSleepScene($"{before} You lie down by the creek. {Rules.RoughWarning}".Trim());
     }
+
+    private void GoToBed()
+    {
+        var c = _character!;
+        if (c.MoneyCents < Rules.BedCents)
+        {
+            ShowGameMenu("Widow Bell is sorry, but you do not have enough money for a bed");
+            return;
+        }
+        c.MoneyCents -= Rules.BedCents;
+        c.SleepPlace = "bed";
+        c.SleepPending = true;
+        c.StreetX = 8; // outside the boarding house
+        c.StreetY = 0;
+        _walking = false;
+        SaveStore.Save(c);
+        BeginSleepScene($"You pay {OpeningContent.SpokenMoney(Rules.BedCents)} and Widow Bell shows you to a bed.");
+    }
+
+    private (string, Action) BedItem() =>
+        ($"Go to bed at Widow Bell's boarding house, {OpeningContent.SpokenMoney(Rules.BedCents)}", GoToBed);
 
     private void BeginSleepScene(string before)
     {
@@ -487,6 +498,11 @@ public sealed class GameWindow : Form
             }));
         if (c.Knows(Place.Assayer) && c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
+        if (Rules.CanGoToBed(c))
+        {
+            if (c.Knows(Place.BoardingHouse)) items.Add(BedItem());
+            items.Add(("Sleep rough by the creek, free", () => SleepRough("")));
+        }
         items.Add(("Talk to someone", ShowPeopleMenu));
         items.Add(("Review how you are doing", ShowReview));
         items.Add(("Save game", () => SaveCurrentGame()));
@@ -519,6 +535,8 @@ public sealed class GameWindow : Form
         Go(new WalkScreen(_speech, c, message.TrimEnd('.'), _settings.HintsOn,
             screen => _paused || _dialogsOpen > 0 || !ReferenceEquals(_screen, screen),
             EnterSpot,
+            RestAwhile,
+            DrinkFromCreek,
             () => { _walking = false; SaveStore.Save(c); ShowGameMenu("Back to the town menu"); }));
     }
 
@@ -539,14 +557,17 @@ public sealed class GameWindow : Form
                 var creek = new List<(string, Action)>();
                 if (c.Equipped is "pan" or "shovel") creek.Add(("Pan for gold", StartPanning));
                 creek.Add(("Kneel and drink from the creek", DrinkFromCreek));
+                if (Rules.CanGoToBed(c)) creek.Add(("Sleep rough here, free", () => SleepRough("")));
                 Choose("At the creek", creek);
                 break;
             case Place.BoardingHouse:
                 _speech.LeadWith("door-open");
-                Choose("Widow Bell's boarding house", new List<(string, Action)>
+                var house = new List<(string, Action)>
                 {
                     ($"Eat a plain meal, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal),
-                });
+                };
+                if (Rules.CanGoToBed(c)) house.Add(BedItem());
+                Choose("Widow Bell's boarding house", house);
                 break;
             case Place.Assayer:
                 _speech.LeadWith("door-open");
@@ -1290,7 +1311,7 @@ public sealed class GameWindow : Form
             TogglePause();
             return;
         }
-        if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !listLetter && _inTown && _character != null)
+        if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !listLetter && (_inTown || _screen is WalkScreen) && _character != null)
         {
             e.Handled = e.SuppressKeyPress = true;
             _inTown = false;
