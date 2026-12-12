@@ -35,8 +35,34 @@ public sealed class GameWindow : Form
         if (_focusBox.IsDisposed) return;
         _focusBox.Text = text.Replace("\r", " ").Replace("\n", " ");
         _focusBox.Select(0, 0);
-        if (ActiveControl != _focusBox && _dialogsOpen == 0) ActiveControl = _focusBox;
+        FocusForScreen();
     }
+
+    /// <summary>
+    /// On the street the keyboard sits on an empty pad: in the text box, a screen reader reads the box's line again at every
+    /// arrow step. Everywhere else it sits on the box, so "say line" has something to read.
+    /// </summary>
+    private void FocusForScreen()
+    {
+        Control wanted = _screen is WalkScreen ? _walkPad : _focusBox;
+        if (ActiveControl != wanted && _dialogsOpen == 0) ActiveControl = wanted;
+    }
+
+    /// <summary>Holds the keyboard while she walks. It has no text, so arrows have nothing to read.</summary>
+    private sealed class WalkPad : Control
+    {
+        public WalkPad()
+        {
+            SetStyle(ControlStyles.Selectable, true);
+            TabStop = false;
+            AccessibleName = "Main Street";
+            Size = new Size(1, 1);
+        }
+
+        protected override bool IsInputKey(Keys keyData) => true;
+    }
+
+    private readonly WalkPad _walkPad = new() { Location = new Point(0, 60) };
 
     /// <summary>Where she is, for the ambient messages.</summary>
     private string AmbientPlace() => _screen switch
@@ -109,6 +135,7 @@ public sealed class GameWindow : Form
             TabStop = true,
         };
         Controls.Add(_focusBox);
+        Controls.Add(_walkPad);
         ActiveControl = _focusBox;
         _speech.Said += text =>
         {
@@ -472,8 +499,12 @@ public sealed class GameWindow : Form
         Go(new MenuScreen(_speech, "Game menu", items, Back, instantLetters: false));
     }
 
-    private void ShowMap() => Go(new MapScreen(_speech, _character!,
-        spot => ShowStreet("You set off", spot), () => ShowGameMenu("Back on the street")));
+    private void ShowMap()
+    {
+        Homestead.LearnPlaces(_character!);
+        Go(new MapScreen(_speech, _character!,
+            spot => ShowStreet("You set off", spot), () => ShowGameMenu("Back on the street")));
+    }
 
     /// <summary>"Review how you are doing": one fact to a line, so Up and Down read them one at a time.</summary>
     private void ShowReview()
@@ -501,6 +532,7 @@ public sealed class GameWindow : Form
         _inWorld = true;
         _storeScreen = null;
         var c = _character!;
+        Homestead.LearnPlaces(c);
         Go(new WalkScreen(_speech, c, message.TrimEnd('.'), _settings.HintsOn,
             screen => _paused || _dialogsOpen > 0 || !ReferenceEquals(_screen, screen),
             EnterSpot,
@@ -1141,6 +1173,7 @@ public sealed class GameWindow : Form
     private void Go(IScreen screen)
     {
         _screen = screen;
+        FocusForScreen();
         _screen.Enter();
     }
 

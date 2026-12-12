@@ -1,5 +1,9 @@
 WHAT'S NEW
 
+VERSION 0.23.1
+Walking no longer repeats the welcome back message with your steps.
+The woodlot is now on the map once you have an axe or have learned woodcutting. The rock face and your cabin site are added once they are open to you.
+
 VERSION 0.23.0
 The town is walked now. There is no town menu: walk to a place and press Enter, or press M, choose a place and press Enter to walk there. Escape on the street opens the game menu.
 The boarding house is farther from the creek. The rock face, your cabin site and the woodlot are places on the street now.

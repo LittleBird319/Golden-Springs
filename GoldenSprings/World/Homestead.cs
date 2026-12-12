@@ -22,6 +22,15 @@ public static class Homestead
         return $"{cup} You are {Rules.ThirstWord(c.Thirst)} and {Rules.FatigueWord(c.Fatigue)}.";
     }
 
+    /// <summary>Places she has reason to know are put on her map, even if she has never walked up to them.</summary>
+    public static void LearnPlaces(Character c)
+    {
+        void Learn(bool reason, string id) { if (reason && !c.Knows(id)) c.KnownPlaces.Add(id); }
+        Learn(Gear.Has(c, Gear.Axe) || c.Skills.Contains(Rules.WoodcuttingSkill) || c.Logs > 0, Place.Woodlot);
+        Learn(Rules.MiningUnlocked(c), Place.RockFace);
+        Learn(Rules.PanningLevel(c) >= CabinLevel || c.HasCabin || c.CabinLogs > 0, Place.Cabin);
+    }
+
     // ---- The cabin: one small room of notched logs.
 
     public const int CabinLevel = 4;
