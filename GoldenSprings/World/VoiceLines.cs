@@ -21,6 +21,8 @@ public static class VoiceLines
     public const string HenRough = "Word is you slept by the creek. Honey, the frogs don't even like it out there.";
     public const string HenEzra = "Now, I shouldn't be telling you this, but Ezra Penny weighs his own breakfast. Twice!";
 
+    public const string DustyPanBack = "Got yourself a pan of your own, kid? Good. Mine's glad to be home.";
+
     private static readonly (string Text, string File)[] All =
     {
         ("Belly rumbling like a dry creek bed, eh? Widow Bell keeps a table at the boarding house, just up the road. Plain food, hot and cheap. Tell her Dusty sent you, and she'll still charge you.", "dusty-boarding"),
@@ -37,6 +39,7 @@ public static class VoiceLines
         (DustyAxeMiss, "dusty-axe-miss"),
         (DustySawmill, "dusty-tom"),
         (DustyGoose, "dusty-goose"),
+        (DustyPanBack, "dusty-pan"),
         ("Tom Ashby. I run the mill. Everything here is counted in boards, so if you want to know what something's worth, ask me how many.", "tom-intro"),
         ("Let the axe do the work. You're not mad at the tree. Listen to the wood, and it'll tell you when it's ready.", "tom-axe"),
         ("See this finger? Or what's left of it? Short lesson, that was. Keep your hands where the axe isn't.", "tom-finger"),

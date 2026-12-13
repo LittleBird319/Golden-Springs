@@ -11,7 +11,9 @@ public static class Workers
         string Thanks, string Meal, string Devoted)
     {
         /// <summary>Everything this partner says aloud, in the order two of them can follow each other, with each recording.</summary>
-        public (string Line, string File)[] Lines => new[]
+        public (string Line, string File)[] Lines => Id == "mabel" ? Own.Concat(Skimming.MabelLines).ToArray() : Own;
+
+        private (string Line, string File)[] Own => new[]
         {
             (Greeting, $"{Id}-hire"), (Talk, $"{Id}-talk"), (Thanks, $"{Id}-dime"), (Meal, $"{Id}-meal"), (Devoted, $"{Id}-top"),
         };

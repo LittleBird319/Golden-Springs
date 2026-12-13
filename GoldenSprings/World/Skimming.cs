@@ -11,6 +11,14 @@ public static class Skimming
     public const string Corbin = "corbin";
     public const int MabelCountCents = 25, SharpEyeLevel = 10;
 
+    public const string MabelCounts = "Hand it here, sugar. Let Mabel count it.";
+    public const string MabelShort = "It's light. Somebody's had his fingers in your gold.";
+    public const string MabelFair = "Every grain's right where it ought to be.";
+
+    /// <summary>What Mabel says when she is paid to count, each with its recording.</summary>
+    public static (string Line, string File)[] MabelLines =>
+        new[] { (MabelCounts, "mabel-count"), (MabelShort, "mabel-short"), (MabelFair, "mabel-fair") };
+
     /// <summary>Takes his share out of a cleanup, if he is going to, and returns what is left to count.</summary>
     public static int Take(Character c, int grains, Random rng)
     {
@@ -47,9 +55,9 @@ public static class Skimming
         c.SkimProof = c.Skimmed > 0;
         var mabel = Workers.All.First(w => w.Id == "mabel");
         var found = c.Skimmed > 0
-            ? $"She finds it short by {Rules.SpokenGold(c.Skimmed)}. Now you have proof."
-            : "She finds every grain where it should be.";
-        return $"You pay Mabel Ames {MabelCountCents} cents. {mabel.Says(mabel.Greeting)} {found}";
+            ? $"{mabel.Says(MabelShort)} She finds it short by {Rules.SpokenGold(c.Skimmed)}. Now you have proof."
+            : mabel.Says(MabelFair);
+        return $"You pay Mabel Ames {MabelCountCents} cents. {mabel.Says(MabelCounts)} {found}";
     }
 
     public static string Accuse(Character c)

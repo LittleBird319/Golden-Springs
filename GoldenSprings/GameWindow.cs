@@ -436,7 +436,27 @@ public sealed class GameWindow : Form
 
     private void BeginSleepScene(string before)
     {
-        Go(new SleepScreen(_speech, _character!, before, () => _paused || _dialogsOpen > 0, report => ShowGameMenu(report)));
+        var place = _character!.SleepPlace; // waking clears it
+        Go(new SleepScreen(_speech, _character!, before, () => _paused || _dialogsOpen > 0, report => WakeWhereSheSlept(place, report)));
+    }
+
+    /// <summary>A rented bed or her own leaves her indoors in the morning; sleeping rough leaves her out by the creek.</summary>
+    private void WakeWhereSheSlept(string place, string report)
+    {
+        var c = _character!;
+        if (place == "bed")
+        {
+            _placeId = Place.BoardingHouse;
+            _place = ShowBoardingHouse;
+            ShowBoardingHouse($"{report.TrimEnd('.')}. You are inside Widow Bell's boarding house. {Rules.Clock(c)}");
+        }
+        else if (place == "bunk")
+        {
+            _placeId = Place.Cabin;
+            _place = ShowCabin;
+            ShowCabin($"{report.TrimEnd('.')}. You are inside your cabin. {Rules.Clock(c)}");
+        }
+        else ShowGameMenu(report);
     }
 
     private void RestAwhile()
@@ -637,6 +657,15 @@ public sealed class GameWindow : Form
     private void ShowCreek(string message)
     {
         var c = _character!;
+        if (!c.PanReturned && Gear.Has(c, Gear.TinPan))
+        {
+            // The first time at the creek with a pan of her own, the borrowed one goes home.
+            c.PanReturned = true;
+            c.Items.Remove("Borrowed pan (Silas Gray)");
+            SaveStore.Save(c);
+            var thanks = PlayVoice(VoiceLines.DustyPanBack);
+            message = $"{message.TrimEnd('.')}. You hand Dusty back his spare pan{(thanks.Length > 0 ? ". Dusty says, \"" + thanks + "\"" : "")}";
+        }
         var items = new List<(string, Action)>
         {
             (Rules.ShovelOn(c) ? "Pan for gold, with your shovel" : "Pan for gold", () =>

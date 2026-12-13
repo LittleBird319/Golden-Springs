@@ -282,5 +282,8 @@ public sealed class Character
     /// <summary>False until the opening sequence has been played, so a save made earlier resumes it.</summary>
     public bool OpeningDone { get; set; }
 
+    /// <summary>Whether she has handed Dusty back the pan he lent her.</summary>
+    public bool PanReturned { get; set; }
+
     private static Hidden Start(int value) => new() { Value = value };
 }
