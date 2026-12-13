@@ -68,7 +68,7 @@ public sealed class GameWindow : Form
     /// <summary>Where she is, for the ambient messages.</summary>
     private string AmbientPlace() => _screen switch
     {
-        PanningScreen => Ambient.Creek,
+        PanningScreen or RockerScreen => Ambient.Creek,
         ChoppingScreen => Ambient.Woodlot,
         MiningScreen => Ambient.Rock,
         _ when ReferenceEquals(_screen, _storeScreen) => Ambient.Store,
@@ -81,7 +81,7 @@ public sealed class GameWindow : Form
     /// </summary>
     private void ClockTick()
     {
-        if (_screen is not (WalkScreen or RestScreen or PanningScreen or ChoppingScreen or MiningScreen)
+        if (_screen is not (WalkScreen or RestScreen or PanningScreen or ChoppingScreen or MiningScreen or RockerScreen)
             || _paused || _dialogsOpen > 0 || _character is not { } c) return;
         var said = Rules.PassASecond(c);
         if (said.Length == 0) return;
@@ -643,6 +643,22 @@ public sealed class GameWindow : Form
                 SaveStore.Save(c);
                 Stay(said);
             }));
+        if (Workers.HasRocker(c))
+        {
+            var partner = Workers.Hired(c);
+            items.Add((partner == null ? "Work your rocker box alone" : $"Work your rocker box with {partner.Name}", StartRocker));
+            if (partner == null) items.Add(("Hire a partner for the day", ShowHire));
+            else
+            {
+                items.Add(($"Talk with {partner.Name}", () => { var said = Workers.TalkWith(c, partner); SaveStore.Save(c); ShowCreek(said); }));
+                if (c.CanShare) items.Add(($"Give {partner.Name} a dime for the good cleanup", () =>
+                {
+                    var said = Workers.Share(c, partner);
+                    SaveStore.Save(c);
+                    ShowCreek(said);
+                }));
+            }
+        }
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
         items.Add(("Talk to Dusty", () => TalkTo(People.Dusty)));
         if (Gear.Has(c, Gear.Axe) && !c.Skills.Contains(Rules.WoodcuttingSkill))
@@ -650,6 +666,42 @@ public sealed class GameWindow : Form
         if (c.Fatigue >= 20) items.Add(("Sit in the shade and rest", RestAwhile));
         if (Rules.CanGoToBed(c)) items.Add(("Sleep rough here, free", () => SleepRough("")));
         PlaceMenu(message, items);
+    }
+
+    private void ShowHire()
+    {
+        var c = _character!;
+        var items = new List<(string, Action)>();
+        foreach (var w in Workers.All)
+        {
+            var picked = w;
+            items.Add(($"{w.Name}, {OpeningContent.SpokenMoney(w.WageCents)} a day. {w.About} {Workers.LoyaltyWords(c, w)}", () =>
+            {
+                _speech.LeadWith("coins");
+                var said = Workers.Hire(c, picked);
+                SaveStore.Save(c);
+                ShowCreek(said);
+            }));
+        }
+        items.Add(("Back to the creek", () => ShowCreek("At the creek")));
+        Go(new MenuScreen(_speech, $"Who will you hire? You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
+            () => ShowCreek("At the creek"), instantLetters: false));
+    }
+
+    private void StartRocker()
+    {
+        var c = _character!;
+        if (Rules.PokeRoom(c) == 0)
+        {
+            Stay("Your poke is full. Sell your gold first");
+            return;
+        }
+        Go(new RockerScreen(_speech, c, summary =>
+        {
+            SaveStore.Save(c);
+            if (c.SleepPending) StartSleep(summary);
+            else Stay(summary.TrimEnd('.'));
+        }));
     }
 
     private void ShowRockFace(string message)
@@ -1063,11 +1115,12 @@ public sealed class GameWindow : Form
         {
             if (Storage.Owns(c, item.Id)) continue;
             if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
+            if (item.Id == Gear.RockerBox && Rules.PanningLevel(c) < Workers.RockerLevel) continue;
             if (item.Id == Gear.CabinNails && (c.HasCabin || Rules.PanningLevel(c) < Homestead.CabinLevel)) continue;
             if (item.Id == Gear.BedNails && (!c.HasCabin || c.HasBunk)) continue;
             if (item.Id == Gear.ChestNails && (!c.HasCabin || c.Chests.Count >= Storage.MaxChests)) continue;
             var picked = item;
-            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}, {Rules.SpokenPounds(item.WeightLb)}. {item.Description}", () => BuyGear(picked)));
+            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}{(item.WeightLb > 0 ? ", " + Rules.SpokenPounds(item.WeightLb) : "")}. {item.Description}", () => BuyGear(picked)));
         }
         if (c.Provisions < Gear.MaxProvisions)
             items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
@@ -1706,6 +1759,15 @@ public sealed class GameWindow : Form
         {
             e.Handled = e.SuppressKeyPress = true;
             TogglePause();
+            return;
+        }
+        if (e.KeyCode == Keys.W && e.Modifiers == Keys.None && !listLetter && _inWorld && _character != null
+            && _screen is WalkScreen or MenuScreen)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            (_screen as WalkScreen)?.Halt();
+            var back = _screen;
+            Go(new WorkersScreen(_speech, _character, () => { _screen = back; FocusForScreen(); _speech.Speak("Back to the game."); }));
             return;
         }
         if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !listLetter && _screen is WalkScreen && _character != null)

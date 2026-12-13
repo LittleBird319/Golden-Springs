@@ -1,0 +1,121 @@
+using GoldenSprings.Characters;
+
+namespace GoldenSprings.World;
+
+/// <summary>The people she can hire, and the rocker box they work with her. Wages are explained in docs/PRICES-1848.md.</summary>
+public static class Workers
+{
+    /// <param name="ExtraLoads">Loads added to a session, on top of what she can manage alone.</param>
+    /// <param name="Yield">How much of the gold is saved, in percent.</param>
+    public sealed record Worker(string Id, string Name, int WageCents, int ExtraLoads, int Yield, string Him, string About, string Greeting, string Talk);
+
+    public static readonly Worker[] All =
+    {
+        new("toby", "Toby Finch", 40, 4, 80, "him", "An eager young farmhand. He works cheap and fast, but spills some gold until he learns.",
+            "Reckon I can do that!", "Toby tells you about the farm he left, and asks if you think there is a nugget as big as his fist."),
+        new("silas", "Silas Hartwell", 100, 2, 120, "him", "A gruff old placer miner. He is slow and dear, but hardly loses a flake.",
+            "Slow water and patience. That's how it's done.", "Silas grumbles that folks did this better in the old days, and then shows you how to set the box."),
+        new("mabel", "Mabel Ames", 75, 4, 115, "her", "A widow with a sharp eye at cleanup, honest to the penny. She is at her best running a rocker box.",
+            "Count it twice.", "Mabel tells you she kept her husband's accounts for years, and never lost a cent."),
+    };
+
+    public const int ShareCents = 10, RichCleanupGrains = 40, RockerLevel = 5;
+
+    public static Worker? Hired(Character c) => c.HiredDay == c.Day ? All.FirstOrDefault(w => w.Id == c.HiredWorker) : null;
+
+    public static WorkerRecord Record(Character c, string id)
+    {
+        if (!c.Workers.TryGetValue(id, out var r)) c.Workers[id] = r = new WorkerRecord();
+        return r;
+    }
+
+    public static string LoyaltyWords(Character c, Worker w)
+    {
+        int n = c.Workers.TryGetValue(w.Id, out var r) ? r.Loyalty : 0;
+        return n >= 12 ? $"{w.Name} would follow you anywhere."
+            : n >= 6 ? $"{w.Name} likes working for you."
+            : n >= 2 ? $"{w.Name} seems pleased with you."
+            : $"{w.Name} is still sizing you up.";
+    }
+
+    public static string Describe(Character c, Worker w)
+    {
+        int days = c.Workers.TryGetValue(w.Id, out var r) ? r.DaysWorked : 0;
+        var worked = days == 0 ? "Has not worked for you yet." : $"Has worked {Say.Count(days, "day")} for you.";
+        var today = Hired(c)?.Id == w.Id ? " Working with you today." : "";
+        return $"{w.Name}. {w.About} Wage {Opening.OpeningContent.SpokenMoney(w.WageCents)} a day. {worked}{today} {LoyaltyWords(c, w)}";
+    }
+
+    public static string Hire(Character c, Worker w)
+    {
+        if (Hired(c) is { } already) return $"{already.Name} is already working with you today.";
+        if (c.MoneyCents < w.WageCents) return $"You can't pay {w.Name} today. The wage is {Opening.OpeningContent.SpokenMoney(w.WageCents)}.";
+        c.MoneyCents -= w.WageCents;
+        c.HiredWorker = w.Id;
+        c.HiredDay = c.Day;
+        c.CanShare = false;
+        var r = Record(c, w.Id);
+        r.DaysWorked++;
+        r.Loyalty++; // paid fairly and on time
+        return $"You pay {w.Name} {Opening.OpeningContent.SpokenMoney(w.WageCents)} for the day. {w.Name} says, \"{w.Greeting}\"";
+    }
+
+    public static string TalkWith(Character c, Worker w)
+    {
+        var r = Record(c, w.Id);
+        if (r.TalkedDay != c.Day)
+        {
+            r.TalkedDay = c.Day;
+            r.Loyalty += c.Stats.Values[3] >= 7 ? 2 : 1;
+            Rules.AddEffort(c, 3, 1);
+        }
+        return $"{w.Talk} {LoyaltyWords(c, w)}";
+    }
+
+    public static string Share(Character c, Worker w)
+    {
+        if (!c.CanShare) return "There is nothing to share just now.";
+        if (c.MoneyCents < ShareCents) return "You don't have a dime to spare.";
+        c.MoneyCents -= ShareCents;
+        c.CanShare = false;
+        Record(c, w.Id).Loyalty += 2;
+        return $"You give {w.Name} a dime for the good cleanup. {LoyaltyWords(c, w)}";
+    }
+
+    // ---- The rocker box
+
+    public static bool HasRocker(Character c) => Gear.Has(c, Gear.RockerBox);
+
+    public static int Loads(Character c) => Math.Max(3, Rules.PansPerSession(c) - 1) + (Hired(c)?.ExtraLoads ?? 0);
+
+    /// <summary>The gold one load of gravel leaves behind the riffles, often none.</summary>
+    public static int Load(Character c, Random rng)
+    {
+        if (rng.Next(100) >= 75) return 0;
+        int grains = 4 + rng.Next(0, 11);
+        var w = Hired(c);
+        if (w == null) return grains;
+        var r = Record(c, w.Id);
+        int yield = w.Yield + (w.Id == "toby" ? Math.Min(20, 5 * (r.DaysWorked - 1)) : 0) + (r.Loyalty >= 6 ? 10 : 0);
+        return Math.Max(1, grains * yield / 100);
+    }
+
+    /// <summary>Washes out the box: gold goes to her poke, and what won't fit stays at the creek.</summary>
+    public static string CleanUp(Character c)
+    {
+        int grains = c.RockerGrains;
+        c.RockerGrains = 0;
+        if (grains <= 0) return "You clean out the box, and find no gold behind the riffles.";
+        int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(c)));
+        Rules.AddGreedy(c, kept);
+        c.LeftInCreek = Math.Min(Rules.MaxLeftInCreek, c.LeftInCreek + grains - kept);
+        var text = $"At cleanup you find {Rules.SpokenGold(grains)} behind the riffles.";
+        if (kept < grains) text += " Your poke can't hold it all, so some stays at the creek for you to gather later.";
+        if (Hired(c) is { } w && grains >= RichCleanupGrains)
+        {
+            c.CanShare = true;
+            text += $" It is a good cleanup. You could share a little with {w.Name}.";
+        }
+        return text;
+    }
+}

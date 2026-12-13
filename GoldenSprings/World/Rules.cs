@@ -78,7 +78,7 @@ public static class Rules
         list.Add((Gear.Has(c, Gear.Poke) ? "small leather poke, holds 100 grains" : "small leather poke", 0.1, null));
         foreach (var item in Gear.ForSale)
         {
-            if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim) continue;
+            if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim || item.Id == Gear.RockerBox) continue;
             list.Add((item.Id == Gear.Poke ? "roomier poke, holds 200 grains, carried with the small one" : item.Name, item.WeightLb, item.Id == Gear.Poke ? null : item.Id));
         }
         if (c.Logs > 0) list.Add((c.Logs == 1 ? "1 log" : $"{c.Logs} logs", c.Logs * LogWeightLb, null));
