@@ -10,3 +10,7 @@
 ## Sewing
 - A skill for baby clothes and diapers, and income: mending for miners, sewing for Hattie.
 - Sewing gets the same 25 percent boost and auto option as panning, mining and woodcutting.
+
+## Claims that run out (researched, not designed)
+- Jodie asked whether a claim should run out and what the player does with it.
+- History: rich ground got worked out and abandoned; claims not worked for a few days could be jumped; Chinese miners (mostly from the 1850s) reworked old claims.
