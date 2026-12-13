@@ -35,7 +35,6 @@ public static class Homestead
 
     public const int CabinLevel = 4;
     public const int CabinLogsNeeded = 40;
-    public const int NailsCents = 300;
     public const int LatestStartMinute = 13 * 60;
     public const int BuildSeconds = Rules.SecondsPerDay / 2; // eight game hours
     public const int BunkLogs = 3;
@@ -47,6 +46,20 @@ public static class Homestead
         c.CabinLogs += n;
         c.Logs = 0;
         return $"You stack {Say.Count(n, "log")} at your site. {Progress(c)}";
+    }
+
+    /// <summary>Picks up as many stacked logs as she can carry, to sell.</summary>
+    public static string TakeLogs(Character c)
+    {
+        int n = 0;
+        while (c.CabinLogs > 0 && Rules.CarriedLb(c) + Rules.LogWeightLb <= Rules.CarryLimitLb(c))
+        {
+            c.CabinLogs--;
+            c.Logs++;
+            n++;
+        }
+        if (n == 0) return "You can't carry another log right now";
+        return $"You take {Say.Count(n, "log")} from your stack. {Say.Count(c.CabinLogs, "log")} {(c.CabinLogs == 1 ? "is" : "are")} left";
     }
 
     public static string Progress(Character c)
@@ -62,7 +75,7 @@ public static class Homestead
     {
         if (Rules.PanningLevel(c) < CabinLevel) return $"You can raise a cabin once you reach panning level {CabinLevel}.";
         if (c.CabinLogs < CabinLogsNeeded) return Progress(c);
-        if (c.MoneyCents < NailsCents) return "You need 3 dollars for nails.";
+        if (!Gear.Has(c, Gear.CabinNails)) return "You need a sack of cabin nails. Hattie Mercer's general store sells them for 3 dollars.";
         if (Rules.MinuteOfDay(c) >= LatestStartMinute) return "It takes eight hours to raise a cabin. Start before 1 in the afternoon.";
         return "";
     }
@@ -70,7 +83,7 @@ public static class Homestead
     /// <summary>A whole working day: the logs go up, the clock moves eight hours, and she is worn.</summary>
     public static string Raise(Character c)
     {
-        c.MoneyCents -= NailsCents;
+        c.Items.Remove(Gear.CabinNails);
         c.CabinLogs -= CabinLogsNeeded;
         var passed = new List<string>(); // noon and the five o'clock warning go by while she works
         for (int i = 0; i < BuildSeconds; i++)
@@ -87,6 +100,7 @@ public static class Homestead
     public static string BuildBunk(Character c)
     {
         c.CabinLogs -= BunkLogs;
+        c.Items.Remove(Gear.BedNails);
         c.HasBunk = true;
         c.Fatigue = Math.Min(100, c.Fatigue + 20);
         Rules.AddEffort(c, 2, 3);

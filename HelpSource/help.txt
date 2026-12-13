@@ -32,6 +32,7 @@ G: your current goal.
 F: the direction you are facing.
 M: the places you know about, nearest first.
 E: on the street, choose the tool in your hands.
+Shift+E: eat bread and bacon from your pack.
 
 SOUND KEYS
 F5: sound effects on or off. F6: background sounds on or off. F7: music on or off.

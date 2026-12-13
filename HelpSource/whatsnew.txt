@@ -1,5 +1,16 @@
 WHAT'S NEW
 
+VERSION 0.24.0
+Buy nails at Hattie's store to raise your cabin or build a bed.
+Take logs back from your stack to sell, and hear them as you stack them.
+Shift+E eats bread and bacon.
+Hunger and thirst come on sooner, and work brings them on faster.
+L says your woodcutting and mining boosts first.
+Gold left in the creek is gathered when you return to the creek.
+Your own door shuts at bedtime, and morning tells you what the cabin did for you.
+Auto chop only sounds a falling tree when one falls.
+Also new since 0.22.0: background sounds in more places that fade as you walk away, coffee, a cabin and bed, auto chop and auto mine, resting by the second, and many bug fixes.
+
 VERSION 0.23.6
 The boarding house, the assayer's office, the sawmill, your cabin and the Golden Goose now have their own background sounds.
 As you walk down the street, places you can hear get louder as you near them and fade as you walk away, while the town sounds come back.

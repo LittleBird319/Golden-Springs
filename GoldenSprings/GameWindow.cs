@@ -428,6 +428,7 @@ public sealed class GameWindow : Form
         c.SleepPlace = "bunk";
         c.SleepPending = true;
         SaveStore.Save(c);
+        _speech.LeadWith("door-close");
         BeginSleepScene("You close your own door and lie down on your own bed.");
     }
 
@@ -567,7 +568,15 @@ public sealed class GameWindow : Form
         };
         switch (spot.PlaceId)
         {
-            case Place.Creek: ShowCreek("At the creek"); break;
+            case Place.Creek:
+                var found = "";
+                if (_settings.AutoGatherGold && _character!.LeftInCreek > 0 && Rules.PokeRoom(_character) > 0)
+                {
+                    found = ". " + Rules.Gather(_character);
+                    SaveStore.Save(_character);
+                }
+                ShowCreek("At the creek" + found);
+                break;
             case Place.RockFace: ShowRockFace("At the rock face"); break;
             case Place.BoardingHouse:
                 _speech.LeadWith("door-open");
@@ -703,12 +712,16 @@ public sealed class GameWindow : Form
         var items = new List<(string, Action)>();
         void Do(string said) { SaveStore.Save(c); ShowCabin(said); }
         message = message.TrimEnd('.');
-        if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () => Do(Homestead.Stack(c))));
+        if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () =>
+        {
+            _speech.LeadWith("log-stack");
+            Do(Homestead.Stack(c));
+        }));
         if (!c.HasCabin)
         {
             var blocker = Homestead.CabinBlocker(c);
             if (blocker == "")
-                items.Add(($"Raise your cabin. It takes {Homestead.CabinLogsNeeded} logs, {OpeningContent.SpokenMoney(Homestead.NailsCents)} of nails and eight hours", () =>
+                items.Add(($"Raise your cabin. It takes {Homestead.CabinLogsNeeded} logs, your sack of nails and eight hours", () =>
                 {
                     _speech.LeadWith("axe-hit", "axe-hit", "goal-chime");
                     Do(Homestead.Raise(c));
@@ -724,7 +737,9 @@ public sealed class GameWindow : Form
         {
             if (!c.HasBunk)
             {
-                if (c.CabinLogs >= Homestead.BunkLogs)
+                if (c.CabinLogs >= Homestead.BunkLogs && !Gear.Has(c, Gear.BedNails))
+                    message = $"{message}. To build a bed you need a paper of nails from Hattie's general store, 20 cents";
+                else if (c.CabinLogs >= Homestead.BunkLogs)
                     items.Add(($"Build a bed, {Say.Count(Homestead.BunkLogs, "log")}", () =>
                     {
                         _speech.LeadWith("axe-hit", "goal-chime");
@@ -733,6 +748,7 @@ public sealed class GameWindow : Form
                 else message = $"{message}. A bed takes {Say.Count(Homestead.BunkLogs, "log")}, and you have {c.CabinLogs} stacked";
             }
             else if (Rules.CanGoToBed(c)) items.Add(("Sleep in your own bed, free", GoToOwnBed));
+            if (c.CabinLogs > 0) items.Add(($"Take logs from your stack, {c.CabinLogs} stacked", () => Do(Homestead.TakeLogs(c))));
             if (c.Fatigue >= 20) items.Add(("Sit on your step and rest", RestAwhile));
         }
         PlaceMenu(c.HasCabin && message == "Your own ground" ? "Your cabin" : message, items);
@@ -853,6 +869,8 @@ public sealed class GameWindow : Form
         {
             if (Gear.Has(c, item.Id)) continue;
             if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
+            if (item.Id == Gear.CabinNails && (c.HasCabin || Rules.PanningLevel(c) < Homestead.CabinLevel)) continue;
+            if (item.Id == Gear.BedNails && (!c.HasCabin || c.HasBunk)) continue;
             var picked = item;
             items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}, {Rules.SpokenPounds(item.WeightLb)}. {item.Description}", () => BuyGear(picked)));
         }
@@ -959,7 +977,20 @@ public sealed class GameWindow : Form
         ShowStore($"Hattie wraps bread and bacon in paper for you, for {OpeningContent.SpokenMoney(cents)}");
     }
 
-    private void EatProvisions()
+    private void EatProvisions() => ShowGameMenu(EatOne().TrimEnd('.'));
+
+    /// <summary>Shift+E: eat without leaving the menu or the spot she is in.</summary>
+    private void EatFromPack()
+    {
+        if (_character!.Provisions <= 0) _speech.Speak("You have no bread and bacon. Hattie Mercer's general store sells it.");
+        else
+        {
+            var said = EatOne();
+            _speech.Speak(said);
+        }
+    }
+
+    private string EatOne()
     {
         var c = _character!;
         c.Provisions--;
@@ -967,7 +998,7 @@ public sealed class GameWindow : Form
         c.Hunger = Math.Max(0, c.Hunger - Gear.ProvisionRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.ProvisionFatigueRelief);
         SaveStore.Save(c);
-        ShowGameMenu($"You eat bread and bacon from your pack. You are {Rules.HungerWord(c.Hunger)}");
+        return $"You eat bread and bacon from your pack. You are {Rules.HungerWord(c.Hunger)}. {Say.Count(c.Provisions, "portion")} left.";
     }
 
     private void BuyClaim()
@@ -1137,9 +1168,8 @@ public sealed class GameWindow : Form
         Rules.AddEffort(c, 3, 4); // haggling over the weight and price is practice at dealing with people
         var goal = Goals.Advance(c);
         if (goal.Length > 0) _speech.LeadWith("goal-chime");
-        var gathered = _settings.AutoGatherGold && c.LeftInCreek > 0 ? " " + Rules.Gather(c) : "";
         SaveStore.Save(c);
-        Stay($"Ezra Penny buys {contents}, {Rules.SpokenGold(sold)} in all, for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}{gathered}".Trim());
+        Stay($"Ezra Penny buys {contents}, {Rules.SpokenGold(sold)} in all, for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}".Trim());
     }
 
     /// <summary>Saves the current character. Ctrl+S does the same from anywhere in the game.</summary>
@@ -1481,6 +1511,13 @@ public sealed class GameWindow : Form
             e.Handled = e.SuppressKeyPress = true;
             if (e.Control) ShowInventory();
             else _speech.Speak(Rules.CarryingLine(_character));
+            return;
+        }
+        if (e.KeyCode == Keys.E && e.Shift && !e.Control && !e.Alt && _inWorld && _character != null && _screen is not SleepScreen)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            (_screen as WalkScreen)?.Halt();
+            EatFromPack();
             return;
         }
         if (e.KeyCode == Keys.E && !e.Control && !e.Alt && !listLetter && _character != null && _screen is WalkScreen)

@@ -74,8 +74,8 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         while (!Done) Strike();
         _lastText = $"Your practiced arms work on their own. You strike gold {Say.Count(_character.GoldStrikes - strikes, "time")}, " +
                     $"take {Rules.SpokenGold(_total - total)}, and earn {Say.Count(_points - points, "point")}.";
-        if (Rules.MiningSkillLevel(_character) > level) _lastText += $" You reach mining level {Rules.MiningSkillLevel(_character)}.";
-        _speech.LeadWith("find-nugget");
+        if (Rules.MiningSkillLevel(_character) > level) _lastText += $" You reach mining level {Rules.MiningSkillLevel(_character)}." + Rules.SkillBoostNews(Rules.MiningSkillLevel(_character), "auto mine");
+        if (_total > total) _speech.LeadWith("find-nugget");
         Finish(alreadyHeard: false);
     }
 

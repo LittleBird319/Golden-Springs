@@ -43,6 +43,7 @@ public static class SoundCatalog
         new("wade-out", "Climbing out", "Dripping boots climbing out of the creek. You hear this when you stop panning."),
         new("door-open", "Door opening", "A wooden door swinging open. You hear this when a door opens."),
         new("door-close", "Door closing", "A wooden door shutting. You hear this when a door closes."),
+        new("log-stack", "Logs being stacked", "Heavy logs knocking down onto the pile. You hear this when you stack logs at your cabin site."),
         new("axe-hit", "Axe hit", "A sharp chop as the axe bites into wood. You hear this when your swing lands."),
         new("axe-miss", "Axe miss", "A deep whoosh of an axe swinging through the air. You hear this when your swing misses."),
         new("tree-shudder", "Tree shudder", "A deep thud and a low wooden shiver. You hear this when a heavy blow shakes the whole tree."),

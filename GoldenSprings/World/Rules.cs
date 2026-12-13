@@ -11,8 +11,8 @@ public static class Rules
     /// <summary>Hen's meal at the Golden Goose costs more than the boarding house table and eases more hunger.</summary>
     public const int GooseMealCents = 15;
     public const int GooseMealRelief = 65;
-    public const int HungerPerDayPart = 15;
-    public const int ThirstPerDayPart = 20;
+    public const int HungerPerDayPart = 25;
+    public const int ThirstPerDayPart = 30;
     public const int HungerPerNight = 20;
     public const int RestStep = 20;
     public const int MealFatigueRelief = 20;
@@ -167,6 +167,7 @@ public static class Rules
     /// <summary>A swing is harder work than a pan: twice the tiredness.</summary>
     public static void TireSwing(Character c)
     {
+        Work(c, 1, 2);
         c.Fatigue = Math.Min(100, c.Fatigue + 2 * FatiguePerPan(c));
         AddEffort(c, 0, 3);
         AddEffort(c, 1, 2);
@@ -220,8 +221,19 @@ public static class Rules
     {
         int level = PanningLevel(c);
         int next = PointsForLevel(level + 1);
-        return $"Panning, level {level}. You have {Say.Count(c.PanningPoints, "point")}, and need {Say.Count(next - c.PanningPoints, "more point")} to reach level {level + 1}. " +
+        return Boosts(c) + $"Panning, level {level}. You have {Say.Count(c.PanningPoints, "point")}, and need {Say.Count(next - c.PanningPoints, "more point")} to reach level {level + 1}. " +
                "A sand pan earns 1 point, a flake 2, and a nugget 5. " + BoostLine(c) + OtherLevels(c);
+    }
+
+    /// <summary>Each skill's boost and whether its auto feature is open, said first so it is never missed.</summary>
+    private static string Boosts(Character c)
+    {
+        static string One(string name, int percent, string auto) =>
+            $"{name} boost {percent} percent" + (percent >= 25 ? $", {auto} unlocked, press A while you work" : "");
+        var parts = new List<string> { One("Panning", BoostPercent(c), "auto pan") };
+        if (c.Skills.Contains(WoodcuttingSkill)) parts.Add(One("woodcutting", WoodBoost(c), "auto chop"));
+        if (MiningUnlocked(c)) parts.Add(One("mining", MineBoost(c), "auto mine"));
+        return string.Join(". ", parts.Select(p => char.ToUpperInvariant(p[0]) + p[1..])) + ". ";
     }
 
     private static string OtherLevels(Character c)
@@ -283,9 +295,16 @@ public static class Rules
     /// <summary>One pan's toll: she tires, and Strength and Endurance get a little practice.</summary>
     public static void Tire(Character c)
     {
+        Work(c, 0, 1);
         c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c) + (ShovelOn(c) ? ShovelFatigue : 0));
         AddEffort(c, 0, 1);
         AddEffort(c, 1, 1);
+    }
+
+    private static void Work(Character c, int hunger, int thirst)
+    {
+        c.Hunger = Math.Min(100, c.Hunger + hunger);
+        c.Thirst = Math.Min(100, c.Thirst + thirst);
     }
 
     private static readonly string[] Growing =
@@ -330,7 +349,7 @@ public static class Rules
         c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
         var parts = new List<string> { $"It is 6 o'clock in the morning on day {c.Day}." };
         if (place == "bed") parts.Add("You slept well in a real bed.");
-        if (place == "bunk") parts.Add("You slept well in your own cabin.");
+        if (place == "bunk") parts.Add("You slept well in your own cabin, so your body kept a quarter more from yesterday's work than it would have by the creek.");
         if (flooded) parts.Add("In the night the creek rose and soaked your blankets. You are cold and rested badly, and your body learned less from yesterday.");
         for (int i = 0; i < Stats.Count; i++)
         {
@@ -640,8 +659,8 @@ public static class Rules
     {
         var notes = new List<string>();
         if (c.Fatigue >= 40) notes.Add($"You are {FatigueWord(c.Fatigue)}.");
-        if (c.Hunger >= 40) notes.Add($"You are {HungerWord(c.Hunger)}.");
-        if (c.Thirst >= 40) notes.Add($"You are {ThirstWord(c.Thirst)}.");
+        if (c.Hunger >= 25) notes.Add($"You are {HungerWord(c.Hunger)}.");
+        if (c.Thirst >= 25) notes.Add($"You are {ThirstWord(c.Thirst)}.");
         return string.Join(" ", notes);
     }
 
