@@ -581,7 +581,15 @@ public sealed class GameWindow : Form
                 }
                 ShowCreek("At the creek" + found);
                 break;
-            case Place.RockFace: ShowRockFace("At the rock face"); break;
+            case Place.RockFace:
+                var dug = "";
+                if (_settings.AutoGatherGold && _character!.LeftInRock > 0 && Rules.PokeRoom(_character) > 0)
+                {
+                    dug = ". " + Rules.GatherRock(_character);
+                    SaveStore.Save(_character);
+                }
+                ShowRockFace("At the rock face" + dug);
+                break;
             case Place.BoardingHouse:
                 _speech.LeadWith("door-open");
                 ShowBoardingHouse("Widow Bell's boarding house");
@@ -677,8 +685,9 @@ public sealed class GameWindow : Form
             var picked = w;
             items.Add(($"{w.Name}, {OpeningContent.SpokenMoney(w.WageCents)} a day. {w.About} {Workers.LoyaltyWords(c, w)}", () =>
             {
-                _speech.LeadWith("coins");
+                int before = c.MoneyCents;
                 var said = Workers.Hire(c, picked);
+                if (c.MoneyCents < before) _speech.LeadWith("coins");
                 SaveStore.Save(c);
                 ShowCreek(said);
             }));
@@ -711,6 +720,13 @@ public sealed class GameWindow : Form
         var items = new List<(string, Action)>();
         var blocker = Rules.MiningBlocker(c);
         if (blocker == "") items.Add(Work("Work the rock face with your pick", "pick", StartMining));
+        if (c.LeftInRock > 0 && Rules.PokeRoom(c) > 0)
+            items.Add((Rules.GatherRockText(c), () =>
+            {
+                var said = Rules.GatherRock(c);
+                SaveStore.Save(c);
+                Stay(said);
+            }));
         PlaceMenu(blocker == "" ? message : $"{message.TrimEnd('.')}. {blocker}", items);
     }
 
@@ -1761,7 +1777,7 @@ public sealed class GameWindow : Form
             TogglePause();
             return;
         }
-        if (e.KeyCode == Keys.W && e.Modifiers == Keys.None && !listLetter && _inWorld && _character != null
+        if (e.KeyCode == Keys.W && !e.Control && !e.Alt && !listLetter && _inWorld && _character != null
             && _screen is WalkScreen or MenuScreen)
         {
             e.Handled = e.SuppressKeyPress = true;

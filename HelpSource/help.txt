@@ -24,7 +24,7 @@ In a menu or list, a letter goes to the next item that starts with it. If no ite
 D: the date and time of day, including "night" once night has fallen.
 C: your cash, and what your pokes hold.
 I: a short line of what you carry. Ctrl+I: a list of each thing with its weight. Press Enter on a tool, nails or bread and bacon to put it in a chest or set it down.
-W: your workers. L on a name tells that worker's loyalty.
+W: your workers. L on a name tells that worker's loyalty. In a list that has something starting with W, such as the creek with your rocker box, press Shift+W.
 1, 2, 3 and 4: take a tool in hand. 1 is the gold pan, 2 the shovel and pan, 3 the felling axe, 4 the miner's pick.
 Y: your stats: Strength, Endurance, Wits and Charm, and what hunger, thirst or tiredness has taken off.
 Shift+S: your skills: panning, woodcutting and mining, with levels.
@@ -71,7 +71,7 @@ PANNING
 Walk to the creek, press Enter, and choose "Pan for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. The day moves on while you pan. See TIME. If you press Escape to climb out early, you keep the pans you have strength for.
 
 WHAT YOUR POKES HOLD
-Gold is counted in grains. A nugget is 12 grains or more, a flake is 3 to 11 grains, and fine dust is found 1 or 2 grains at a time. Your pokes say what is in them, for example "1 nugget, 2 flakes and 3 grains of fine dust, 41 grains in all". The small leather poke holds 100 grains. The roomier poke from the general store is holds 200 grains and is carried along with it, so together they hold 300. Sell your gold before they fill. Gold that does not fit stays in the creek, up to 300 grains. When you have room, choose "Gather the gold you left in the creek." That takes no pan, no time and no strength.
+Gold is counted in grains. A nugget is 12 grains or more, a flake is 3 to 11 grains, and fine dust is found 1 or 2 grains at a time. Your pokes say what is in them, for example "1 nugget, 2 flakes and 3 grains of fine dust, 41 grains in all". The small leather poke holds 100 grains. The roomier poke from the general store is holds 200 grains and is carried along with it, so together they hold 300. Sell your gold before they fill. Gold that does not fit stays in the creek, up to 300 grains. When you have room, choose "Gather the gold you left in the creek." That takes no pan, no time and no strength. Gold that does not fit at the rock face waits there the same way, and you gather it at the rock face.
 
 SELLING, BUYING AND HAGGLING
 Sell gold to Ezra Penny at the assayer's office and logs to Tom Ashby at the sawmill. Buy tools, and bread and bacon, from Hattie Mercer at the general store. Each of them names a price, and you can take it, haggle, or walk away. Charm and Wits help you haggle. A good try moves the price your way. Two failed tries and that person is done talking price for the visit. Nothing is ever lost by haggling.

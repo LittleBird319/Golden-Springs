@@ -133,6 +133,11 @@ public sealed class Character
     /// <summary>Grains of gold she found but could not fit in her poke. They stay at the creek until she gathers them.</summary>
     public int LeftInCreek { get => _leftInCreek.Value; set => _leftInCreek.Value = value; }
 
+    private Hidden _leftInRock;
+
+    /// <summary>Grains of gold she struck but could not fit in her poke. They stay at the rock face until she gathers them.</summary>
+    public int LeftInRock { get => _leftInRock.Value; set => _leftInRock.Value = value; }
+
     private Hidden _pokeNuggets;
 
     private Hidden _pokeFlakes;
