@@ -92,6 +92,10 @@ public static class VoiceLines
         (Haggle.Tom.Done, "tom-haggle-done"),
     };
 
+    /// <summary>True if the sound is someone speaking, so two of them must never play on top of each other.</summary>
+    public static bool IsVoice(string file) =>
+        All.Any(l => l.File == file) || Workers.All.Any(w => w.Lines.Any(l => l.File == file));
+
     /// <summary>The sound file for a recorded line, or null if there is none.</summary>
     public static string? FileFor(string line) => All.FirstOrDefault(l => l.Text == line).File;
 
