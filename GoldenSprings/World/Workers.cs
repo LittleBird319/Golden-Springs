@@ -32,6 +32,9 @@ public static class Workers
             "Count it twice.", "I kept my husband's accounts for years, and never lost a cent.",
             "That's honest of you. I'll remember it.", "That's kind. It's been a while since anyone bought me supper.",
             "You've dealt square with me. I'd follow you anywhere."),
+        new("corbin", "Corbin Pratt", 60, 5, 105, "him", "A smooth talker with quick hands. He works fast, but watch your count.",
+            "You won't find a quicker pair of hands, friend.", "I've worked creeks from here to Georgia, and never had a boss as sharp as you.",
+            "Why, that's mighty generous.", "A man could get used to this.", "Boss, I believe I'd walk the straight road for you."),
     };
 
     public const int ShareCents = 10, RichCleanupGrains = 40, RockerLevel = 5, MaxLoyalty = 12;
@@ -77,12 +80,14 @@ public static class Workers
         int days = c.Workers.TryGetValue(w.Id, out var r) ? r.DaysWorked : 0;
         var worked = days == 0 ? "Has not worked for you yet." : $"Has worked {Say.Count(days, "day")} for you.";
         var today = Hired(c)?.Id == w.Id ? " Working with you today." : "";
+        if (c.Workers.TryGetValue(w.Id, out var gone) && gone.Fired) return $"{w.Name}. You let him go for skimming.";
         return $"{w.Name}. {w.About} Wage {Opening.OpeningContent.SpokenMoney(w.WageCents)} a day. {worked}{today} {Standing(c, w)}";
     }
 
     /// <summary>How to hire, said from the workers list, which only tells about them.</summary>
     public static string HowToHire(Character c, Worker w)
     {
+        if (Record(c, w.Id).Fired) return "He will not work for you again.";
         if (Hired(c) is { } today)
             return today.Id == w.Id ? "Already paid for today." : $"{today.Name} is working with you today. You can hire again tomorrow.";
         if (!HasRocker(c))
@@ -94,6 +99,7 @@ public static class Workers
 
     public static string Hire(Character c, Worker w)
     {
+        if (Record(c, w.Id).Fired) return $"You let {w.Name} go.";
         if (Hired(c) is { } already) return $"{already.Name} is already working with you today.";
         if (c.MoneyCents < w.WageCents) return $"You can't pay {w.Name} today. The wage is {Opening.OpeningContent.SpokenMoney(w.WageCents)}.";
         c.MoneyCents -= w.WageCents;
@@ -164,16 +170,20 @@ public static class Workers
     }
 
     /// <summary>Washes out the box: gold goes to her poke, and what won't fit stays at the creek.</summary>
-    public static string CleanUp(Character c, bool autoShare = false, List<string>? voices = null)
+    public static string CleanUp(Character c, bool autoShare = false, List<string>? voices = null, bool skimming = false, Random? rng = null)
     {
         int grains = c.RockerGrains;
         c.RockerGrains = 0;
         if (grains <= 0) return "You clean out the box, and find no gold behind the riffles.";
+        bool corbin = skimming && Hired(c)?.Id == Skimming.Corbin;
+        if (corbin) grains = Skimming.Take(c, grains, rng ?? Random.Shared);
         int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(c)));
         Rules.AddGreedy(c, kept);
         c.LeftInCreek = Math.Min(Rules.MaxLeftInCreek, c.LeftInCreek + grains - kept);
         var text = $"At cleanup you find {Rules.SpokenGold(grains)} behind the riffles.";
         if (kept < grains) text += " Your poke can't hold it all, so some stays at the creek for you to gather later.";
+        if (corbin && c.Skimmed > 0 && Rules.PanningLevel(c) >= Skimming.SharpEyeLevel)
+            text += $" That's light, {c.Name.Split(' ')[0]}.";
         if (Hired(c) is { } w && grains >= RichCleanupGrains)
         {
             c.CanShare = true;
