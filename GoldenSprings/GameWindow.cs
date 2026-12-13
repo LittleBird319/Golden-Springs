@@ -108,7 +108,8 @@ public sealed class GameWindow : Form
         if (++_ambientElapsed < _ambientTarget) return;
         _ambientElapsed = 0;
         _ambientTarget = (int)(minutes * 60 * (0.75 + _ambientRng.NextDouble() * 0.5));
-        _speech.Ambient(Ambient.Pick(AmbientPlace(), _character.DayPart, _ambientRng, _recentAmbient));
+        _speech.Ambient(Ambient.Pick(AmbientPlace(), _character.DayPart, _ambientRng, _recentAmbient,
+            Weather.Today(_character), Weather.SeasonNow(_character)));
     }
 
     /// <summary>How many windows (history, help, read) are open. The game clock stands still while any is.</summary>

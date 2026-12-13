@@ -355,7 +355,7 @@ public static class Rules
         int percent = place == "bed" ? BedEffortPercent : place == "bunk" ? BunkEffortPercent : flooded ? FloodEffortPercent : 100;
         for (int i = 0; i < Stats.Count; i++)
             c.StatEffort[i] = Math.Max(0, c.StatEffort[i] + c.DayEffort[i] * (percent - 100) / 100);
-        bool cold = Weather.ColdNight(c), fire = Hearth.Burning(c);
+        bool cold = Weather.Harsh && Weather.ColdNight(c), fire = Hearth.Burning(c);
         c.SleepPlace = "";
         c.Day++;
         c.Fatigue = 0;

@@ -107,7 +107,7 @@ public static class Weather
         Kind.Storm => "A thunderstorm is rolling over the hills. It will be a cold, wet night.",
         Kind.Hot => "The day is fiercely hot. Drink often. The creek is low, and the gravel bar shows more of itself.",
         Kind.Snow => "Snow is falling. It will be a cold night.",
-        Kind.Melt => "Snowmelt has the creek running high and fast. The gravel bar is under water today.",
+        Kind.Melt => "Snowmelt has the creek running high and fast." + (Harsh ? " The gravel bar is under water today." : ""),
         _ => "The sky is clear.",
     };
 
@@ -132,7 +132,7 @@ public static class Weather
             Season.Spring => "Spring has come. Snowmelt will raise the creek now and then.",
             Season.Summer => "Summer has come. Expect hot days and a low creek.",
             Season.Fall => "Fall has come. The big rains are on the way, so stack your firewood.",
-            _ => "Winter has come, with long rains and some snow. After bad weather, goods cost more at Hattie's.",
+            _ => "Winter has come, with long rains and some snow." + (Harsh ? " After bad weather, goods cost more at Hattie's." : ""),
         };
     }
 
