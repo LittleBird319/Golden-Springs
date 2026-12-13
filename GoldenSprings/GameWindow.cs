@@ -116,6 +116,7 @@ public sealed class GameWindow : Form
 
     public GameWindow()
     {
+        Weather.Setting = _settings.Weather;
         SaveStore.SealOldSaves(_settings);
         _audio = new GameAudio(_settings);
         _router = new SpeechRouter(_settings, this);
@@ -1273,10 +1274,10 @@ public sealed class GameWindow : Form
             if (item.Id == Gear.BedNails && (!c.HasCabin || c.HasBunk)) continue;
             if (item.Id == Gear.ChestNails && (!c.HasCabin || c.Chests.Count >= Storage.MaxChests)) continue;
             var picked = item;
-            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}{(item.WeightLb > 0 ? ", " + Rules.SpokenPounds(item.WeightLb) : "")}. {item.Description}", () => BuyGear(picked)));
+            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(Weather.Price(c, item.Cents))}{(item.WeightLb > 0 ? ", " + Rules.SpokenPounds(item.WeightLb) : "")}. {item.Description}", () => BuyGear(picked)));
         }
         if (c.Provisions < Gear.MaxProvisions)
-            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
+            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Weather.Price(c, Gear.ProvisionCents))}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
         items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
@@ -1287,7 +1288,8 @@ public sealed class GameWindow : Form
     private void BuyGear(Gear.Item item)
     {
         var c = _character!;
-        if (c.MoneyCents < item.Cents * 85 / 100)
+        int asking = Weather.Price(c, item.Cents);
+        if (c.MoneyCents < asking * 85 / 100)
         {
             ShowStore($"Hattie shakes her head. You can't afford the {item.Name.ToLowerInvariant()} yet");
             return;
@@ -1297,7 +1299,7 @@ public sealed class GameWindow : Form
             ShowStore($"That is too heavy for you to carry right now. You carry {Rules.CarriedLb(c):0.#} of {Rules.CarryLimitLb(c):0.#} pounds, and the {item.Name.ToLowerInvariant()} weighs {Rules.SpokenPounds(item.WeightLb)}");
             return;
         }
-        var deal = NewDeal(Haggle.Hattie, selling: false, item.Cents);
+        var deal = NewDeal(Haggle.Hattie, selling: false, asking);
         ShowDeal(deal, $"Hattie Mercer sets the {item.Name.ToLowerInvariant()} on the counter.", $"the {item.Name.ToLowerInvariant()}", false,
             price => CompletePurchase(item, price), () => ShowStore("You leave it on the counter for now"));
     }
@@ -1370,7 +1372,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         // A cent short is fine here: a good haggle takes that cent off.
-        if (c.MoneyCents < Gear.ProvisionCents - 1)
+        if (c.MoneyCents < Weather.Price(c, Gear.ProvisionCents) - 1)
         {
             ShowStore("You can't afford that yet");
             return;
@@ -1380,7 +1382,7 @@ public sealed class GameWindow : Form
             ShowStore("You can't carry any more right now");
             return;
         }
-        var deal = NewDeal(Haggle.Hattie, selling: false, Gear.ProvisionCents);
+        var deal = NewDeal(Haggle.Hattie, selling: false, Weather.Price(c, Gear.ProvisionCents));
         ShowDeal(deal, "Hattie Mercer reaches for the bread and bacon.", "the bread and bacon", false,
             CompleteProvisionPurchase, () => ShowStore("You leave it on the counter for now"));
     }

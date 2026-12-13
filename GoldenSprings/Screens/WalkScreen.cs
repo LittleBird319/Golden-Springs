@@ -163,7 +163,8 @@ public sealed class WalkScreen : IScreen, IReadableScreen
 
     private void Footstep()
     {
-        _speech.PlayEffect(_otherFoot ? "step-2" : "step-1");
+        var snow = Weather.Today(_c) == Weather.Kind.Snow ? "snow-" : "";
+        _speech.PlayEffect("step-" + snow + (_otherFoot ? "2" : "1"));
         _otherFoot = !_otherFoot;
         Background();
     }

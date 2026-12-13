@@ -43,6 +43,14 @@ public sealed class SettingsScreen : IScreen, ILetterList
             ("How-to hints",
                 () => _settings.HintsOn ? "on, they fade out as you gain experience" : "off, no how-to hints are spoken",
                 () => _settings.HintsOn = !_settings.HintsOn, null),
+            ("Weather",
+                () => _settings.Weather switch
+                {
+                    World.Weather.Level.Gentle => "gentle, you see and hear it but it costs you nothing",
+                    World.Weather.Level.Off => "off, every day is clear",
+                    _ => "true to life, bad weather makes things harder",
+                },
+                () => World.Weather.Setting = _settings.Weather = (World.Weather.Level)(((int)_settings.Weather + 1) % 3), null),
             ("Skimming at cleanup",
                 () => _settings.Skimming ? "on, a light-fingered partner may keep some gold" : "off, every partner is honest",
                 () => _settings.Skimming = !_settings.Skimming, null),

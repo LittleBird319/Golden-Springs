@@ -184,7 +184,7 @@ public static class Rules
     public static void TireSwing(Character c)
     {
         Work(c, 1, 2);
-        c.Fatigue = Math.Min(100, c.Fatigue + 2 * FatiguePerPan(c));
+        c.Fatigue = Math.Min(100, c.Fatigue + 2 * FatiguePerPan(c) + Weather.ExtraFatigue(c));
         AddEffort(c, 0, 3);
         AddEffort(c, 1, 2);
     }
@@ -312,7 +312,7 @@ public static class Rules
     public static void Tire(Character c, bool shovel = true)
     {
         Work(c, 0, 1);
-        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c) + (shovel && ShovelOn(c) ? ShovelFatigue : 0) + (Weather.Wet(Weather.Today(c)) ? 2 : 0));
+        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c) + (shovel && ShovelOn(c) ? ShovelFatigue : 0) + Weather.ExtraFatigue(c));
         AddEffort(c, 0, 1);
         AddEffort(c, 1, 1);
     }
@@ -375,8 +375,10 @@ public static class Rules
             parts.Add(place == "bunk" ? "But the night was cold, and with no fire you wake a little tired."
                 : "The night was cold, out in the open. You wake stiff and a little tired.");
         }
+        if (Weather.SeasonNews(c) is { Length: > 0 } season) parts.Add(season);
         parts.Add(Weather.Describe(c));
-        if (AfterRainPercent(c) > 0) parts.Add("Yesterday's rain has washed fresh gold down the creek.");
+        if (AfterRainPercent(c) > 0) parts.Add("Yesterday's high water has washed fresh gold down the creek.");
+        if (Weather.Warning(c) is { Length: > 0 } warning) parts.Add(warning);
         for (int i = 0; i < Stats.Count; i++)
         {
             int gained = 0;
@@ -404,7 +406,15 @@ public static class Rules
 
     /// <summary>Chance, in percent, that a pan holds gold today. The creek shifts its gold overnight, so each spot is richer some days than others.</summary>
     public static int FindChance(Character c, Spot spot) =>
-        Math.Clamp(UsualChance(c, spot) * DayRichnessPercent(c, spot) / 100 + AfterRainPercent(c), 5, 90);
+        Math.Clamp(UsualChance(c, spot) * DayRichnessPercent(c, spot) / 100 + AfterRainPercent(c) + LowWaterPercent(c, spot), 5, 90);
+
+    /// <summary>A hot spell drops the creek and bares more of the gravel bar.</summary>
+    public static int LowWaterPercent(Character c, Spot spot) => spot.Name == GravelBar && Weather.Today(c) == Weather.Kind.Hot ? 10 : 0;
+
+    public const string GravelBar = "Rocky gravel bar";
+
+    /// <summary>High snowmelt water covers the gravel bar for the day.</summary>
+    public static bool SpotClosed(Character c, Spot spot) => Weather.Harsh && spot.Name == GravelBar && Weather.Today(c) == Weather.Kind.Melt;
 
     /// <summary>Rain washes fresh gold down the creek for the next day.</summary>
     public static int AfterRainPercent(Character c) => c.Day > 1 && Weather.Wet(Weather.On(c, c.Day - 1)) ? 10 : 0;
@@ -660,7 +670,7 @@ public static class Rules
         if (hungrier)
         {
             c.Hunger = Math.Min(100, c.Hunger + HungerPerDayPart + (Family.Heavy(c) ? Family.LateHunger : 0));
-            c.Thirst = Math.Min(100, c.Thirst + ThirstPerDayPart);
+            c.Thirst = Math.Min(100, c.Thirst + ThirstPerDayPart + Weather.ExtraThirst(c));
         }
         c.DayPart = Math.Min(DayParts.Length - 1, now / part);
         int before = MinuteAt(was), after = MinuteAt(now);
