@@ -58,6 +58,7 @@ public static class SoundCatalog
         new("set-down", "Setting something down", "A leather bundle dropping to the ground. You hear this when you set a thing down."),
         new("pick-up", "Picking something up", "A rustle of leather and gear. You hear this when you take a thing back."),
         new("chest-close", "Chest lid", "A wooden lid thumping shut. You hear this when you leave a chest."),
+        new("pick-hit", "Pick on rock", "Your pick striking the rock face. You hear it with every swing while mining. A heavy ring of gold after it means you struck gold."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };
 }
