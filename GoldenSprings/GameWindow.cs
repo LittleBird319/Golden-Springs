@@ -507,6 +507,11 @@ public sealed class GameWindow : Form
             StartSleep(message.TrimEnd('.') + ".");
             return;
         }
+        if (News.Traveler(_character))
+        {
+            SaveStore.Save(_character);
+            message = $"{message.TrimEnd('.')}. {Told("A traveler leading a tired horse stops you on the road", "He says", VoiceLines.TravelerNews)}";
+        }
         ShowStreet($"{message.TrimEnd('.')}. {Rules.Clock(_character)}");
     }
 
@@ -1265,6 +1270,11 @@ public sealed class GameWindow : Form
     {
         _audio.PlayBackground("store-clock", "store-fire");
         var c = _character!;
+        if (News.Hattie(c))
+        {
+            SaveStore.Save(c);
+            message = $"{message.TrimEnd('.')}. {Told("Hattie Mercer wipes her hands on her apron", "She says", VoiceLines.HattieGold)}";
+        }
         var items = new List<(string, Action)>();
         foreach (var item in Gear.ForSale)
         {
@@ -1275,10 +1285,10 @@ public sealed class GameWindow : Form
             if (item.Id == Gear.BedNails && (!c.HasCabin || c.HasBunk)) continue;
             if (item.Id == Gear.ChestNails && (!c.HasCabin || c.Chests.Count >= Storage.MaxChests)) continue;
             var picked = item;
-            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(Weather.Price(c, item.Cents))}{(item.WeightLb > 0 ? ", " + Rules.SpokenPounds(item.WeightLb) : "")}. {item.Description}", () => BuyGear(picked)));
+            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(News.Price(c, item.Cents))}{(item.WeightLb > 0 ? ", " + Rules.SpokenPounds(item.WeightLb) : "")}. {item.Description}", () => BuyGear(picked)));
         }
         if (c.Provisions < Gear.MaxProvisions)
-            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Weather.Price(c, Gear.ProvisionCents))}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
+            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(News.Price(c, Gear.ProvisionCents))}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
         items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
@@ -1289,7 +1299,7 @@ public sealed class GameWindow : Form
     private void BuyGear(Gear.Item item)
     {
         var c = _character!;
-        int asking = Weather.Price(c, item.Cents);
+        int asking = News.Price(c, item.Cents);
         if (c.MoneyCents < asking * 85 / 100)
         {
             ShowStore($"Hattie shakes her head. You can't afford the {item.Name.ToLowerInvariant()} yet");
@@ -1373,7 +1383,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         // A cent short is fine here: a good haggle takes that cent off.
-        if (c.MoneyCents < Weather.Price(c, Gear.ProvisionCents) - 1)
+        if (c.MoneyCents < News.Price(c, Gear.ProvisionCents) - 1)
         {
             ShowStore("You can't afford that yet");
             return;
@@ -1383,7 +1393,7 @@ public sealed class GameWindow : Form
             ShowStore("You can't carry any more right now");
             return;
         }
-        var deal = NewDeal(Haggle.Hattie, selling: false, Weather.Price(c, Gear.ProvisionCents));
+        var deal = NewDeal(Haggle.Hattie, selling: false, News.Price(c, Gear.ProvisionCents));
         ShowDeal(deal, "Hattie Mercer reaches for the bread and bacon.", "the bread and bacon", false,
             CompleteProvisionPurchase, () => ShowStore("You leave it on the counter for now"));
     }
@@ -1530,9 +1540,18 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         _speech.LeadWith("door-open", "goose-honk");
-        var text = Goose.Welcome(c);
+        var text = PlayVoice(Goose.Welcome(c));
+        if (News.Hen(c))
+            text = $"{text.TrimEnd('.')}. {Told("Hen leans in close", "She says", VoiceLines.HenGold)}".TrimStart('.', ' ');
         SaveStore.Save(c);
-        ShowGoose(PlayVoice(text));
+        ShowGoose(text);
+    }
+
+    /// <summary>News someone brings her: their own voice when it is recorded, or the words with who said them.</summary>
+    private string Told(string lead, string who, string line)
+    {
+        var rest = PlayVoice(line);
+        return rest.Length > 0 ? $"{lead}. {who}, \"{rest}\"" : lead;
     }
 
     private void ShowGoose(string message)

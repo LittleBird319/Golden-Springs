@@ -285,5 +285,11 @@ public sealed class Character
     /// <summary>Whether she has handed Dusty back the pan he lent her.</summary>
     public bool PanReturned { get; set; }
 
+    /// <summary>The day the traveler brought word of the gold rush, or 0 (see World/News.cs).</summary>
+    public int TravelerDay { get; set; }
+    public bool HenToldGold { get; set; }
+    /// <summary>The day Hattie put her prices up, or 0.</summary>
+    public int PriceRiseDay { get; set; }
+
     private static Hidden Start(int value) => new() { Value = value };
 }
