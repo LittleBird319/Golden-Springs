@@ -54,6 +54,7 @@ public static class Workers
         c.HiredWorker = w.Id;
         c.HiredDay = c.Day;
         c.CanShare = false;
+        if (c.SessionRockerLeft > 0) c.SessionRockerLeft += w.ExtraLoads; // hired part way through a session
         var r = Record(c, w.Id);
         r.DaysWorked++;
         r.Loyalty++; // paid fairly and on time

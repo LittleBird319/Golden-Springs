@@ -685,8 +685,9 @@ public sealed class GameWindow : Form
             var picked = w;
             items.Add(($"{w.Name}, {OpeningContent.SpokenMoney(w.WageCents)} a day. {w.About} {Workers.LoyaltyWords(c, w)}", () =>
             {
-                _speech.LeadWith("coins");
+                int before = c.MoneyCents;
                 var said = Workers.Hire(c, picked);
+                if (c.MoneyCents < before) _speech.LeadWith("coins");
                 SaveStore.Save(c);
                 ShowCreek(said);
             }));
@@ -1776,7 +1777,7 @@ public sealed class GameWindow : Form
             TogglePause();
             return;
         }
-        if (e.KeyCode == Keys.W && e.Modifiers == Keys.None && !listLetter && _inWorld && _character != null
+        if (e.KeyCode == Keys.W && !e.Control && !e.Alt && !listLetter && _inWorld && _character != null
             && _screen is WalkScreen or MenuScreen)
         {
             e.Handled = e.SuppressKeyPress = true;

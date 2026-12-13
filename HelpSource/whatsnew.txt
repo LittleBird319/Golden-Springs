@@ -3,6 +3,12 @@ WHAT'S NEW
 VERSION 0.27.1
 Gold that will not fit in your poke at the rock face now waits there for you to gather.
 The shout of timber now plays once when auto chop fells a tree.
+Unused rocker box loads no longer carry over to the next day.
+Hiring a partner part way through a rocker box session now adds their loads.
+Shift+W opens your workers from the creek.
+The coin sound only plays when you really pay someone.
+Auto mine and auto chop now tell you when gold or logs are left behind.
+Holding your shovel no longer makes the rocker box more tiring.
 
 VERSION 0.27.0
 Buy a rocker box at Hattie's store at panning level 5, and work it at the creek.

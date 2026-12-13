@@ -58,7 +58,7 @@ public static class Rules
         AddGreedy(c, take);
         c.LeftInCreek -= take;
         return c.LeftInCreek > 0
-            ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInCreek)} still waits in the creek. {PokeText(c)}"
+            ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInCreek)} still {(c.LeftInCreek == 1 ? "waits" : "wait")} in the creek. {PokeText(c)}"
             : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}";
     }
 
@@ -73,7 +73,7 @@ public static class Rules
         AddGreedy(c, take);
         c.LeftInRock -= take;
         return c.LeftInRock > 0
-            ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInRock)} still waits at the rock face. {PokeText(c)}"
+            ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInRock)} still {(c.LeftInRock == 1 ? "waits" : "wait")} at the rock face. {PokeText(c)}"
             : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}";
     }
 
@@ -309,10 +309,10 @@ public static class Rules
     public static int EffortNeeded(int statValue) => 30 + 10 * statValue;
 
     /// <summary>One pan's toll: she tires, and Strength and Endurance get a little practice.</summary>
-    public static void Tire(Character c)
+    public static void Tire(Character c, bool shovel = true)
     {
         Work(c, 0, 1);
-        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c) + (ShovelOn(c) ? ShovelFatigue : 0));
+        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c) + (shovel && ShovelOn(c) ? ShovelFatigue : 0));
         AddEffort(c, 0, 1);
         AddEffort(c, 1, 1);
     }
@@ -360,7 +360,7 @@ public static class Rules
         c.Fatigue = 0;
         c.DayClock = 0;
         c.DayPart = 0;
-        c.SessionPansLeft = c.SessionChopsLeft = c.SessionMineSwingsLeft = 0;
+        c.SessionPansLeft = c.SessionChopsLeft = c.SessionMineSwingsLeft = c.SessionRockerLeft = 0;
         c.SleepPending = false;
         c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
         var parts = new List<string> { $"It is 6 o'clock in the morning on day {c.Day}." };

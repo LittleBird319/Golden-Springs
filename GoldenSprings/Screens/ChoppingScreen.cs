@@ -113,6 +113,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
         }
         _character.TreeHitsLeft = _hitsLeft >= Rules.HitsPerTree(_character) ? 0 : _hitsLeft;
         _lastText = $"Your practiced arms work on their own. You fell {Say.Count(_character.TreesFelled - trees, "tree")}, take {Say.Count(_logs - logs, "log")}, and earn {Say.Count(_points - points, "point")}.";
+        if (full) _lastText += " You can't carry any more, so the other logs stay here for you to come back for.";
         if (Rules.WoodcuttingLevel(_character) > level) _lastText += $" You reach woodcutting level {Rules.WoodcuttingLevel(_character)}." + Rules.SkillBoostNews(Rules.WoodcuttingLevel(_character), "auto chop");
         if (_character.TreesFelled > trees) _speech.LeadWith("axe-hit", "tree-creak", _character.Gender == Gender.Female ? "timber-female" : "timber-male", "tree-fall");
         else _speech.LeadWith(_character.WoodcuttingPoints > 0 && _points > points ? "axe-hit" : "axe-miss");

@@ -45,7 +45,7 @@ public sealed class RockerScreen : IScreen, IReadableScreen
         int level = Rules.PanningLevel(_c);
         _left--;
         _c.SessionRockerLeft = _left;
-        Rules.Tire(_c);
+        Rules.Tire(_c, shovel: false); // the shovel only counts when she pans
         int grains = Workers.Load(_c, _rng);
         _c.RockerGrains += grains; // kept on the character, so closing the game loses nothing
         _c.PanningPoints += grains > 0 ? Rules.FlakePoints : Rules.SandPoints;

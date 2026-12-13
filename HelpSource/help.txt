@@ -24,7 +24,7 @@ In a menu or list, a letter goes to the next item that starts with it. If no ite
 D: the date and time of day, including "night" once night has fallen.
 C: your cash, and what your pokes hold.
 I: a short line of what you carry. Ctrl+I: a list of each thing with its weight. Press Enter on a tool, nails or bread and bacon to put it in a chest or set it down.
-W: your workers. L on a name tells that worker's loyalty.
+W: your workers. L on a name tells that worker's loyalty. In a list that has something starting with W, such as the creek with your rocker box, press Shift+W.
 1, 2, 3 and 4: take a tool in hand. 1 is the gold pan, 2 the shovel and pan, 3 the felling axe, 4 the miner's pick.
 Y: your stats: Strength, Endurance, Wits and Charm, and what hunger, thirst or tiredness has taken off.
 Shift+S: your skills: panning, woodcutting and mining, with levels.
