@@ -37,6 +37,10 @@ M: the places you know about, nearest first.
 E: eat bread and bacon from your pack.
 Shift+E: on the street, choose the tool in your hands.
 
+THE BABY
+A woman who left home expecting has her baby on day 60. Hattie sells cloth for diapers, pins, a wash tub and soap. Getting them, and building a cradle in your cabin from 2 logs, become goals.
+Once the baby arrives, choose "Tend" at your cabin, or at the boarding house if you have no cabin yet. Check on the baby, nurse, change the diaper, soothe, and give a bath. Wash the dirty diapers when you need clean ones. A cake of soap is good for five washes or baths. You hear crying when the baby is hungry or wet. Widow Bell minds the baby while you work, so no harm comes if you are late.
+
 THE ROCKER BOX AND HIRED PARTNERS
 At panning level 5, Hattie sells a rocker box for 3 dollars. It stays at the creek. At the creek, choose to work it, and press Enter for each load. The gold is cleaned out when you stop. You can work alone, or hire a partner for the day, who lets you wash more loads. Paying, talking with your partner and sharing a good cleanup earn loyalty, and a loyal partner saves more gold. While you have a partner for the day, you can also buy them one meal at the boarding house or the Golden Goose. A good cleanup is 40 grains or more. In Settings, you can have the dime shared automatically.
 

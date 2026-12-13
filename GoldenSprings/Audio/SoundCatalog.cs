@@ -11,6 +11,8 @@ public static class SoundCatalog
         new("dice-roll", "Dice roll", "Dice rattling and tumbling. You hear this each time you roll your character's stats."),
         new("scale-settle", "Even split", "A soft stack settling into place. You hear this when you choose an even split of your stats."),
         new("creek", "Creek", "Water bubbling over stones. It loops softly in the background while you pan for gold in Golden Springs creek.", Ambient: true),
+        new("baby-cry", "Baby crying", "A baby fretting. You hear this when the baby is hungry or wet."),
+        new("wash", "Washing", "Water splashing. You hear this when you bathe the baby or wash diapers."),
         new("goal-chime", "Goal chime", "A bright rising chime, like a little bell. You hear this when you finish a goal."),
         new("test-scoop-0", "Test scoop, very poor", "Water swishing in the pan and nothing more. The T key plays this when a spot looks very poor."),
         new("test-scoop-2", "Test scoop, fair", "The swish, then two small glints like tiny bells. The more glints, the richer the spot."),

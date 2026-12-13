@@ -235,6 +235,70 @@ def night(x):
     oval(x, 660, 500, 100, 60, 0xffb347, .22); log(x, 615, 515, 80, 10)
     poly(x, 0xf0702a, [(625, 510), (660, 415), (695, 510)]); poly(x, 0xffd34a, [(642, 510), (662, 450), (682, 510)])
 
+def infant(x, cx, cy, s=1.0, cry=False):
+    """A swaddled baby; (cx, cy) is the middle of the face."""
+    oval(x, cx+26*s, cy+14*s, 46*s, 24*s, 0xf3ead8); line(x, 0xd9c9a8, 3*s, (cx+14*s, cy+2*s), (cx+40*s, cy+30*s))
+    oval(x, cx, cy, 24*s, 22*s, 0xf2c4a0); line(x, 0x8a5a32, 3*s, (cx-2*s, cy-21*s), (cx+5*s, cy-27*s), (cx+10*s, cy-20*s))
+    if cry:
+        line(x, 0x2a1a10, 2*s, (cx-13*s, cy-8*s), (cx-5*s, cy-4*s)); line(x, 0x2a1a10, 2*s, (cx+13*s, cy-8*s), (cx+5*s, cy-4*s)); oval(x, cx, cy+8*s, 7*s, 8*s, 0x8a3a2a)
+        oval(x, cx-18*s, cy+2*s, 3*s, 5*s, 0x7db8de); oval(x, cx+18*s, cy+2*s, 3*s, 5*s, 0x7db8de)
+    else:
+        for d in (-9, 9): line(x, 0x2a1a10, 2*s, (cx+(d-5)*s, cy-4*s), (cx+d*s, cy-1*s), (cx+(d+5)*s, cy-4*s))
+        line(x, 0x8a3a2a, 2*s, (cx-6*s, cy+8*s), (cx, cy+11*s), (cx+6*s, cy+8*s))
+    oval(x, cx-13*s, cy+6*s, 5*s, 3*s, 0xe8908a, .7); oval(x, cx+13*s, cy+6*s, 5*s, 3*s, 0xe8908a, .7)
+def home(x):
+    indoors(x, 0xb98a5a, 0x8d6238); window(x, 90, 110, 140, 120, lit=True); lamp(x, 820, 150); oval(x, 480, 520, 330, 60, 0x8a3a3a, .5)
+def mother(x, cx, base, s): person(x, cx, base, 0x6a5a8a, None, s, hair=0x6b4423, skirt=True)
+
+def baby_nurse(x):
+    home(x)
+    line(x, 0x5a3a20, 16, (370, 180), (370, 540)); rect(x, 370, 420, 210, 20, 0x5a3a20); line(x, 0x5a3a20, 14, (565, 430), (570, 540))
+    mother(x, 470, 540, 2.3)
+    poly(x, 0x3f6f9c, [(400, 320), (545, 330), (540, 390), (420, 385)]); infant(x, 440, 330, 1.3); line(x, 0xe8b48c, 18, (400, 375), (520, 385))
+
+def baby_change(x):
+    home(x); planks(x, 240, 400, 480, 150, 0x9a6a3c, 0x75502c, 80); rect(x, 225, 380, 510, 28, 0x6b4423)
+    mother(x, 480, 400, 1.9)
+    poly(x, 0xffffff, [(360, 362), (600, 362), (540, 392), (420, 392)]); infant(x, 440, 345, 1.4)
+    for i in range(4): rect(x, 640, 360-i*12, 80, 10, 0xfaf7ee)
+    line(x, 0x8d8d96, 4, (270, 372), (330, 372)); oval(x, 270, 372, 6, 6, 0x8d8d96)
+
+def baby_rock(x):
+    home(x); mother(x, 470, 550, 2.4); infant(x, 440, 320, 1.4)
+    line(x, 0xe8b48c, 18, (405, 372), (525, 368))
+    for px, py in ((640, 220), (700, 170), (620, 130)): oval(x, px, py, 14, 10, 0x4a2a15); line(x, 0x4a2a15, 5, (px+12, py), (px+12, py-46), (px+28, py-36))
+
+def tub(x, l, t, w, h):
+    oval(x, l+w/2, t+h, w/2, 24, 0x6b4423); planks(x, l, t, w, h, 0x9a6a3c, 0x6b4423, 34); line(x, 0x55575e, 8, (l, t+22), (l+w, t+22)); line(x, 0x55575e, 8, (l, t+h-18), (l+w, t+h-18))
+def bubbles(x, l, t, w, seed):
+    r = random.Random(seed)
+    for _ in range(40):
+        px, py, rr = r.uniform(l, l+w), r.uniform(t-14, t+12), r.uniform(6, 17); oval(x, px, py, rr, rr, 0xffffff, .9); oval(x, px-rr*.3, py-rr*.3, rr*.25, rr*.25, 0xbfe0ef)
+
+def baby_bath(x):
+    home(x); mother(x, 700, 540, 2.0); oval(x, 420, 390, 140, 30, 0x7db8de)
+    infant(x, 400, 335, 1.7); tub(x, 280, 390, 280, 140); bubbles(x, 290, 390, 260, 21); line(x, 0xe8b48c, 17, (650, 345), (520, 375))
+    poly(x, 0x75502c, [(590, 520), (660, 520), (645, 542), (605, 542)]); line(x, 0x5a3a20, 4, (625, 520), (625, 480)); poly(x, 0xf3ead8, [(628, 482), (655, 512), (628, 512)])
+
+def baby_wash(x):
+    sky(x); hills(x, 340); ground(x, 400, 0x9db566, 22, 0x6f8c44)
+    for t in ((80, 420, 240), (900, 420, 250)): pine(x, *t)
+    for px in (170, 800): line(x, 0x6b4423, 14, (px, 170), (px, 430))
+    line(x, 0xf3ead8, 4, (170, 185), (480, 215), (800, 185))
+    for i, px in enumerate((230, 340, 450, 560, 670)):
+        y = 208 if 300 < px < 640 else 196
+        rect(x, px, y, 70, 78, 0xfaf7ee); rect(x, px+8, y-8, 9, 20, 0x9a6a3c); rect(x, px+53, y-8, 9, 20, 0x9a6a3c)
+    mother(x, 370, 540, 1.6); tub(x, 440, 440, 200, 100); bubbles(x, 450, 440, 180, 23); dog(x, 760, 550, 1.0)
+
+def cradle(x):
+    home(x)
+    for d in (0,): line(x, 0x5a3a20, 18, (250, 500), (330, 540), (480, 555), (630, 540), (710, 500))
+    poly(x, 0x9a6a3c, [(270, 390), (690, 390), (640, 530), (320, 530)])
+    poly(x, 0x75502c, [(270, 390), (270, 270), (340, 250), (390, 320), (390, 390)])
+    infant(x, 410, 372, 1.9); poly(x, 0x3f6f9c, [(450, 372), (680, 380), (650, 440), (430, 430)]); rect(x, 290, 420, 380, 14, 0x75502c)
+    for px, py, sz in ((560, 250, 34), (610, 200, 26), (650, 160, 20)): text(x, 'z', px, py, sz*2, 0x4a2a15)
+
 for name, draw in (('title', title), ('street', street), ('creek', at_creek), ('rock-face', rockface), ('boarding-house', boarding), ('assayer', assayer),
-                   ('general-store', store), ('golden-goose', goose), ('cabin', cabin), ('cabin-site', cabin_site), ('woodlot', woodlot), ('sawmill', sawmill), ('night', night)):
+                   ('general-store', store), ('golden-goose', goose), ('cabin', cabin), ('cabin-site', cabin_site), ('woodlot', woodlot), ('sawmill', sawmill), ('night', night),
+                   ('baby-nurse', baby_nurse), ('baby-change', baby_change), ('baby-rock', baby_rock), ('baby-bath', baby_bath), ('baby-wash', baby_wash), ('cradle', cradle)):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); draw(cairo.Context(s)); s.write_to_png(OUT + name + '.png')

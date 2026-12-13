@@ -68,6 +68,16 @@ public sealed class Character
     public bool BabyBorn { get; set; }
     public bool BabyIsGirl { get; set; }
 
+    /// <summary>Looking after the baby (World/Baby.cs). Times are game minutes since day 1.</summary>
+    public int BabyFedAt { get; set; }
+    public int BabyChangedAt { get; set; }
+    public int BabyBathDay { get; set; }
+    public int DirtyDiapers { get; set; }
+    public int SoapWashes { get; set; }
+    public bool HasCradle { get; set; }
+    /// <summary>Set once she has had everything, so using up the soap doesn't undo that goal.</summary>
+    public bool HadBabySupplies { get; set; }
+
     public List<string> Skills { get; set; } = new();
 
     public List<string> Items { get; set; } = new();

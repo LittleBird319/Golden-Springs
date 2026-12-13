@@ -20,6 +20,14 @@ public static class Gear
     public const string BedNails = "bed-nails";
     public const string ChestNails = "chest-nails";
 
+    public const string DiaperCloth = "diaper-cloth";
+    public const string DiaperPins = "diaper-pins";
+    public const string WashTub = "wash-tub";
+    public const string Soap = "soap";
+
+    /// <summary>Only offered to a woman who is expecting or has a baby.</summary>
+    public static readonly string[] ForBaby = { DiaperCloth, DiaperPins, WashTub, Soap };
+
     public const double ProvisionWeightLb = 1;
     public const int ProvisionCents = 8;
     public const int ProvisionRelief = 30;
@@ -37,6 +45,10 @@ public static class Gear
         new(RockerBox, "Rocker box", 300, "A wooden box on rockers that washes far more gravel than a pan. It stays at the creek. You can work it alone, or faster with a hired partner.", 0),
         new(CabinNails, "Sack of cabin nails", 300, "Enough nails to raise one cabin. Carry them to your cabin site.", 8),
         new(BedNails, "Paper of bed nails", 20, "Enough nails to build one bed in your cabin.", 1),
+        new(DiaperCloth, "Cloth for a dozen diapers", 120, "Plain cotton, to cut and hem into squares for the baby.", 2),
+        new(DiaperPins, "Paper of straight pins", 10, "For fastening diapers.", 0.1),
+        new(WashTub, "Wooden wash tub", 75, "For washing diapers and bathing the baby.", 6),
+        new(Soap, "Cake of soap", 6, "Good for five washes or baths.", 0.5),
         new(ChestNails, "Paper of chest nails", 20, "Enough nails to build one chest for your cabin.", 1),
     };
 

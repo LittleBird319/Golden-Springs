@@ -82,6 +82,7 @@ public sealed class GameWindow : Form
     private string PictureName()
     {
         if (_screen is SleepScreen) return "night";
+        if (_scene != null && _screen is MenuScreen) return _scene;
         if (!_inWorld || _inOpening || _character == null) return "title";
         return _screen switch
         {
@@ -279,6 +280,7 @@ public sealed class GameWindow : Form
 
     private void ShowMainMenu(string? message)
     {
+        _scene = null;
         _inWorld = false;
         _inOpening = false;
         _paused = false;
@@ -609,6 +611,7 @@ public sealed class GameWindow : Form
     private void ShowStreet(string message, Street.Spot? goal = null)
     {
         _inWorld = true;
+        _scene = null;
         _storeScreen = null;
         _place = null;
         _placeId = null;
@@ -850,6 +853,44 @@ public sealed class GameWindow : Form
         PlaceMenu(blocker == "" ? message : $"{message.TrimEnd('.')}. {blocker}", items);
     }
 
+    private string? _scene; // a picture for what she is doing with the baby
+
+    private void ShowBaby(string message, Action<string> back)
+    {
+        var c = _character!;
+        var items = new List<(string, Action)>();
+        void Back() { _scene = null; back($"You leave {Baby.Name(c)} to rest"); }
+        void Do(Func<string> act, string scene, params string[] sounds)
+        {
+            var before = (c.BabyFedAt, c.BabyChangedAt, c.BabyBathDay, c.DirtyDiapers, c.HasCradle);
+            var said = act();
+            bool did = before != (c.BabyFedAt, c.BabyChangedAt, c.BabyBathDay, c.DirtyDiapers, c.HasCradle) || scene == "baby-rock";
+            var goal = Goals.Advance(c);
+            if (did) _speech.LeadWith(sounds);
+            if (goal.Length > 0) { _speech.AlsoLeadWith("goal-chime"); said = $"{said.TrimEnd('.')}. {goal}"; }
+            SaveStore.Save(c);
+            if (c.SleepPending) { _scene = null; ShowGameMenu(said); return; }
+            _scene = did ? scene : null;
+            ShowBaby(said, back);
+        }
+        items.Add(($"Check on {Baby.Name(c)}", () => { _scene = null; if (Baby.Crying(c)) _speech.LeadWith("baby-cry"); ShowBaby(Baby.Check(c), back); }));
+        items.Add(("Nurse the baby", () => Do(() => Baby.Nurse(c), "baby-nurse")));
+        items.Add(("Change the diaper", () => Do(() => Baby.Change(c), "baby-change", "put-away")));
+        items.Add((c.HasCradle ? "Rock the cradle" : "Walk and soothe the baby", () => Do(() => Baby.Rock(c), "baby-rock")));
+        items.Add(("Give the baby a bath", () => Do(() => Baby.Bathe(c), "baby-bath", "wash")));
+        if (c.DirtyDiapers > 0) items.Add(($"Wash diapers, {c.DirtyDiapers} waiting", () => Do(() => Baby.Wash(c), "baby-wash", "wash")));
+        if (!c.HasCradle && _placeId == Place.Cabin)
+            items.Add(($"Build a cradle, {Say.Count(Baby.CradleLogs, "log")}", () => Do(() => Baby.BuildCradle(c), "cradle", "axe-hit")));
+        items.Add(("Leave the baby to rest", Back));
+        Go(new MenuScreen(_speech, message.TrimEnd('.'), items, Back, instantLetters: false));
+    }
+
+    private (string, Action) TendItem(Action<string> back) => ($"Tend {Baby.Name(_character!)}", () =>
+    {
+        if (Baby.Crying(_character!)) _speech.LeadWith("baby-cry");
+        ShowBaby($"{Baby.Name(_character!)}. {Baby.Check(_character!)}", back);
+    });
+
     private void ShowBoardingHouse(string title)
     {
         _speech.PlayBackground("boarding-house");
@@ -867,6 +908,7 @@ public sealed class GameWindow : Form
         };
         if (Workers.CanFeed(c)) items.Add(PartnerMeal(false, ShowBoardingHouse));
         if (Rules.CanGoToBed(c)) items.Add(BedItem());
+        if (c.BabyBorn && !c.HasCabin) items.Add(TendItem(ShowBoardingHouse));
         items.Add(("Talk to Widow Bell", () => TalkTo(People.WidowBell)));
         PlaceMenu(title, items);
     }
@@ -937,6 +979,13 @@ public sealed class GameWindow : Form
             ShowCabin(said);
         }
         message = message.TrimEnd('.');
+        if (c.BabyBorn) items.Add(TendItem(ShowCabin));
+        else if (Family.Expecting(c) && c.HasCabin && !c.HasCradle)
+            items.Add(($"Build a cradle, {Say.Count(Baby.CradleLogs, "log")}", () =>
+            {
+                if (Baby.CradleBlocker(c) == "") _speech.LeadWith("axe-hit");
+                Do(Baby.BuildCradle(c));
+            }));
         if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () =>
         {
             _speech.LeadWith("log-stack");
@@ -1330,6 +1379,8 @@ public sealed class GameWindow : Form
         foreach (var item in Gear.ForSale)
         {
             if (Storage.Owns(c, item.Id)) continue;
+            if (Gear.ForBaby.Contains(item.Id) && !Baby.Applies(c)) continue;
+            if (item.Id == Gear.Soap && c.SoapWashes > 0) continue;
             if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
             if (item.Id == Gear.RockerBox && Rules.PanningLevel(c) < Workers.RockerLevel) continue;
             if (item.Id == Gear.CabinNails && (c.HasCabin || Rules.PanningLevel(c) < Homestead.CabinLevel)) continue;
@@ -1420,7 +1471,9 @@ public sealed class GameWindow : Form
             return;
         }
         c.MoneyCents -= cents;
-        c.Items.Add(item.Id);
+        if (item.Id == Gear.Soap) c.SoapWashes += Baby.WashesPerCake; // soap gets used up, so it isn't carried as an item
+        else c.Items.Add(item.Id);
+        if (Baby.HasSupplies(c)) c.HadBabySupplies = true;
         string hold = item.Id is Gear.Shovel or Gear.Axe or Gear.Pick ? " Press Shift+E on the street to take it in your hands." : "";
         if (item.Id == Gear.Poke) c.PokeCapacityGrains += 200;
         var goal = Goals.Advance(c);
