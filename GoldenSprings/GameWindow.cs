@@ -65,6 +65,50 @@ public sealed class GameWindow : Form
 
     private readonly WalkPad _walkPad = new() { Location = new Point(0, 60) };
 
+    /// <summary>
+    /// A picture of where she is, for people who can see. It can't take the keyboard and has nothing for a screen reader.
+    /// </summary>
+    private readonly PictureBox _picture = new()
+    {
+        Dock = DockStyle.Fill,
+        SizeMode = PictureBoxSizeMode.Zoom,
+        BackColor = Color.FromArgb(43, 29, 18),
+        TabStop = false,
+        AccessibleRole = AccessibleRole.None,
+    };
+
+    private readonly Dictionary<string, Image?> _pictures = new();
+
+    private string PictureName()
+    {
+        if (_screen is SleepScreen) return "night";
+        if (!_inWorld || _inOpening || _character == null) return "title";
+        return _screen switch
+        {
+            PanningScreen or RockerScreen => "creek",
+            ChoppingScreen => "woodlot",
+            MiningScreen => "rock-face",
+            _ => _placeId switch
+            {
+                null => "street",
+                Place.Cabin => _character.HasCabin ? "cabin" : "cabin-site",
+                var id => id, // the other pictures are named after their places
+            },
+        };
+    }
+
+    private void ShowPicture()
+    {
+        var name = PictureName();
+        if (!_pictures.TryGetValue(name, out var image))
+        {
+            try { image = Image.FromFile(Path.Combine(AppContext.BaseDirectory, "Pictures", name + ".png")); }
+            catch (Exception) { image = null; /* a picture is a nicety; never stop the game over it */ }
+            _pictures[name] = image;
+        }
+        if (!ReferenceEquals(_picture.Image, image)) _picture.Image = image;
+    }
+
     /// <summary>Where she is, for the ambient messages.</summary>
     private string AmbientPlace() => _screen switch
     {
@@ -124,8 +168,7 @@ public sealed class GameWindow : Form
         _speech = new Announcer(_router, _audio, _settings);
         Text = "Golden Springs: From Gold to the Stars";
         KeyPreview = true;
-        Width = 480;
-        Height = 240;
+        ClientSize = new Size(960, 624);
 
         // The window holds one read-only line that always has the current text in it. A screen reader's "say line" key
         // (JAWS Key plus Up Arrow) reads whatever has focus, and with nothing in the window it used to say "blank".
@@ -139,6 +182,8 @@ public sealed class GameWindow : Form
         };
         Controls.Add(_focusBox);
         Controls.Add(_walkPad);
+        Controls.Add(_picture);
+        _picture.BringToFront();
         ActiveControl = _focusBox;
         _speech.Said += text =>
         {
@@ -1708,6 +1753,7 @@ public sealed class GameWindow : Form
     private void Go(IScreen screen)
     {
         _screen = screen;
+        ShowPicture();
         _audio.WeatherSound = _inWorld && _character != null ? Weather.Sound(_character) : null;
         FocusForScreen();
         _screen.Enter();

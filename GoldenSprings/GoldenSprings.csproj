@@ -19,6 +19,7 @@
   <ItemGroup>
     <None Include="Sounds\**\*.wav" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Help\*.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Pictures\*.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Sounds\**\*.mp3" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
