@@ -51,6 +51,9 @@ public sealed class Settings
     /// <summary>After selling gold, gather any gold left at the creek straight away. Off by default.</summary>
     public bool AutoGatherGold { get; set; } = false;
 
+    /// <summary>Give her partner a dime after a rich cleanup without asking.</summary>
+    public bool AutoShare { get; set; } = false;
+
     /// <summary>Place each find (nugget, flake, sand) to the left, centre or right. On by default.</summary>
     public bool SoundPanning { get; set; } = true;
 

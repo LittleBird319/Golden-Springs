@@ -1,5 +1,11 @@
 WHAT'S NEW
 
+VERSION 0.27.3
+Pressing Enter on a name in your workers list now tells you how to hire.
+Buy your partner a meal at the boarding house or the Golden Goose.
+A new setting shares a dime with your partner automatically after a good cleanup.
+Top loyalty is announced once, with the goal chime.
+
 VERSION 0.27.2
 You now hear coins change hands when you buy or sell something.
 

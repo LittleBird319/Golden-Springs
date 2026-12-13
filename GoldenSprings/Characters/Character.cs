@@ -39,6 +39,8 @@ public sealed class WorkerRecord
     public int Loyalty { get; set; }
     public int DaysWorked { get; set; }
     public int TalkedDay { get; set; }
+    public int FedDay { get; set; }
+    public bool MaxLoyaltyHeard { get; set; }
 }
 
 public sealed class Character

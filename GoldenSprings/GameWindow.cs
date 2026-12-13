@@ -659,12 +659,13 @@ public sealed class GameWindow : Form
             if (partner == null) items.Add(("Hire a partner for the day", ShowHire));
             else
             {
-                items.Add(($"Talk with {partner.Name}", () => { var said = Workers.TalkWith(c, partner); SaveStore.Save(c); ShowCreek(said); }));
+                items.Add(($"Talk with {partner.Name}", () => { var said = Workers.TalkWith(c, partner); if (Workers.IsTopNews(said)) _speech.LeadWith("goal-chime"); SaveStore.Save(c); ShowCreek(said); }));
                 if (c.CanShare) items.Add(($"Give {partner.Name} a dime for the good cleanup", () =>
                 {
                     int before = c.MoneyCents;
                     var said = Workers.Share(c, partner);
                     if (c.MoneyCents < before) _speech.LeadWith("coins");
+                    if (Workers.IsTopNews(said)) _speech.AlsoLeadWith("goal-chime");
                     SaveStore.Save(c);
                     ShowCreek(said);
                 }));
@@ -686,11 +687,12 @@ public sealed class GameWindow : Form
         foreach (var w in Workers.All)
         {
             var picked = w;
-            items.Add(($"{w.Name}, {OpeningContent.SpokenMoney(w.WageCents)} a day. {w.About} {Workers.LoyaltyWords(c, w)}", () =>
+            items.Add(($"{w.Name}, {OpeningContent.SpokenMoney(w.WageCents)} a day. {w.About} {Workers.Standing(c, w)}", () =>
             {
                 int before = c.MoneyCents;
                 var said = Workers.Hire(c, picked);
                 if (c.MoneyCents < before) _speech.LeadWith("coins");
+                if (Workers.IsTopNews(said)) _speech.AlsoLeadWith("goal-chime");
                 SaveStore.Save(c);
                 ShowCreek(said);
             }));
@@ -708,7 +710,7 @@ public sealed class GameWindow : Form
             Stay("Your poke is full. Sell your gold first");
             return;
         }
-        Go(new RockerScreen(_speech, c, summary =>
+        Go(new RockerScreen(_speech, c, _settings.AutoShare, summary =>
         {
             SaveStore.Save(c);
             if (c.SleepPending) StartSleep(summary);
@@ -748,9 +750,26 @@ public sealed class GameWindow : Form
                 ShowBoardingHouse(said ?? "You can't afford coffee");
             }),
         };
+        if (Workers.CanFeed(c)) items.Add(PartnerMeal(false, ShowBoardingHouse));
         if (Rules.CanGoToBed(c)) items.Add(BedItem());
         items.Add(("Talk to Widow Bell", () => TalkTo(People.WidowBell)));
         PlaceMenu(title, items);
+    }
+
+    /// <summary>"Buy your partner a meal", at either table, while she has one who hasn't been fed today.</summary>
+    private (string, Action) PartnerMeal(bool goose, Action<string> show)
+    {
+        var c = _character!;
+        var name = Workers.Hired(c)!.Name;
+        return ($"Buy {name} a meal, {OpeningContent.SpokenMoney(goose ? Rules.GooseMealCents : Rules.MealCents)}", () =>
+        {
+            int before = c.MoneyCents;
+            var said = Workers.Feed(c, goose);
+            if (c.MoneyCents < before) _speech.LeadWith("coins");
+            if (Workers.IsTopNews(said)) _speech.AlsoLeadWith("goal-chime");
+            SaveStore.Save(c);
+            show(said);
+        });
     }
 
     private void ShowAssayer(string message)
@@ -1411,6 +1430,7 @@ public sealed class GameWindow : Form
             }),
             ("Leave the Golden Goose", Leave),
         };
+        if (Workers.CanFeed(c)) items.Insert(items.Count - 1, PartnerMeal(true, ShowGoose));
         var prompt = message.Length > 0 ? message : "At the Golden Goose";
         Go(new MenuScreen(_speech, $"{prompt.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));
     }
