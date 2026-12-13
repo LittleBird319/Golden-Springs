@@ -1,5 +1,13 @@
 WHAT'S NEW
 
+VERSION 0.25.1
+Gold you find while panning or mining goes into your poke right away, so closing the game no longer loses it.
+A merchant who is done haggling stays done until you go back to the street.
+The too heavy message at Hattie's store is now a full sentence.
+Street help now says Shift+E changes your tool, and E eats.
+The how-to hints on the street stop at panning level 3.
+F8 and F9 no longer open settings and sound screens on top of each other.
+
 VERSION 0.25.0
 E now eats bread and bacon, and Shift+E changes the tool in your hands.
 Shift+S reads your skills. Plain S only moves through menus.

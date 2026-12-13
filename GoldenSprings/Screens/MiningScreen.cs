@@ -14,7 +14,6 @@ public sealed class MiningScreen : IScreen, IReadableScreen
     private int _swingsLeft;
     private int _total;
     private int _points;
-    private readonly Rules.Haul _haul = new();
     private string _lastText = "";
 
     public MiningScreen(Announcer speech, Character character, Action<string> onDone)
@@ -65,7 +64,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         _speech.SoundsThenSpeak(sounds.ToArray(), _lastText);
     }
 
-    private bool Done => _swingsLeft <= 0 || Rules.PokeRoom(_character) - _total <= 0;
+    private bool Done => _swingsLeft <= 0 || Rules.PokeRoom(_character) <= 0;
 
     /// <summary>All her remaining swings at once, told as one short report.</summary>
     private void AutoMine()
@@ -82,6 +81,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
     private (string Sound, string Text) Strike()
     {
         _swingsLeft--;
+        _character.SessionMineSwingsLeft = _swingsLeft;
         Rules.TireSwing(_character);
         if (_rng.Next(100) >= Rules.SwingChance(_character))
         {
@@ -89,9 +89,11 @@ public sealed class MiningScreen : IScreen, IReadableScreen
             return ("find-sand", "The pick rings off plain rock. Nothing here.");
         }
         int grains = Rules.SwingGrains(_character, _rng);
-        int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(_character) - _total));
+        int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(_character)));
         _total += kept;
-        _haul.Add(kept);
+        var find = new Rules.Haul();
+        find.Add(kept);
+        find.ApplyTo(_character);
         Rules.AddEffort(_character, 2, 2);
         Gain(2);
         _character.GoldStrikes++;
@@ -108,7 +110,6 @@ public sealed class MiningScreen : IScreen, IReadableScreen
 
     private void Finish(bool alreadyHeard)
     {
-        _haul.ApplyTo(_character);
         var lead = alreadyHeard ? "" : _lastText + " ";
         var earned = $" You earned {Say.Count(_points, "mining point")}.";
         if (_swingsLeft > 0)

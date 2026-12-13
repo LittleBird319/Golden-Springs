@@ -69,8 +69,10 @@ public sealed class Haggle
 
     public Merchant Who => _m;
 
-    public Haggle(Merchant merchant, bool selling, int baseCents, Random? rng = null)
+    public Haggle(Merchant merchant, bool selling, int baseCents, Random? rng = null, int failures = 0)
     {
+        Failures = failures;
+        Closed = failures >= 2;
         _m = merchant;
         _selling = selling;
         BaseCents = PriceCents = baseCents;

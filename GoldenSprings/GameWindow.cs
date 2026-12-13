@@ -24,6 +24,7 @@ public sealed class GameWindow : Form
     private bool _paused;
     private readonly TextBox _focusBox;
     private MenuScreen? _storeScreen;
+    private readonly Dictionary<string, int> _haggleFailures = new(); // by merchant, until she is back out on the street
     private readonly System.Windows.Forms.Timer _ambientTimer = new() { Interval = 1000 };
     private readonly Queue<string> _recentAmbient = new();
     private readonly Random _ambientRng = new();
@@ -537,9 +538,10 @@ public sealed class GameWindow : Form
         _inWorld = true;
         _storeScreen = null;
         _place = null;
+        _haggleFailures.Clear();
         var c = _character!;
         Homestead.LearnPlaces(c);
-        Go(new WalkScreen(_speech, c, message.TrimEnd('.'), _settings.HintsOn,
+        Go(new WalkScreen(_speech, c, message.TrimEnd('.'), _settings.HintsOn && Rules.PanningLevel(c) < 3,
             screen => _paused || _dialogsOpen > 0 || !ReferenceEquals(_screen, screen),
             EnterSpot,
             RestAwhile,
@@ -843,7 +845,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         var count = c.Logs;
-        var deal = new Haggle(Haggle.Tom, selling: true, count * Rules.LogCents);
+        var deal = NewDeal(Haggle.Tom, selling: true, count * Rules.LogCents);
         // Tom greets the timber as she brings it in, before any price is named.
         ShowDeal(deal, PlayVoice($"{VoiceLines.TomLogs} At the sawmill, Tom Ashby looks over your {Say.Count(count, "log")}."), $"your {Say.Count(count, "log")}", true,
             cents => CompleteLogSale(count, cents), () => Stay("You decide to hold on to your logs for now"));
@@ -893,13 +895,16 @@ public sealed class GameWindow : Form
         }
         if (Rules.CarriedLb(c) + item.WeightLb > Rules.CarryLimitLb(c))
         {
-            ShowStore($"That is too heavy for you to carry right now. You carry {Rules.CarriedLb(c):0.#} of {Rules.CarryLimitLb(c):0.#} pounds, and the {item.Name.ToLowerInvariant()} {Rules.SpokenPounds(item.WeightLb)}");
+            ShowStore($"That is too heavy for you to carry right now. You carry {Rules.CarriedLb(c):0.#} of {Rules.CarryLimitLb(c):0.#} pounds, and the {item.Name.ToLowerInvariant()} weighs {Rules.SpokenPounds(item.WeightLb)}");
             return;
         }
-        var deal = new Haggle(Haggle.Hattie, selling: false, item.Cents);
+        var deal = NewDeal(Haggle.Hattie, selling: false, item.Cents);
         ShowDeal(deal, $"Hattie Mercer sets the {item.Name.ToLowerInvariant()} on the counter.", $"the {item.Name.ToLowerInvariant()}", false,
             price => CompletePurchase(item, price), () => ShowStore("You leave it on the counter for now"));
     }
+
+    private Haggle NewDeal(Haggle.Merchant merchant, bool selling, int cents) =>
+        new(merchant, selling, cents, failures: _haggleFailures.GetValueOrDefault(merchant.Name));
 
     /// <summary>
     /// The price is named and she can take it, haggle, or walk away. Selling, the price rises when she haggles well; buying, it falls.
@@ -918,6 +923,7 @@ public sealed class GameWindow : Form
             items.Add(($"Haggle for a better price. You have {odds}", () =>
             {
                 var said = deal.Try(c);
+                _haggleFailures[deal.Who.Name] = deal.Failures;
                 ShowDeal(deal, said, what, selling, onAccept, onLeave);
             }));
         }
@@ -958,7 +964,7 @@ public sealed class GameWindow : Form
             ShowStore("You can't carry any more right now");
             return;
         }
-        var deal = new Haggle(Haggle.Hattie, selling: false, Gear.ProvisionCents);
+        var deal = NewDeal(Haggle.Hattie, selling: false, Gear.ProvisionCents);
         ShowDeal(deal, "Hattie Mercer reaches for the bread and bacon.", "the bread and bacon", false,
             CompleteProvisionPurchase, () => ShowStore("You leave it on the counter for now"));
     }
@@ -1152,7 +1158,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         Rules.EnsurePieces(c);
-        var deal = new Haggle(Haggle.Ezra, selling: true, Rules.SellValueCents(c));
+        var deal = NewDeal(Haggle.Ezra, selling: true, Rules.SellValueCents(c));
         ShowDeal(deal, $"At the assayer's office, Ezra Penny weighs your gold twice. You have {Rules.PokeContents(c)}, {Rules.SpokenGold(c.GoldGrains)} in all.",
             "your gold", true, CompleteGoldSale, () => Stay("You decide to keep your gold for now"));
     }
@@ -1345,6 +1351,13 @@ public sealed class GameWindow : Form
         _speech.Speak("Back to the game.");
     }
 
+    /// <summary>Closing the window (Alt+F4, or Quit) saves where she is.</summary>
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (_character is { OpeningDone: true } playing) SaveStore.Save(playing);
+        base.OnFormClosing(e);
+    }
+
     protected override void OnDeactivate(EventArgs e)
     {
         base.OnDeactivate(e);
@@ -1494,7 +1507,7 @@ public sealed class GameWindow : Form
             return;
         }
         if (e.KeyCode is Keys.F8 or Keys.F9 && !e.Control && !e.Alt && !e.Shift && _inWorld && _character != null
-            && _screen is not SleepScreen)
+            && _screen is not (SleepScreen or SettingsScreen or LearnSoundsScreen))
         {
             e.Handled = e.SuppressKeyPress = true;
             OpenFromGame(e.KeyCode == Keys.F8);
