@@ -4,6 +4,8 @@
 - scale-settle.wav: Kenney "Casino Audio" (chips-stack-3), CC0, kenney.nl
 - put-away.wav, set-down.wav, pick-up.wav and chest-close.wav: Kenney "RPG Audio" (bookPlace1, dropLeather, handleSmallLeather, doorClose_4), CC0, kenney.nl
 - pick-hit.wav: Kenney "Impact Sounds" (impactMining_001), CC0, kenney.nl
+- rocker.wav: pan-swirl.wav mixed with Kenney "RPG Audio" (creak1), CC0, kenney.nl
+- coins.wav: Kenney "RPG Audio" (handleCoins), CC0, kenney.nl
 - footsteps.wav: Kenney "RPG Audio" (footstep00, 03, 05, 08 joined), CC0, kenney.nl
 - creek.wav: "Creek 06 (loop)" by VKProduktion, freesound.org/s/231536, CC0 (first 8 seconds, faded)
 - opening-music.mp3: original music generated for this game with ElevenLabs Music (created by the developer)

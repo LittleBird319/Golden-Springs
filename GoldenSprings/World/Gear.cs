@@ -16,6 +16,7 @@ public static class Gear
     public const string Axe = "felling-axe";
 
     public const string CabinNails = "cabin-nails";
+    public const string RockerBox = "rocker-box";
     public const string BedNails = "bed-nails";
     public const string ChestNails = "chest-nails";
 
@@ -33,6 +34,7 @@ public static class Gear
         new(Poke, "Roomier poke", 50, "A second pouch sewn onto your belt. You carry both pokes, and it holds two hundred grains, so together they hold three hundred.", 0.1),
         new(Axe, "Felling axe", 200, "A sharp, well-balanced axe for chopping wood. Press Shift+E on the street to take it in hand. Dusty can show you how to swing it, and Tom Ashby at the sawmill buys the logs.", 5),
         new(Pick, "Miner's pick", 400, "A heavy iron pick for working the rock face above the creek. Press Shift+E on the street to take it in hand. You need panning level 5 and Strength 8 to swing it well.", 5),
+        new(RockerBox, "Rocker box", 300, "A wooden box on rockers that washes far more gravel than a pan. It stays at the creek. You can work it alone, or faster with a hired partner.", 0),
         new(CabinNails, "Sack of cabin nails", 300, "Enough nails to raise one cabin. Carry them to your cabin site.", 8),
         new(BedNails, "Paper of bed nails", 20, "Enough nails to build one bed in your cabin.", 1),
         new(ChestNails, "Paper of chest nails", 20, "Enough nails to build one chest for your cabin.", 1),

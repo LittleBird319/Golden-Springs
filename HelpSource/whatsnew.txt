@@ -1,5 +1,11 @@
 WHAT'S NEW
 
+VERSION 0.27.0
+Buy a rocker box at Hattie's store at panning level 5, and work it at the creek.
+Hire Toby Finch, Silas Hartwell or Mabel Ames for the day to help you.
+Talk with your partner and share a good cleanup to earn loyalty.
+Press W for your workers, and L on a name to hear how they feel about you.
+
 VERSION 0.26.1
 Your pick now sounds against the rock with every swing.
 

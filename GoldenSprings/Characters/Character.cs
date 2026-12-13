@@ -33,6 +33,14 @@ public sealed class Chest : Pile
     public string Color { get; set; } = "";
 }
 
+/// <summary>What she remembers about someone she has hired.</summary>
+public sealed class WorkerRecord
+{
+    public int Loyalty { get; set; }
+    public int DaysWorked { get; set; }
+    public int TalkedDay { get; set; }
+}
+
 public sealed class Character
 {
     public string Name { get; set; } = "Becky Rush";
@@ -188,6 +196,20 @@ public sealed class Character
     public int CabinLogs { get => _cabinLogs.Value; set => _cabinLogs.Value = value; }
 
     public bool HasCabin { get; set; }
+
+    /// <summary>People she has hired, by id (see World/Workers.cs).</summary>
+    public Dictionary<string, WorkerRecord> Workers { get; set; } = new();
+
+    /// <summary>Who she has paid for the day, and which day that was.</summary>
+    public string HiredWorker { get; set; } = "";
+    public int HiredDay { get; set; }
+
+    /// <summary>Gold caught behind the riffles of her rocker box, waiting for cleanup.</summary>
+    public int RockerGrains { get; set; }
+    public int SessionRockerLeft { get; set; }
+
+    /// <summary>Set after a rich cleanup with a partner, so she can give them a little extra once.</summary>
+    public bool CanShare { get; set; }
 
     /// <summary>The chests in her cabin (see World/Storage.cs).</summary>
     public List<Chest> Chests { get; set; } = new();
