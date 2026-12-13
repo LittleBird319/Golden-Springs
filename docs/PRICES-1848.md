@@ -15,6 +15,7 @@ many dollars out west).
 | Water from the creek | Free | |
 | Cup of coffee at the boarding house | 5 cents | Ordinary eating houses charged about a nickel a cup from the mid-1800s to the 1890s. |
 | Cup of coffee at the Golden Goose | 10 cents | Higher-class places charged about a dime. |
+| Chest | 2 logs, 20 cents of nails, holds 100 pounds, two to a cabin | A period six-board chest is about 32 to 48 inches long, 15 to 18 deep and 18 to 27 high, from one 8 foot and one 12 foot wide pine board. The weight limit, log count and price are game choices. |
 | Cabin | 40 logs, $3 nails for the cabin, 20 cents of nails for the bed | An 18 by 16 foot log house took 70 to 80 logs, so 40 is a small one-room cabin. The nail price is a game price. |
 | Bed she builds | 3 logs | A one-post bed fixed into the cabin walls, with split slats and a straw tick, as in frontier cabins. |
 | Day's earnings from panning | About $1 | Common laborers earned 50 cents to $1 a day, and skilled trades $1 to $2. Panning pays like good day labor, with luck on top. |

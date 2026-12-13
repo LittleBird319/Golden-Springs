@@ -72,18 +72,18 @@ public static class Rules
     public static double GoldWeightLb(int grains) => grains / 7000.0;
 
     /// <summary>Everything she carries, with weights. Boots and clothes are worn, so they do not count.</summary>
-    public static List<(string Name, double Lb)> CarriedItems(Character c)
+    public static List<(string Name, double Lb, string? Id)> CarriedItems(Character c)
     {
-        var list = new List<(string, double)>();
-        list.Add((Gear.Has(c, Gear.Poke) ? "small leather poke, holds 100 grains" : "small leather poke", 0.1));
+        var list = new List<(string, double, string?)>(); // the id is only given for things she can put down
+        list.Add((Gear.Has(c, Gear.Poke) ? "small leather poke, holds 100 grains" : "small leather poke", 0.1, null));
         foreach (var item in Gear.ForSale)
         {
             if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim) continue;
-            list.Add((item.Id == Gear.Poke ? "roomier poke, holds 200 grains, carried with the small one" : item.Name, item.WeightLb));
+            list.Add((item.Id == Gear.Poke ? "roomier poke, holds 200 grains, carried with the small one" : item.Name, item.WeightLb, item.Id == Gear.Poke ? null : item.Id));
         }
-        if (c.Logs > 0) list.Add((c.Logs == 1 ? "1 log" : $"{c.Logs} logs", c.Logs * LogWeightLb));
-        if (c.Provisions > 0) list.Add((c.Provisions == 1 ? "1 bread and bacon" : $"{c.Provisions} bread and bacon", c.Provisions * Gear.ProvisionWeightLb));
-        if (c.GoldGrains > 0) list.Add(($"gold, {PokeContents(c)}, {SpokenGold(c.GoldGrains)} in all", GoldWeightLb(c.GoldGrains)));
+        if (c.Logs > 0) list.Add((c.Logs == 1 ? "1 log" : $"{c.Logs} logs", c.Logs * LogWeightLb, null));
+        if (c.Provisions > 0) list.Add((c.Provisions == 1 ? "1 bread and bacon" : $"{c.Provisions} bread and bacon", c.Provisions * Gear.ProvisionWeightLb, Storage.Food));
+        if (c.GoldGrains > 0) list.Add(($"gold, {PokeContents(c)}, {SpokenGold(c.GoldGrains)} in all", GoldWeightLb(c.GoldGrains), null));
         return list;
     }
 
@@ -120,6 +120,7 @@ public static class Rules
     public static string MiningBlocker(Character c)
     {
         if (!MiningUnlocked(c)) return $"The rock face is beyond you for now. Reach panning level {MiningLevel} first.";
+        if (!Gear.Has(c, Gear.Pick) && Storage.Owns(c, Gear.Pick)) return "Your miner's pick is where you put it. Bring it here.";
         if (!Gear.Has(c, Gear.Pick)) return "You need a miner's pick. Hattie Mercer's general store sells one.";
         if (c.Stats.Values[0] < MiningStrength) return $"You are not strong enough to swing a pick yet. You need Strength {MiningStrength}, and you have {c.Stats.Values[0]}.";
         return "";

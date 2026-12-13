@@ -54,6 +54,10 @@ public static class SoundCatalog
         new("timber-female", "Timber, woman", "A woman shouting timber. You hear it when your tree falls, if your character is a woman."),
         new("timber-male", "Timber, man", "A man shouting timber. You hear it when your tree falls, if your character is a man."),
         new("goose-honk", "Goose honk", "A goose honking as you open the door of the Golden Goose."),
+        new("put-away", "Putting something away", "A soft bump of something being laid down in wood. You hear this when you put a thing in a chest."),
+        new("set-down", "Setting something down", "A leather bundle dropping to the ground. You hear this when you set a thing down."),
+        new("pick-up", "Picking something up", "A rustle of leather and gear. You hear this when you take a thing back."),
+        new("chest-close", "Chest lid", "A wooden lid thumping shut. You hear this when you leave a chest."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };
 }

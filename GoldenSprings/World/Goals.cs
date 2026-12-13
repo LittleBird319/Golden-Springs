@@ -11,7 +11,7 @@ public static class Goals
     private static readonly Goal[] Steps =
     {
         new("Earn your first dollar by selling gold at the assayer's office.", c => c.EarnedCents >= 100),
-        new("Buy a tin gold pan of your own at Hattie Mercer's general store.", c => Gear.Has(c, Gear.TinPan)),
+        new("Buy a tin gold pan of your own at Hattie Mercer's general store.", c => Storage.Owns(c, Gear.TinPan)),
         new($"Save {OpeningContent.SpokenMoney(Gear.ClaimCents)} and stake a claim with Ezra Penny at the assayer's office.", c => Gear.Has(c, Gear.Claim)),
         new("Work your claim until you have earned fifty dollars from gold.", c => c.EarnedCents >= 5000),
     };

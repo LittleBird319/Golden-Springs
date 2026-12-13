@@ -75,6 +75,7 @@ public static class Homestead
     {
         if (Rules.PanningLevel(c) < CabinLevel) return $"You can raise a cabin once you reach panning level {CabinLevel}.";
         if (c.CabinLogs < CabinLogsNeeded) return Progress(c);
+        if (!Gear.Has(c, Gear.CabinNails) && Storage.Owns(c, Gear.CabinNails)) return "Your sack of cabin nails is where you put it. Bring it here.";
         if (!Gear.Has(c, Gear.CabinNails)) return "You need a sack of cabin nails. Hattie Mercer's general store sells them for 3 dollars.";
         if (Rules.MinuteOfDay(c) >= LatestStartMinute) return "It takes eight hours to raise a cabin. Start before 1 in the afternoon.";
         return "";

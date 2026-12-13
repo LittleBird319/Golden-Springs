@@ -538,6 +538,7 @@ public sealed class GameWindow : Form
         _inWorld = true;
         _storeScreen = null;
         _place = null;
+        _placeId = null;
         _haggleFailures.Clear();
         var c = _character!;
         Homestead.LearnPlaces(c);
@@ -556,6 +557,7 @@ public sealed class GameWindow : Form
         var c = _character!;
         SaveStore.Save(c);
         Rules.FixEquipped(c);
+        _placeId = spot.PlaceId;
         _place = spot.PlaceId switch
         {
             Place.Creek => ShowCreek,
@@ -600,6 +602,7 @@ public sealed class GameWindow : Form
     }
 
     private Action<string>? _place; // the menu of the place she is in, or null out on the street
+    private string? _placeId;
 
     /// <summary>After doing something indoors she stays there, with that place's choices, until she chooses to leave.</summary>
     private void Stay(string message)
@@ -611,6 +614,9 @@ public sealed class GameWindow : Form
     private void PlaceMenu(string title, List<(string, Action)> items)
     {
         void Back() => ShowGameMenu("Back on the street");
+        var id = _placeId;
+        if (id != null && _character!.LeftAt.TryGetValue(id, out var pile) && !Storage.IsEmpty(pile))
+            items.Add(("Pick up things you left here", () => ShowPickUp(pile, "Things you left here")));
         items.Add(("Back to the street", Back));
         Go(new MenuScreen(_speech, title, items, Back, instantLetters: false));
     }
@@ -624,8 +630,11 @@ public sealed class GameWindow : Form
         var c = _character!;
         var items = new List<(string, Action)>
         {
-            Work(Rules.ShovelOn(c) ? "Pan for gold, with your shovel" : "Pan for gold",
-                c.Equipped == "shovel" ? "shovel" : "pan", StartPanning),
+            (Rules.ShovelOn(c) ? "Pan for gold, with your shovel" : "Pan for gold", () =>
+            {
+                if (c.Equipped != "shovel") c.Equipped = "pan"; // decided when chosen, so the number keys count
+                StartPanning();
+            }),
         };
         if (c.LeftInCreek > 0 && Rules.PokeRoom(c) > 0)
             items.Add((Rules.GatherText(c), () =>
@@ -691,7 +700,8 @@ public sealed class GameWindow : Form
         var c = _character!;
         var items = new List<(string, Action)>();
         string title = message.TrimEnd('.');
-        if (!Gear.Has(c, Gear.Axe)) title += ". You need a felling axe. Hattie Mercer's general store sells one";
+        if (!Gear.Has(c, Gear.Axe) && Storage.Owns(c, Gear.Axe)) title += ". You aren't carrying your felling axe. It is where you put it";
+        else if (!Gear.Has(c, Gear.Axe)) title += ". You need a felling axe. Hattie Mercer's general store sells one";
         else if (!c.Skills.Contains(Rules.WoodcuttingSkill)) title += ". Ask Dusty at the creek to show you how to swing your axe";
         else items.Add(Work("Chop wood", "axe", StartChopping));
         PlaceMenu(title, items);
@@ -739,7 +749,9 @@ public sealed class GameWindow : Form
         {
             if (!c.HasBunk)
             {
-                if (c.CabinLogs >= Homestead.BunkLogs && !Gear.Has(c, Gear.BedNails))
+                if (c.CabinLogs >= Homestead.BunkLogs && !Gear.Has(c, Gear.BedNails) && Storage.Owns(c, Gear.BedNails))
+                    message = $"{message}. To build a bed, carry your paper of bed nails here. It is where you put it";
+                else if (c.CabinLogs >= Homestead.BunkLogs && !Gear.Has(c, Gear.BedNails))
                     message = $"{message}. To build a bed you need a paper of nails from Hattie's general store, 20 cents";
                 else if (c.CabinLogs >= Homestead.BunkLogs)
                     items.Add(($"Build a bed, {Say.Count(Homestead.BunkLogs, "log")}", () =>
@@ -751,12 +763,192 @@ public sealed class GameWindow : Form
             }
             else if (Rules.CanGoToBed(c)) items.Add(("Sleep in your own bed, free", GoToOwnBed));
             if (c.CabinLogs > 0) items.Add(($"Take logs from your stack, {c.CabinLogs} stacked", () => Do(Homestead.TakeLogs(c))));
+            foreach (var chest in c.Chests)
+            {
+                var picked = chest;
+                items.Add(($"{Storage.Label(c, chest)}, open it", () => ShowChest(picked, "")));
+            }
+            if (c.Chests.Count < Storage.MaxChests)
+                items.Add(($"Build a chest, {Say.Count(Storage.ChestLogs, "log")} and a paper of nails", () =>
+                {
+                    var blocker = Storage.ChestBlocker(c);
+                    if (blocker != "") { ShowCabin(blocker); return; }
+                    _speech.LeadWith("axe-hit", "goal-chime");
+                    Do(Storage.BuildChest(c));
+                }));
             if (c.Fatigue >= 20) items.Add(("Sit on your step and rest", RestAwhile));
         }
         PlaceMenu(c.HasCabin && message == "Your own ground" ? "Your cabin" : message, items);
     }
 
+    // ---- Chests, and things set down
+
+    private void ShowChest(Chest chest, string said)
+    {
+        var c = _character!;
+        var title = $"{Storage.Label(c, chest)}. It holds {Math.Round(Storage.Weight(chest), 1):0.#} of {Storage.ChestLimitLb:0} pounds";
+        void Back() { _speech.LeadWith("chest-close"); ShowCabin("Your cabin"); }
+        var items = new List<(string, Action)>
+        {
+            ("Put things in", () => ShowPutIn(chest, "")),
+            ("Take things out", () => ShowPickUp(chest, "Take things out", chest)),
+            ("View what is inside", () => ShowContents(chest)),
+            ("Name this chest", () => Go(new NameScreen(_speech,
+                "Type a name for this chest, then press Enter. Escape leaves it as it was.", _settings.KeyboardEcho,
+                name =>
+                {
+                    if (name.Length > 0) chest.Name = name;
+                    SaveStore.Save(c);
+                    ShowChest(chest, "");
+                },
+                () => ShowChest(chest, "")))),
+            ("Color this chest", () => ShowChestColors(chest)),
+            ("Back to the cabin", Back),
+        };
+        Go(new MenuScreen(_speech, said.Length > 0 ? $"{said.TrimEnd('.')}. {title}" : title, items, Back));
+    }
+
+    private void ShowPutIn(Chest chest, string said)
+    {
+        var c = _character!;
+        void Back() => ShowChest(chest, "");
+        var items = new List<(string, Action)>();
+        foreach (var (name, lb, id) in Rules.CarriedItems(c))
+        {
+            if (id == null) continue;
+            var picked = id;
+            items.Add(($"{name}, {Rules.SpokenPounds(lb)}", () =>
+            {
+                _speech.LeadWith("put-away");
+                var result = Storage.PutInChest(c, chest, picked);
+                SaveStore.Save(c);
+                ShowPutIn(chest, result);
+            }));
+        }
+        if (items.Count == 0) { ShowChest(chest, $"{said} You have nothing to put in".Trim()); return; }
+        items.Add(("Back to the chest", Back));
+        Go(new MenuScreen(_speech, $"{said} Put things in. Enter puts one in".Trim(), items, Back, instantLetters: false));
+    }
+
+    /// <summary>Takes things from a chest, or picks up what she set down when no chest is given.</summary>
+    private void ShowPickUp(Pile pile, string heading, Chest? chest = null, string said = "")
+    {
+        var c = _character!;
+        void Back()
+        {
+            if (chest != null) ShowChest(chest, "");
+            else Stay(said.Length > 0 ? said : "You leave them where they are");
+        }
+        var items = new List<(string, Action)>();
+        foreach (var (id, label) in Storage.Contents(pile))
+        {
+            var picked = id;
+            items.Add((label, () =>
+            {
+                _speech.LeadWith("pick-up");
+                var result = Storage.Take(c, pile, picked);
+                SaveStore.Save(c);
+                ShowPickUp(pile, heading, chest, result);
+            }));
+        }
+        if (items.Count == 0)
+        {
+            if (chest != null) ShowChest(chest, $"{said} It is empty".Trim());
+            else Stay($"{said} Nothing is left here".Trim());
+            return;
+        }
+        items.Add(("Back", Back));
+        Go(new MenuScreen(_speech, $"{said} {heading}. Enter takes one".Trim(), items, Back, instantLetters: false));
+    }
+
+    private void ShowContents(Chest chest)
+    {
+        void Back() => ShowChest(chest, "");
+        var items = Storage.Contents(chest).Select(x => (x.Label, (Action)(() => { }))).ToList();
+        if (items.Count == 0) { ShowChest(chest, "It is empty"); return; }
+        items.Add(("Back to the chest", Back));
+        Go(new MenuScreen(_speech, "Inside the chest", items, Back, instantLetters: false));
+    }
+
+    private void ShowChestColors(Chest chest)
+    {
+        var c = _character!;
+        var items = new List<(string, Action)>();
+        foreach (var color in Storage.Colors.Append(""))
+        {
+            var picked = color;
+            items.Add((color.Length == 0 ? "No paint" : char.ToUpperInvariant(color[0]) + color[1..], () =>
+            {
+                chest.Color = picked;
+                SaveStore.Save(c);
+                ShowChest(chest, "");
+            }));
+        }
+        Go(new MenuScreen(_speech, "Choose a color", items, () => ShowChest(chest, ""), instantLetters: false));
+    }
+
+    /// <summary>Enter on a thing in the inventory: put it in a chest here, or set it down.</summary>
+    private void ShowPutAway(string id, IScreen back)
+    {
+        var c = _character!;
+        void Return() { _screen = back; _speech.Speak("Back to the game."); }
+        void Done(string said)
+        {
+            SaveStore.Save(c);
+            Stay(said.TrimEnd('.'));
+        }
+        var items = new List<(string, Action)>();
+        var place = _place != null ? _placeId : null;
+        if (place == Place.Cabin)
+            foreach (var chest in c.Chests)
+            {
+                var picked = chest;
+                items.Add(($"Put it in {Storage.Label(c, chest)}", () =>
+                {
+                    _speech.LeadWith("put-away");
+                    Done(Storage.PutInChest(c, picked, id));
+                }));
+            }
+        if (Storage.CanSetDown(place))
+            items.Add(("Set it down here", () =>
+            {
+                _speech.LeadWith("set-down");
+                Done(Storage.SetDown(c, place!, id));
+            }));
+        var title = items.Count > 0
+            ? $"The {Storage.Name(id)}"
+            : "You can't leave things here. Set them down at the creek, the woodlot, the rock face or your cabin";
+        items.Add(("Keep it", Return));
+        Go(new MenuScreen(_speech, title, items, Return, instantLetters: false));
+    }
+
     // ---- The tool in her hands
+
+    private static readonly (string Id, string? Gear, string Name)[] ToolKeys =
+    {
+        ("pan", null, "gold pan"), ("shovel", Gear.Shovel, "shovel"), ("axe", Gear.Axe, "felling axe"), ("pick", Gear.Pick, "miner's pick"),
+    };
+
+    /// <summary>The number keys: 1 pan, 2 shovel and pan, 3 axe, 4 pick.</summary>
+    private void QuickEquip(int slot)
+    {
+        var c = _character!;
+        var tool = ToolKeys[slot];
+        if (tool.Gear != null && !Gear.Has(c, tool.Gear))
+        {
+            _speech.Speak(Storage.Owns(c, tool.Gear)
+                ? $"You aren't carrying your {tool.Name}. It is where you put it."
+                : $"You don't have a {tool.Name} yet.");
+            return;
+        }
+        c.Equipped = tool.Id;
+        SaveStore.Save(c);
+        var said = $"You take up {Rules.EquippedName(c)}.";
+        // The creek's menu names the tool, so it is read out afresh.
+        if (_screen is MenuScreen && _place != null && _placeId == Place.Creek) Stay(said);
+        else _speech.Speak(said);
+    }
+
 
     /// <summary>Shift+E on the street: choose the tool she holds. Whatever she holds decides the work: pan or shovel pans, axe chops, pick mines.</summary>
     private void ShowEquipMenu()
@@ -766,7 +958,7 @@ public sealed class GameWindow : Form
         Rules.FixEquipped(c);
         var items = new List<(string, Action)>();
         void Add(string id, string label) =>
-            items.Add((c.Equipped == id ? label + ", in your hands now" : label, () => Equip(id)));
+            items.Add(($"{(c.Equipped == id ? label + ", in your hands now" : label)}. Key {Array.FindIndex(ToolKeys, t => t.Id == id) + 1}", () => Equip(id)));
         Add("pan", (Gear.Has(c, Gear.TinPan) ? "Tin gold pan" : "Borrowed gold pan") + ", for panning");
         if (Gear.Has(c, Gear.Shovel))
             Add("shovel", "Shovel and pan together. You dig the gravel and wash it, so every find is " +
@@ -869,10 +1061,11 @@ public sealed class GameWindow : Form
         var items = new List<(string, Action)>();
         foreach (var item in Gear.ForSale)
         {
-            if (Gear.Has(c, item.Id)) continue;
+            if (Storage.Owns(c, item.Id)) continue;
             if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
             if (item.Id == Gear.CabinNails && (c.HasCabin || Rules.PanningLevel(c) < Homestead.CabinLevel)) continue;
             if (item.Id == Gear.BedNails && (!c.HasCabin || c.HasBunk)) continue;
+            if (item.Id == Gear.ChestNails && (!c.HasCabin || c.Chests.Count >= Storage.MaxChests)) continue;
             var picked = item;
             items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}, {Rules.SpokenPounds(item.WeightLb)}. {item.Description}", () => BuyGear(picked)));
         }
@@ -1046,12 +1239,20 @@ public sealed class GameWindow : Form
         var c = _character!;
         var back = _screen;
         var items = new List<(string, Action)>();
-        foreach (var (name, lb) in Rules.CarriedItems(c))
-            items.Add(($"{name}, {Rules.SpokenPounds(lb)}", () => { }));
+        // Things can be put away from the street or a menu, not in the middle of a piece of work.
+        bool canPutAway = back is WalkScreen or MenuScreen;
+        foreach (var (name, lb, id) in Rules.CarriedItems(c))
+        {
+            var picked = id;
+            items.Add(($"{name}, {Rules.SpokenPounds(lb)}", () =>
+            {
+                if (picked != null && canPutAway) ShowPutAway(picked, back);
+            }));
+        }
         items.Add((Rules.WearingText(c), () => { }));
         items.Add(("Back to the game", () => { _screen = back; _speech.Speak("Back to the game."); }));
         Go(new MenuScreen(_speech,
-            $"Inventory. You carry {Math.Round(Rules.CarriedLb(c), 1):0.#} of {Rules.CarryLimitLb(c):0.#} pounds. Escape goes back",
+            $"Inventory. You carry {Math.Round(Rules.CarriedLb(c), 1):0.#} of {Rules.CarryLimitLb(c):0.#} pounds. Enter on a thing puts it away. Escape goes back",
             items, () => { _screen = back; _speech.Speak("Back to the game."); }, instantLetters: false));
     }
 
@@ -1492,6 +1693,13 @@ public sealed class GameWindow : Form
             if (e.KeyCode == Keys.P && !e.Control && !e.Alt) TogglePause();
             return;
         }
+        // While she types a name, letters are letters, not shortcuts.
+        if (_screen is ITextEntry)
+        {
+            if (_screen.HandleKey(e.KeyCode, e.Modifiers) || e.KeyCode is Keys.Up or Keys.Down or Keys.Left or Keys.Right or Keys.Home or Keys.End)
+                e.Handled = e.SuppressKeyPress = true;
+            return;
+        }
         // In a list, a letter that starts one of its items goes to that item. Shift with the letter is always the shortcut.
         bool listLetter = !e.Shift && _screen is ILetterList list && list.HasItemFor(e.KeyCode);
         if (e.KeyCode == Keys.P && !e.Control && !e.Alt && !listLetter && (_inWorld || _inOpening))
@@ -1524,6 +1732,13 @@ public sealed class GameWindow : Form
             e.Handled = e.SuppressKeyPress = true;
             if (e.Control) ShowInventory();
             else _speech.Speak(Rules.CarryingLine(_character));
+            return;
+        }
+        if (e.KeyCode is >= Keys.D1 and <= Keys.D4 && e.Modifiers == Keys.None && _inWorld && _character != null
+            && _screen is WalkScreen or MenuScreen && !_character.SleepPending)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            QuickEquip(e.KeyCode - Keys.D1);
             return;
         }
         if (e.KeyCode == Keys.E && !e.Shift && !listLetter && !e.Control && !e.Alt && _inWorld && _character != null && _screen is not SleepScreen)
@@ -1588,7 +1803,12 @@ public sealed class GameWindow : Form
 
     protected override void OnKeyPress(KeyPressEventArgs e)
     {
-        if (_creation != null)
+        if (_screen is ITextEntry entry)
+        {
+            entry.TypeCharacter(e.KeyChar);
+            e.Handled = true;
+        }
+        else if (_creation != null)
         {
             _creation.TypeCharacter(e.KeyChar);
             e.Handled = true;

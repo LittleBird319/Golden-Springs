@@ -1,5 +1,11 @@
 WHAT'S NEW
 
+VERSION 0.26.0
+Build up to two chests in your cabin, and name and color them.
+Press Ctrl+I, then Enter on a thing, to put it in a chest or set it down.
+Set things down at the creek, the woodlot, the rock face or your cabin, and pick them up later.
+The number keys 1 to 4 take a tool in hand: pan, shovel, axe and pick.
+
 VERSION 0.25.1
 Gold you find while panning or mining goes into your poke right away, so closing the game no longer loses it.
 A merchant who is done haggling stays done until you go back to the street.
