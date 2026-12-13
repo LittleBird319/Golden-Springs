@@ -19,7 +19,26 @@ public static class Workers
             "Count it twice.", "Mabel tells you she kept her husband's accounts for years, and never lost a cent."),
     };
 
-    public const int ShareCents = 10, RichCleanupGrains = 40, RockerLevel = 5;
+    public const int ShareCents = 10, RichCleanupGrains = 40, RockerLevel = 5, MaxLoyalty = 12;
+
+    private static int Loyalty(Character c, Worker w) => c.Workers.TryGetValue(w.Id, out var r) ? r.Loyalty : 0;
+
+    /// <summary>What to say after loyalty grows. The top step is told only once.</summary>
+    public static string News(Character c, Worker w)
+    {
+        if (Loyalty(c, w) < MaxLoyalty) return LoyaltyWords(c, w);
+        var r = Record(c, w.Id);
+        if (r.MaxLoyaltyHeard) return "";
+        r.MaxLoyaltyHeard = true;
+        return LoyaltyWords(c, w);
+    }
+
+    /// <summary>True if what is about to be said is the one-time top loyalty news, which gets the goal chime.</summary>
+    public static bool IsTopNews(string said) => said.Contains("would follow you anywhere");
+
+    /// <summary>For menus and the workers list: quiet about the top step once she has heard it.</summary>
+    public static string Standing(Character c, Worker w) =>
+        Loyalty(c, w) >= MaxLoyalty && Record(c, w.Id).MaxLoyaltyHeard ? "Loyalty is at its highest." : LoyaltyWords(c, w);
 
     public static Worker? Hired(Character c) => c.HiredDay == c.Day ? All.FirstOrDefault(w => w.Id == c.HiredWorker) : null;
 
@@ -32,7 +51,7 @@ public static class Workers
     public static string LoyaltyWords(Character c, Worker w)
     {
         int n = c.Workers.TryGetValue(w.Id, out var r) ? r.Loyalty : 0;
-        return n >= 12 ? $"{w.Name} would follow you anywhere."
+        return n >= MaxLoyalty ? $"{w.Name} would follow you anywhere."
             : n >= 6 ? $"{w.Name} likes working for you."
             : n >= 2 ? $"{w.Name} seems pleased with you."
             : $"{w.Name} is still sizing you up.";
@@ -43,7 +62,7 @@ public static class Workers
         int days = c.Workers.TryGetValue(w.Id, out var r) ? r.DaysWorked : 0;
         var worked = days == 0 ? "Has not worked for you yet." : $"Has worked {Say.Count(days, "day")} for you.";
         var today = Hired(c)?.Id == w.Id ? " Working with you today." : "";
-        return $"{w.Name}. {w.About} Wage {Opening.OpeningContent.SpokenMoney(w.WageCents)} a day. {worked}{today} {LoyaltyWords(c, w)}";
+        return $"{w.Name}. {w.About} Wage {Opening.OpeningContent.SpokenMoney(w.WageCents)} a day. {worked}{today} {Standing(c, w)}";
     }
 
     /// <summary>How to hire, said from the workers list, which only tells about them.</summary>
@@ -70,7 +89,8 @@ public static class Workers
         var r = Record(c, w.Id);
         r.DaysWorked++;
         r.Loyalty++; // paid fairly and on time
-        return $"You pay {w.Name} {Opening.OpeningContent.SpokenMoney(w.WageCents)} for the day. {w.Name} says, \"{w.Greeting}\"";
+        var top = r.Loyalty >= MaxLoyalty ? " " + News(c, w) : "";
+        return $"You pay {w.Name} {Opening.OpeningContent.SpokenMoney(w.WageCents)} for the day. {w.Name} says, \"{w.Greeting}\"{top}".TrimEnd();
     }
 
     public static string TalkWith(Character c, Worker w)
@@ -82,7 +102,7 @@ public static class Workers
             r.Loyalty += c.Stats.Values[3] >= 7 ? 2 : 1;
             Rules.AddEffort(c, 3, 1);
         }
-        return $"{w.Talk} {LoyaltyWords(c, w)}";
+        return $"{w.Talk} {News(c, w)}".TrimEnd();
     }
 
     public static string Share(Character c, Worker w)
@@ -92,7 +112,22 @@ public static class Workers
         c.MoneyCents -= ShareCents;
         c.CanShare = false;
         Record(c, w.Id).Loyalty += 2;
-        return $"You give {w.Name} a dime for the good cleanup. {LoyaltyWords(c, w)}";
+        return $"You give {w.Name} a dime for the good cleanup. {News(c, w)}".TrimEnd();
+    }
+
+    public static bool CanFeed(Character c) => Hired(c) is { } w && Record(c, w.Id).FedDay != c.Day;
+
+    /// <summary>A meal bought for today's partner, once a day. Hen's better meal earns more loyalty.</summary>
+    public static string Feed(Character c, bool goose)
+    {
+        if (Hired(c) is not { } w || !CanFeed(c)) return "There is nobody to feed just now.";
+        int cents = goose ? Rules.GooseMealCents : Rules.MealCents;
+        if (c.MoneyCents < cents) return $"You can't afford a meal for {w.Name}.";
+        c.MoneyCents -= cents;
+        var r = Record(c, w.Id);
+        r.FedDay = c.Day;
+        r.Loyalty += goose ? 2 : 1;
+        return $"You buy {w.Name} {(goose ? "a hearty meal" : "a hot meal")} for {Opening.OpeningContent.SpokenMoney(cents)}. {News(c, w)}".TrimEnd();
     }
 
     // ---- The rocker box
@@ -114,7 +149,7 @@ public static class Workers
     }
 
     /// <summary>Washes out the box: gold goes to her poke, and what won't fit stays at the creek.</summary>
-    public static string CleanUp(Character c)
+    public static string CleanUp(Character c, bool autoShare = false)
     {
         int grains = c.RockerGrains;
         c.RockerGrains = 0;
@@ -127,7 +162,14 @@ public static class Workers
         if (Hired(c) is { } w && grains >= RichCleanupGrains)
         {
             c.CanShare = true;
-            text += $" It is a good cleanup. You could share a little with {w.Name}.";
+            if (!autoShare) text += $" It is a good cleanup. You could share a little with {w.Name}.";
+            else if (c.MoneyCents >= ShareCents)
+            {
+                // Shared without a word; the coins are heard. Only the one-time top loyalty news is spoken.
+                var said = Share(c, w);
+                if (IsTopNews(said)) text += " " + LoyaltyWords(c, w);
+            }
+            else c.CanShare = false;
         }
         return text;
     }

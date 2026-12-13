@@ -10,15 +10,17 @@ public sealed class RockerScreen : IScreen, IReadableScreen
     private readonly Announcer _speech;
     private readonly Character _c;
     private readonly Action<string> _onDone;
+    private readonly bool _autoShare;
     private readonly Random _rng = new();
     private int _left;
     private string _lastText = "";
 
-    public RockerScreen(Announcer speech, Character character, Action<string> onDone)
+    public RockerScreen(Announcer speech, Character character, bool autoShare, Action<string> onDone)
     {
         _speech = speech;
         _c = character;
         _onDone = onDone;
+        _autoShare = autoShare;
     }
 
     public string? ReadableText => _lastText.Length > 0 ? _lastText : null;
@@ -64,8 +66,11 @@ public sealed class RockerScreen : IScreen, IReadableScreen
     private void Finish(string before)
     {
         bool gold = _c.RockerGrains > 0;
-        var clean = Workers.CleanUp(_c);
+        int money = _c.MoneyCents;
+        var clean = Workers.CleanUp(_c, _autoShare);
         if (gold) _speech.AlsoLeadWith("find-flake");
+        if (_c.MoneyCents < money) _speech.AlsoLeadWith("coins");
+        if (Workers.IsTopNews(clean)) _speech.AlsoLeadWith("goal-chime");
         if (_left > 0)
         {
             _c.SessionRockerLeft = _left;
