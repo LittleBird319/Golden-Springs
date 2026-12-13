@@ -2,6 +2,7 @@ WHAT'S NEW
 
 VERSION 0.27.1
 Gold that will not fit in your poke at the rock face now waits there for you to gather.
+The shout of timber now plays once when auto chop fells a tree.
 
 VERSION 0.27.0
 Buy a rocker box at Hattie's store at panning level 5, and work it at the creek.
