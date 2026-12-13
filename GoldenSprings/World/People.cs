@@ -55,13 +55,18 @@ public static class People
         },
         [WidowBell] = new[]
         {
+            new Line("bell-expecting", "Now, don't tell me you're not. I've seen that look. You'll eat a full plate, and when your time comes, you send for me.", Family.Expecting),
+            new Line("bell-heavy", "You're carrying low. No more hauling logs like a mule, you hear?", Family.Heavy),
+            new Line("bell-baby", "Leave that little one with me while you work. I've rocked worse-tempered boarders.", c => c.BabyBorn),
             new Line("bell-intro", "Sit, sit. Twelve cents and you won't leave hungry. I don't run a charity, but I don't run a fool's table either."),
             new Line("bell-rest", "Work hard on an empty belly and the creek takes more than it gives. Eat when you're a little hungry, not when you're starving."),
             new Line("bell-bread", "If you can't make it to my table, Hattie sells bread and bacon at the store. Not so good as mine, mind. But it keeps."),
         },
         [EzraPenny] = new[]
         {
+            new Line("ezra-book", "Once it's in my book, it's yours. Until then, it's just dirt.", c => c.Items.Contains(Gear.Claim)),
             new Line("ezra-intro", "Ezra Penny. I weigh it twice because gold lies once. Sixteen dollars an ounce, and not a cent less, whatever you hear from the East."),
+            new Line("ezra-scale", "Set it on the scale. Gently. I'll weigh it twice.", c => c.Heard.Contains("ezra-intro")),
             new Line("ezra-charm", "A pleasant word shifts the scales, they say. Not mine. But I do notice who smiles. Don't repeat that."),
             new Line("ezra-claim", "You've sold enough to be taken seriously. Fifteen dollars buys a claim on the creek, a stretch of ground that is yours and nobody else's. I'll write it in my book. Come back when you have the money.",
                 c => c.EarnedCents >= 100),
@@ -75,6 +80,8 @@ public static class People
         },
         [HattieMercer] = new[]
         {
+            new Line("hattie-nails", "Nails, is it? Somebody's putting down roots.", c => c.Items.Contains(Gear.CabinNails) || c.Items.Contains(Gear.BedNails)),
+            new Line("hattie-welcome", "Come in, sugar, and wipe your feet. What can I wrap up for you?"),
             new Line("hattie-intro", "Well, look at you, sugar! Hattie Mercer. Pans, shovels, boots, a roomier poke, and bread and bacon for the road. Everything honest, everything fair."),
             new Line("hattie-pan", "A pan of your own is worth every one of the twenty cents. Borrowed pans never get cleaned, and they never find as much."),
             new Line("hattie-boots", "Wet boots make for weary diggers. Dry feet, longer work. I don't make the rules."),

@@ -1,5 +1,11 @@
 WHAT'S NEW
 
+VERSION 0.25.0
+E now eats bread and bacon, and Shift+E changes the tool in your hands.
+Shift+S reads your skills. Plain S only moves through menus.
+A woman who left home expecting now has her baby in Golden Springs, with Widow Bell's help.
+Widow Bell, Hattie and Ezra have new things to say.
+
 VERSION 0.24.0
 Buy nails at Hattie's store to raise your cabin or build a bed.
 Take logs back from your stack to sell, and hear them as you stack them.

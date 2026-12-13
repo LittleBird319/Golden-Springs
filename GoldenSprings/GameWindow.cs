@@ -756,7 +756,7 @@ public sealed class GameWindow : Form
 
     // ---- The tool in her hands
 
-    /// <summary>E on the street: choose the tool she holds. Whatever she holds decides the work: pan or shovel pans, axe chops, pick mines.</summary>
+    /// <summary>Shift+E on the street: choose the tool she holds. Whatever she holds decides the work: pan or shovel pans, axe chops, pick mines.</summary>
     private void ShowEquipMenu()
     {
         (_screen as WalkScreen)?.Halt();
@@ -936,7 +936,7 @@ public sealed class GameWindow : Form
         }
         c.MoneyCents -= cents;
         c.Items.Add(item.Id);
-        string hold = item.Id is Gear.Shovel or Gear.Axe or Gear.Pick ? " Press E on the street to take it in your hands." : "";
+        string hold = item.Id is Gear.Shovel or Gear.Axe or Gear.Pick ? " Press Shift+E on the street to take it in your hands." : "";
         if (item.Id == Gear.Poke) c.PokeCapacityGrains += 200;
         var goal = Goals.Advance(c);
         if (goal.Length > 0) _speech.LeadWith("goal-chime");
@@ -979,7 +979,7 @@ public sealed class GameWindow : Form
 
     private void EatProvisions() => ShowGameMenu(EatOne().TrimEnd('.'));
 
-    /// <summary>Shift+E: eat without leaving the menu or the spot she is in.</summary>
+    /// <summary>E: eat without leaving the menu or the spot she is in.</summary>
     private void EatFromPack()
     {
         if (_character!.Provisions <= 0) _speech.Speak("You have no bread and bacon. Hattie Mercer's general store sells it.");
@@ -1513,21 +1513,21 @@ public sealed class GameWindow : Form
             else _speech.Speak(Rules.CarryingLine(_character));
             return;
         }
-        if (e.KeyCode == Keys.E && e.Shift && !e.Control && !e.Alt && _inWorld && _character != null && _screen is not SleepScreen)
+        if (e.KeyCode == Keys.E && !e.Shift && !listLetter && !e.Control && !e.Alt && _inWorld && _character != null && _screen is not SleepScreen)
         {
             e.Handled = e.SuppressKeyPress = true;
             (_screen as WalkScreen)?.Halt();
             EatFromPack();
             return;
         }
-        if (e.KeyCode == Keys.E && !e.Control && !e.Alt && !listLetter && _character != null && _screen is WalkScreen)
+        if (e.KeyCode == Keys.E && e.Shift && !e.Control && !e.Alt && _character != null && _screen is WalkScreen)
         {
             e.Handled = e.SuppressKeyPress = true;
             ShowEquipMenu();
             return;
         }
         if (!e.Control && !e.Alt && !listLetter && _inWorld && _character != null
-            && (e.KeyCode is Keys.D or Keys.C or Keys.F or Keys.G or Keys.L or Keys.Y or Keys.S))
+            && (e.KeyCode is Keys.D or Keys.C or Keys.F or Keys.G or Keys.L or Keys.Y || (e.KeyCode == Keys.S && e.Shift)))
         {
             e.Handled = e.SuppressKeyPress = true;
             _speech.Speak(e.KeyCode switch

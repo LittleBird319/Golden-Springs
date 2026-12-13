@@ -37,6 +37,10 @@ public sealed class Character
     /// <summary>True when the character arrived in Golden Springs with a child.</summary>
     public bool HasChild { get; set; }
 
+    /// <summary>Set once the baby she was expecting has arrived.</summary>
+    public bool BabyBorn { get; set; }
+    public bool BabyIsGirl { get; set; }
+
     public List<string> Skills { get; set; } = new();
 
     public List<string> Items { get; set; } = new();

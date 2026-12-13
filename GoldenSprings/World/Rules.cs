@@ -280,7 +280,7 @@ public static class Rules
     /// How tiring one pan is. Every pan adds a little: a character with 5 Endurance who pans four times in each of
     /// three sessions is worn out by night. Endurance (her own, not what tiredness has left of it) makes each pan easier.
     /// </summary>
-    public static int FatiguePerPan(Character c) => Math.Max(4, 10 - c.Stats.Values[1] / 2);
+    public static int FatiguePerPan(Character c) => Math.Max(4, 10 - c.Stats.Values[1] / 2) + (Family.Heavy(c) ? Family.LateFatigue : 0);
 
     /// <summary>Effort toward a stat's next point. Each stat is worked by different things: Strength and Endurance by panning, Wits by reading the sand and learning, Charm by dealing with people.</summary>
     public static void AddEffort(Character c, int stat, int amount)
@@ -364,6 +364,7 @@ public static class Rules
             if (gained > 0) parts.Add($"Your {Stats.Names[i]} rose by {Say.Count(gained, "point")}.");
         }
         Array.Clear(c.DayEffort);
+        if (Family.Morning(c, rng) is { Length: > 0 } family) parts.Add(family);
         if (c.Hunger >= 40) parts.Add($"You are {HungerWord(c.Hunger)}.");
         if (c.Thirst >= 40) parts.Add($"You are {ThirstWord(c.Thirst)}.");
         return string.Join(" ", parts);
@@ -629,7 +630,7 @@ public static class Rules
         bool hungrier = now / part > was / part;
         if (hungrier)
         {
-            c.Hunger = Math.Min(100, c.Hunger + HungerPerDayPart);
+            c.Hunger = Math.Min(100, c.Hunger + HungerPerDayPart + (Family.Heavy(c) ? Family.LateHunger : 0));
             c.Thirst = Math.Min(100, c.Thirst + ThirstPerDayPart);
         }
         c.DayPart = Math.Min(DayParts.Length - 1, now / part);
@@ -672,6 +673,7 @@ public static class Rules
         if (h > 0) parts.Add($"Hunger is lowering your Strength and Endurance by {h}.");
         if (f > 0) parts.Add($"Tiredness is lowering your Strength and Endurance by {f}.");
         if (t > 0) parts.Add($"Thirst is lowering your Endurance and Wits by {t}.");
+        if (Family.Status(c) is { Length: > 0 } family) parts.Add(family);
         if (h == 0 && t == 0 && f == 0) parts.Add("You feel fine.");
         else if (f > 0 && h == 0 && t == 0) parts.Add("A rest, a meal or a night's sleep would help.");
         else if (c.Hunger >= 50 && c.Thirst < 50) parts.Add(c.Knows(Place.BoardingHouse) ? "A meal would help." : "Maybe Dusty knows where to get a meal.");
@@ -713,7 +715,7 @@ public static class Rules
         var e = Effective(c);
         var s = c.Stats.Values;
         string Stat(string n, int baseV, int eff) => eff == baseV ? $"{n} {baseV}" : $"{n} {baseV}, now {eff}";
-        return new List<string>
+        var lines = new List<string>
         {
             $"{c.Name}, age {c.Age}",
             Clock(c),
@@ -730,5 +732,7 @@ public static class Rules
             c.HasCabin ? (c.HasBunk ? "You have a cabin with a bed" : "You have a cabin, with no bed yet") : Homestead.Progress(c),
             Goals.Current(c),
         };
+        if (Family.Status(c) is { Length: > 0 } family) lines.Add(family);
+        return lines;
     }
 }

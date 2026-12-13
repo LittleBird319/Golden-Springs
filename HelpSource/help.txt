@@ -20,19 +20,19 @@ Each character is one file in your Documents folder, inside "Golden Springs", th
 P: pauses and resumes the game and all its sounds. Windows such as the history and help also pause the game while they are open.
 
 KEYS IN THE WORLD
-In a menu or list, a letter goes to the next item that starts with it. If no item starts with that letter, the key does its job below. Shift with the letter always does its job, in a menu or out of it. For example, S in a menu moves through the items that start with S, and Shift+S reads your skills.
+In a menu or list, a letter goes to the next item that starts with it. If no item starts with that letter, the key does its job below. Shift with the letter always does its job, in a menu or out of it. For example, S in a menu moves through the items that start with S. Only Shift+S reads your skills.
 D: the date and time of day, including "night" once night has fallen.
 C: your cash, and what your pokes hold.
 I: a short line of what you carry. Ctrl+I: a list of each thing with its weight.
 Y: your stats: Strength, Endurance, Wits and Charm, and what hunger, thirst or tiredness has taken off.
-S: your skills: panning, woodcutting and mining, with levels.
+Shift+S: your skills: panning, woodcutting and mining, with levels.
 L: your panning, woodcutting and mining levels, and how many points you need for the next one.
 H: how you feel: hunger, thirst, tiredness, and what they cost you.
 G: your current goal.
 F: the direction you are facing.
 M: the places you know about, nearest first.
-E: on the street, choose the tool in your hands.
-Shift+E: eat bread and bacon from your pack.
+E: eat bread and bacon from your pack.
+Shift+E: on the street, choose the tool in your hands.
 
 SOUND KEYS
 F5: sound effects on or off. F6: background sounds on or off. F7: music on or off.
@@ -57,7 +57,7 @@ Escape: the game menu, with food from your pack, resting, places, tools, review,
 Main Street runs from the creek at the west end to the sawmill at the east end. From west to east you pass the rock face, the boarding house, the assayer's office, the general store, the Golden Goose, your cabin site and the woodlot. Doors are on the north and south sides. As you pass one, you hear which side it is on and how many steps away. You can hear the creek when you are near the west end.
 
 YOUR TOOLS: THE E KEY
-Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. Press E on the street to change tools. When you choose to chop or mine at a place, you take up the right tool by yourself. Buying a tool does not put it in your hands.
+Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. Press Shift+E on the street to change tools. When you choose to chop or mine at a place, you take up the right tool by yourself. Buying a tool does not put it in your hands.
 
 PANNING
 Walk to the creek, press Enter, and choose "Pan for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. The day moves on while you pan. See TIME. If you press Escape to climb out early, you keep the pans you have strength for.
@@ -80,7 +80,7 @@ WHAT YOU CARRY
 You can carry 30 pounds plus 2 for each point of Strength. Boots and clothes are worn, so they do not count. Gold dust weighs almost nothing: 7,000 grains make one pound.
 
 WOODCUTTING
-Buy a felling axe from Hattie Mercer for 2 dollars and take it in hand with E. Ask Dusty to show you how to swing it. Then walk to the woodlot, press Enter, and choose "Chop wood." Press Enter to swing. The sound tells you how the tree is doing: a shudder, a groan with flying chips, then a creak as it leans, and the shout of Timber as it falls. If you run out of strength before it falls, the tree stays as you left it and you can go back to it. Pressing Escape with swings left does not move the day on. Every tree gives two logs, and a log weighs 8 pounds. Each hit earns a point and each felled tree 3 more. Every 25 points is a woodcutting level, which helps your swings bite. If you cannot carry a log, it lies where it fell. When you come back you pick it up, though now and then someone else has taken it first. Tom Ashby pays 20 cents a log, or you can stack them at your cabin site. In Settings you can turn off character voices, and your screen reader will speak Dusty's and Tom's words instead.
+Buy a felling axe from Hattie Mercer for 2 dollars and take it in hand with Shift+E. Ask Dusty to show you how to swing it. Then walk to the woodlot, press Enter, and choose "Chop wood." Press Enter to swing. The sound tells you how the tree is doing: a shudder, a groan with flying chips, then a creak as it leans, and the shout of Timber as it falls. If you run out of strength before it falls, the tree stays as you left it and you can go back to it. Pressing Escape with swings left does not move the day on. Every tree gives two logs, and a log weighs 8 pounds. Each hit earns a point and each felled tree 3 more. Every 25 points is a woodcutting level, which helps your swings bite. If you cannot carry a log, it lies where it fell. When you come back you pick it up, though now and then someone else has taken it first. Tom Ashby pays 20 cents a log, or you can stack them at your cabin site. In Settings you can turn off character voices, and your screen reader will speak Dusty's and Tom's words instead.
 
 MINING
 At panning level 5 the rock face opens up. You need a miner's pick from Hattie Mercer for 4 dollars and Strength 8. Walk to the rock face, press Enter, and choose to work it. Each swing tires you twice as much as a pan, but a find is bigger. A swing on plain rock earns 1 point and a gold strike 2. Every 25 points is a mining level, which makes strikes likelier and bigger.
