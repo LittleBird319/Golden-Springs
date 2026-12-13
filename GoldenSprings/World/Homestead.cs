@@ -13,7 +13,7 @@ public static class Homestead
     /// <summary>Drinks a cup if she can pay. Returns what happened, or null if she can't afford it.</summary>
     public static string? Coffee(Character c, bool goose)
     {
-        int cents = goose ? GooseCoffeeCents : CoffeeCents;
+        int cents = News.Cost(c, goose ? GooseCoffeeCents : CoffeeCents);
         if (c.MoneyCents < cents) return null;
         c.MoneyCents -= cents;
         c.Thirst = Math.Max(0, c.Thirst - (goose ? GooseCoffeeThirst : CoffeeThirst));
@@ -76,7 +76,7 @@ public static class Homestead
         if (Rules.PanningLevel(c) < CabinLevel) return $"You can raise a cabin once you reach panning level {CabinLevel}.";
         if (c.CabinLogs < CabinLogsNeeded) return Progress(c);
         if (!Gear.Has(c, Gear.CabinNails) && Storage.Owns(c, Gear.CabinNails)) return "Your sack of cabin nails is where you put it. Bring it here.";
-        if (!Gear.Has(c, Gear.CabinNails)) return "You need a sack of cabin nails. Hattie Mercer's general store sells them for 3 dollars.";
+        if (!Gear.Has(c, Gear.CabinNails)) return $"You need a sack of cabin nails. Hattie Mercer's general store sells them for {Opening.OpeningContent.SpokenMoney(News.Price(c, 300))}.";
         if (Rules.MinuteOfDay(c) >= LatestStartMinute) return "It takes eight hours to raise a cabin. Start before 1 in the afternoon.";
         return "";
     }

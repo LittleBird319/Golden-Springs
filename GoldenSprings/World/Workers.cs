@@ -83,7 +83,7 @@ public static class Workers
         var worked = days == 0 ? "Has not worked for you yet." : $"Has worked {Say.Count(days, "day")} for you.";
         var today = Hired(c)?.Id == w.Id ? " Working with you today." : "";
         if (c.Workers.TryGetValue(w.Id, out var gone) && gone.Fired) return $"{w.Name}. You let him go for skimming.";
-        return $"{w.Name}. {w.About} Wage {Opening.OpeningContent.SpokenMoney(w.WageCents)} a day. {worked}{today} {Standing(c, w)}";
+        return $"{w.Name}. {w.About} Wage {Opening.OpeningContent.SpokenMoney(News.Cost(c, w.WageCents))} a day. {worked}{today} {Standing(c, w)}";
     }
 
     /// <summary>How to hire, said from the workers list, which only tells about them.</summary>
@@ -103,8 +103,9 @@ public static class Workers
     {
         if (Record(c, w.Id).Fired) return $"You let {w.Name} go.";
         if (Hired(c) is { } already) return $"{already.Name} is already working with you today.";
-        if (c.MoneyCents < w.WageCents) return $"You can't pay {w.Name} today. The wage is {Opening.OpeningContent.SpokenMoney(w.WageCents)}.";
-        c.MoneyCents -= w.WageCents;
+        int wage = News.Cost(c, w.WageCents);
+        if (c.MoneyCents < wage) return $"You can't pay {w.Name} today. The wage is {Opening.OpeningContent.SpokenMoney(wage)}.";
+        c.MoneyCents -= wage;
         c.HiredWorker = w.Id;
         c.HiredDay = c.Day;
         c.CanShare = false;
@@ -113,7 +114,7 @@ public static class Workers
         r.DaysWorked++;
         r.Loyalty++; // paid fairly and on time
         var top = r.Loyalty >= MaxLoyalty ? " " + News(c, w) : "";
-        return $"You pay {w.Name} {Opening.OpeningContent.SpokenMoney(w.WageCents)} for the day. {w.Says(w.Greeting)}{top}".TrimEnd();
+        return $"You pay {w.Name} {Opening.OpeningContent.SpokenMoney(wage)} for the day. {w.Says(w.Greeting)}{top}".TrimEnd();
     }
 
     public static string TalkWith(Character c, Worker w)
@@ -144,7 +145,7 @@ public static class Workers
     public static string Feed(Character c, bool goose)
     {
         if (Hired(c) is not { } w || !CanFeed(c)) return "There is nobody to feed just now.";
-        int cents = goose ? Rules.GooseMealCents : Rules.MealCents;
+        int cents = News.Cost(c, goose ? Rules.GooseMealCents : Rules.MealCents);
         if (c.MoneyCents < cents) return $"You can't afford a meal for {w.Name}.";
         c.MoneyCents -= cents;
         var r = Record(c, w.Id);

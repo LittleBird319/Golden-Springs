@@ -1,7 +1,8 @@
 WHAT'S NEW
 
 VERSION 0.30.0
-Word of the gold gets out in mid May. A traveler brings the news, Hen passes it on, and then Hattie tells you why her prices are going up. You have about a week to buy before they do.
+Word of the gold gets out in mid May. A traveler brings the news, Hen passes it on, and then Hattie tells you why her prices are going up. You have about a week to buy before they do. Meals, beds, wages and log prices rise too.
+Raising a cabin and building a bed are now goals.
 
 VERSION 0.29.0
 Meet Corbin Pratt, a quick partner who may skim your gold. Count it again, or pay Mabel, before you accuse him. He has his own voice. A setting turns skimming off.

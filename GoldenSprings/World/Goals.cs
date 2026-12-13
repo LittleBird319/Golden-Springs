@@ -13,6 +13,8 @@ public static class Goals
         new("Earn your first dollar by selling gold at the assayer's office.", c => c.EarnedCents >= 100),
         new("Buy a tin gold pan of your own at Hattie Mercer's general store.", c => Storage.Owns(c, Gear.TinPan)),
         new($"Save {OpeningContent.SpokenMoney(Gear.ClaimCents)} and stake a claim with Ezra Penny at the assayer's office.", c => Gear.Has(c, Gear.Claim)),
+        new($"Reach panning level {Homestead.CabinLevel} and raise a cabin of your own on your site.", c => c.HasCabin),
+        new("Build a bed in your cabin.", c => c.HasBunk),
         new("Work your claim until you have earned fifty dollars from gold.", c => c.EarnedCents >= 5000),
     };
 
@@ -27,6 +29,9 @@ public static class Goals
     /// <summary>Moves on past any finished goals. Returns what to say, or an empty string if nothing changed.</summary>
     public static string Advance(Character c)
     {
+        // A goal added in an update may sit before where an older save had got to, so go back for it.
+        int first = Array.FindIndex(Steps, s => !s.Done(c));
+        if (first >= 0 && first < c.GoalStage) c.GoalStage = first;
         var done = new List<string>();
         while (c.GoalStage < Steps.Length && Steps[c.GoalStage].Done(c))
         {

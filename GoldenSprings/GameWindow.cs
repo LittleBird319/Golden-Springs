@@ -408,23 +408,23 @@ public sealed class GameWindow : Form
     private void GoToBed()
     {
         var c = _character!;
-        if (c.MoneyCents < Rules.BedCents)
+        if (c.MoneyCents < News.Cost(_character!, Rules.BedCents))
         {
             Stay("Widow Bell is sorry, but you do not have enough money for a bed");
             return;
         }
-        c.MoneyCents -= Rules.BedCents;
+        c.MoneyCents -= News.Cost(_character!, Rules.BedCents);
         _speech.LeadWith("coins");
         c.SleepPlace = "bed";
         c.SleepPending = true;
         c.StreetX = Street.At(Place.BoardingHouse).X; // outside the boarding house
         c.StreetY = 0;
         SaveStore.Save(c);
-        BeginSleepScene($"You pay {OpeningContent.SpokenMoney(Rules.BedCents)} and Widow Bell shows you to a bed.");
+        BeginSleepScene($"You pay {OpeningContent.SpokenMoney(News.Cost(_character!, Rules.BedCents))} and Widow Bell shows you to a bed.");
     }
 
     private (string, Action) BedItem() =>
-        ($"Rent a bed and go to sleep, {OpeningContent.SpokenMoney(Rules.BedCents)}", GoToBed);
+        ($"Rent a bed and go to sleep, {OpeningContent.SpokenMoney(News.Cost(_character!, Rules.BedCents))}", GoToBed);
 
     private void GoToOwnBed()
     {
@@ -714,7 +714,7 @@ public sealed class GameWindow : Form
             if (!c.SkimProof)
             {
                 if (!c.SkimCounted) items.Add(("Count the cleanup again yourself", () => Said(Skimming.CountAgain(c))));
-                items.Add(($"Pay Mabel to count it twice, {OpeningContent.SpokenMoney(Skimming.MabelCountCents)}", () =>
+                items.Add(($"Pay Mabel to count it twice, {OpeningContent.SpokenMoney(News.Cost(_character!, Skimming.MabelCountCents))}", () =>
                 {
                     int before = c.MoneyCents;
                     var said = Skimming.AskMabel(c);
@@ -749,7 +749,7 @@ public sealed class GameWindow : Form
         {
             var picked = w;
             if (Workers.Record(c, w.Id).Fired) continue;
-            items.Add(($"{w.Name}, {OpeningContent.SpokenMoney(w.WageCents)} a day. {w.About} {Workers.Standing(c, w)}", () =>
+            items.Add(($"{w.Name}, {OpeningContent.SpokenMoney(News.Cost(c, w.WageCents))} a day. {w.About} {Workers.Standing(c, w)}", () =>
             {
                 int before = c.MoneyCents;
                 var said = Workers.Hire(c, picked);
@@ -811,8 +811,8 @@ public sealed class GameWindow : Form
         var c = _character!;
         var items = new List<(string, Action)>
         {
-            ($"Eat a plain meal, {OpeningContent.SpokenMoney(Rules.MealCents)}", EatMeal),
-            ($"Drink a cup of coffee, {OpeningContent.SpokenMoney(Homestead.CoffeeCents)}", () =>
+            ($"Eat a plain meal, {OpeningContent.SpokenMoney(News.Cost(_character!, Rules.MealCents))}", EatMeal),
+            ($"Drink a cup of coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.CoffeeCents))}", () =>
             {
                 var said = Homestead.Coffee(c, goose: false);
                 if (said != null) _speech.LeadWith("coins", "drink");
@@ -831,7 +831,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         var name = Workers.Hired(c)!.Name;
-        return ($"Buy {name} a meal, {OpeningContent.SpokenMoney(goose ? Rules.GooseMealCents : Rules.MealCents)}", () =>
+        return ($"Buy {name} a meal, {OpeningContent.SpokenMoney(News.Cost(_character!, goose ? Rules.GooseMealCents : Rules.MealCents))}", () =>
         {
             int before = c.MoneyCents;
             var said = Workers.Feed(c, goose);
@@ -884,7 +884,13 @@ public sealed class GameWindow : Form
         if (c.ChimneyAblaze) { ShowChimneyFire(message); return; }
         _speech.PlayBackground("cabin", Hearth.Burning(c) ? "store-fire" : null);
         var items = new List<(string, Action)>();
-        void Do(string said) { SaveStore.Save(c); ShowCabin(said); }
+        void Do(string said)
+        {
+            var goal = Goals.Advance(c);
+            if (goal.Length > 0) { _speech.AlsoLeadWith("goal-chime"); said = $"{said.TrimEnd('.')}. {goal}"; }
+            SaveStore.Save(c);
+            ShowCabin(said);
+        }
         message = message.TrimEnd('.');
         if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () =>
         {
@@ -897,7 +903,7 @@ public sealed class GameWindow : Form
             if (blocker == "")
                 items.Add(($"Raise your cabin. It takes {Homestead.CabinLogsNeeded} logs, your sack of nails and eight hours", () =>
                 {
-                    _speech.LeadWith("axe-hit", "axe-hit", "goal-chime");
+                    _speech.LeadWith("axe-hit", "axe-hit");
                     Do(Homestead.Raise(c));
                 }));
             else
@@ -918,7 +924,7 @@ public sealed class GameWindow : Form
                 else if (c.CabinLogs >= Homestead.BunkLogs)
                     items.Add(($"Build a bed, {Say.Count(Homestead.BunkLogs, "log")}", () =>
                     {
-                        _speech.LeadWith("axe-hit", "goal-chime");
+                        _speech.LeadWith("axe-hit");
                         Do(Homestead.BuildBunk(c));
                     }));
                 else message = $"{message}. A bed takes {Say.Count(Homestead.BunkLogs, "log")}, and you have {c.CabinLogs} stacked";
@@ -1248,7 +1254,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         var count = c.Logs;
-        var deal = NewDeal(Haggle.Tom, selling: true, count * Rules.LogCents);
+        var deal = NewDeal(Haggle.Tom, selling: true, count * News.Cost(_character!, Rules.LogCents));
         // Tom greets the timber as she brings it in, before any price is named.
         ShowDeal(deal, PlayVoice($"{VoiceLines.TomLogs} At the sawmill, Tom Ashby looks over your {Say.Count(count, "log")}."), $"your {Say.Count(count, "log")}", true,
             cents => CompleteLogSale(count, cents), () => Stay("You decide to hold on to your logs for now"));
@@ -1273,7 +1279,7 @@ public sealed class GameWindow : Form
         if (News.Hattie(c))
         {
             SaveStore.Save(c);
-            message = $"{message.TrimEnd('.')}. {Told("Hattie Mercer wipes her hands on her apron", "She says", VoiceLines.HattieGold)}";
+            message = $"{message.TrimEnd('.')}. {Told("Hattie Mercer wipes her hands on her apron", "She says", VoiceLines.HattieGold)}. Word is that meals, beds and wages are going up all over town";
         }
         var items = new List<(string, Action)>();
         foreach (var item in Gear.ForSale)
@@ -1511,12 +1517,12 @@ public sealed class GameWindow : Form
     private void EatMeal()
     {
         var c = _character!;
-        if (c.MoneyCents < Rules.MealCents)
+        if (c.MoneyCents < News.Cost(c, Rules.MealCents))
         {
             Stay("You can't afford a meal. Sell some gold first");
             return;
         }
-        c.MoneyCents -= Rules.MealCents;
+        c.MoneyCents -= News.Cost(c, Rules.MealCents);
         c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("coins", "eat");
@@ -1566,8 +1572,8 @@ public sealed class GameWindow : Form
         }
         var items = new List<(string, Action)>
         {
-            ($"Buy a hearty meal, {OpeningContent.SpokenMoney(Rules.GooseMealCents)}", EatAtGoose),
-            ($"Drink a cup of good coffee, {OpeningContent.SpokenMoney(Homestead.GooseCoffeeCents)}", () =>
+            ($"Buy a hearty meal, {OpeningContent.SpokenMoney(News.Cost(_character!, Rules.GooseMealCents))}", EatAtGoose),
+            ($"Drink a cup of good coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.GooseCoffeeCents))}", () =>
             {
                 var said = Homestead.Coffee(c, goose: true);
                 if (said != null) _speech.LeadWith("coins", "drink");
@@ -1590,12 +1596,12 @@ public sealed class GameWindow : Form
     private void EatAtGoose()
     {
         var c = _character!;
-        if (c.MoneyCents < Rules.GooseMealCents)
+        if (c.MoneyCents < News.Cost(c, Rules.GooseMealCents))
         {
             ShowGoose(PlayVoice(VoiceLines.HenBroke));
             return;
         }
-        c.MoneyCents -= Rules.GooseMealCents;
+        c.MoneyCents -= News.Cost(c, Rules.GooseMealCents);
         c.Hunger = Math.Max(0, c.Hunger - Rules.GooseMealRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("coins", "eat");

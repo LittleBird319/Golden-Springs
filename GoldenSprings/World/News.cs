@@ -41,6 +41,9 @@ public static class News
     public static int Rise(Character c) => c.PriceRiseDay == 0 ? 0
         : Math.Min(MostRise, FirstRise + StepRise * ((c.Day - c.PriceRiseDay) / StepDays));
 
+    /// <summary>Meals, beds, wages and the like go up with everything else, though winter freight doesn't touch them.</summary>
+    public static int Cost(Character c, int cents) => (cents * (100 + Rise(c)) + 50) / 100;
+
     /// <summary>What Hattie asks today: the gold rush rise, then anything the winter adds.</summary>
-    public static int Price(Character c, int cents) => Weather.Price(c, (cents * (100 + Rise(c)) + 50) / 100);
+    public static int Price(Character c, int cents) => Weather.Price(c, Cost(c, cents));
 }
