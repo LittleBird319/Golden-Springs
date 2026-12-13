@@ -54,6 +54,12 @@ public sealed class Settings
     /// <summary>Give her partner a dime after a rich cleanup without asking.</summary>
     public bool AutoShare { get; set; } = false;
 
+    /// <summary>Whether a partner may skim gold at cleanup. On by default.</summary>
+    public bool Skimming { get; set; } = true;
+
+    /// <summary>How hard the weather is (see World/Weather.cs).</summary>
+    public World.Weather.Level Weather { get; set; } = World.Weather.Level.TrueToLife;
+
     /// <summary>Place each find (nugget, flake, sand) to the left, centre or right. On by default.</summary>
     public bool SoundPanning { get; set; } = true;
 

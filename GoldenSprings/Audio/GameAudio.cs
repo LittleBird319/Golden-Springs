@@ -200,6 +200,7 @@ public sealed class GameAudio : IDisposable
     public void StopAmbient(bool fade = true)
     {
         StopAmbientLayer(fade); // the layer belongs to the main loop and never outlives it
+        StopWeather(fade);
         _ambToken++;
         var reader = _ambReader;
         var output = _ambOutput;
@@ -247,6 +248,7 @@ public sealed class GameAudio : IDisposable
         PlayAmbient(have ? main : "creek");
         if (have && layer != null) PlayAmbientLayer(layer);
         else StopAmbientLayer(fade: true);
+        UpdateWeather();
         ApplyVolumes();
     }
 
@@ -322,7 +324,7 @@ public sealed class GameAudio : IDisposable
 
     private List<WaveOutEvent?> AllOutputs()
     {
-        var all = new List<WaveOutEvent?> { _output, _musicOutput, _ambOutput, _layerOutput };
+        var all = new List<WaveOutEvent?> { _output, _musicOutput, _ambOutput, _layerOutput, _weatherOutput };
         lock (_layers) all.AddRange(_layers.Select(l => (WaveOutEvent?)l.Output));
         return all;
     }
@@ -350,6 +352,50 @@ public sealed class GameAudio : IDisposable
     }
 
     /// <summary>Applies the current volume settings to whatever is playing right now.</summary>
+    // ---- Weather: its own loop, heard only out of doors.
+
+    private static readonly string[] Outdoors = { "town", "creek", "woodlot", "rockface", "cabin" };
+    private WaveOutEvent? _weatherOutput;
+    private AudioFileReader? _weatherReader;
+    private string? _weatherName, _weather;
+
+    /// <summary>The sound of today's weather, or null. A missing recording is simply silent.</summary>
+    public string? WeatherSound
+    {
+        get => _weather;
+        set { _weather = value; UpdateWeather(); }
+    }
+
+    private void UpdateWeather()
+    {
+        var name = _weather != null && Background is { } b && Outdoors.Contains(b.Main) && _weather != b.Main && _settings.AmbienceOn
+            ? _weather : null;
+        if (name == _weatherName && (name == null || _weatherOutput != null)) return;
+        StopWeather();
+        if (name == null || Find(name) is not { } path) return;
+        try
+        {
+            _weatherReader = new AudioFileReader(path) { Volume = _settings.AmbienceVolume / 100f * 0.6f };
+            _weatherOutput = new WaveOutEvent();
+            _weatherOutput.Init(new LoopStream(_weatherReader));
+            _weatherOutput.Play();
+            _weatherName = name;
+        }
+        catch (Exception) { /* silent is fine */ }
+    }
+
+    private void StopWeather(bool fade = true)
+    {
+        var reader = _weatherReader;
+        var output = _weatherOutput;
+        _weatherReader = null;
+        _weatherOutput = null;
+        _weatherName = null;
+        if (output == null || reader == null) return;
+        if (!fade) { output.Dispose(); reader.Dispose(); return; }
+        FadeAndDispose(output, reader);
+    }
+
     public void ApplyVolumes()
     {
         try
@@ -359,6 +405,7 @@ public sealed class GameAudio : IDisposable
             if (_musicReader != null) _musicReader.Volume = _settings.MusicVolume / 100f;
             if (_ambReader != null) _ambReader.Volume = MainVolume;
             if (_layerReader != null) _layerReader.Volume = LayerVolume;
+            if (_weatherReader != null) _weatherReader.Volume = _settings.AmbienceVolume / 100f * 0.6f;
         }
         catch (Exception) { /* sound ended while we changed it */ }
     }

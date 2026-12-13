@@ -41,6 +41,9 @@ public sealed class WorkerRecord
     public int TalkedDay { get; set; }
     public int FedDay { get; set; }
     public bool MaxLoyaltyHeard { get; set; }
+    /// <summary>Times she has proved he skimmed, and whether she let him go for it.</summary>
+    public int Caught { get; set; }
+    public bool Fired { get; set; }
 }
 
 public sealed class Character
@@ -204,6 +207,20 @@ public sealed class Character
 
     public bool HasCabin { get; set; }
 
+    /// <summary>"", "stick" or "stone" (see World/Hearth.cs).</summary>
+    public string Chimney { get; set; } = "";
+    public int StoneStacked { get; set; }
+    /// <summary>The day her hearth fire was last lit and left burning.</summary>
+    public int FireDay { get; set; }
+    public bool ChimneyAblaze { get; set; }
+    public bool WaterByHearth { get; set; }
+
+    /// <summary>What was skimmed from the last cleanup (see World/Skimming.cs).</summary>
+    public int Skimmed { get; set; }
+    public int SkimDay { get; set; }
+    public bool SkimProof { get; set; }
+    public bool SkimCounted { get; set; }
+
     /// <summary>People she has hired, by id (see World/Workers.cs).</summary>
     public Dictionary<string, WorkerRecord> Workers { get; set; } = new();
 
@@ -264,6 +281,9 @@ public sealed class Character
 
     /// <summary>False until the opening sequence has been played, so a save made earlier resumes it.</summary>
     public bool OpeningDone { get; set; }
+
+    /// <summary>Whether she has handed Dusty back the pan he lent her.</summary>
+    public bool PanReturned { get; set; }
 
     private static Hidden Start(int value) => new() { Value = value };
 }

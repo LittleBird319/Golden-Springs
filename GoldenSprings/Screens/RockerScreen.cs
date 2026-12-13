@@ -11,17 +11,19 @@ public sealed class RockerScreen : IScreen, IReadableScreen
     private readonly Character _c;
     private readonly Action<string> _onDone;
     private readonly bool _autoShare;
+    private readonly bool _skimming;
     private readonly Func<string, bool> _canVoice;
     private readonly Random _rng = new();
     private int _left;
     private string _lastText = "";
 
-    public RockerScreen(Announcer speech, Character character, bool autoShare, Func<string, bool> canVoice, Action<string> onDone)
+    public RockerScreen(Announcer speech, Character character, bool autoShare, bool skimming, Func<string, bool> canVoice, Action<string> onDone)
     {
         _speech = speech;
         _c = character;
         _onDone = onDone;
         _autoShare = autoShare;
+        _skimming = skimming;
         _canVoice = canVoice;
     }
 
@@ -70,7 +72,7 @@ public sealed class RockerScreen : IScreen, IReadableScreen
         bool gold = _c.RockerGrains > 0;
         int money = _c.MoneyCents;
         var voices = new List<string>();
-        var clean = Workers.CleanUp(_c, _autoShare, voices);
+        var clean = Workers.CleanUp(_c, _autoShare, voices, _skimming);
         if (gold) _speech.AlsoLeadWith("find-flake");
         if (_c.MoneyCents < money) _speech.AlsoLeadWith("coins");
         _speech.AlsoLeadWith(voices.Where(_canVoice).ToArray());

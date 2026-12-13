@@ -108,7 +108,8 @@ public sealed class GameWindow : Form
         if (++_ambientElapsed < _ambientTarget) return;
         _ambientElapsed = 0;
         _ambientTarget = (int)(minutes * 60 * (0.75 + _ambientRng.NextDouble() * 0.5));
-        _speech.Ambient(Ambient.Pick(AmbientPlace(), _character.DayPart, _ambientRng, _recentAmbient));
+        _speech.Ambient(Ambient.Pick(AmbientPlace(), _character.DayPart, _ambientRng, _recentAmbient,
+            Weather.Today(_character), Weather.SeasonNow(_character)));
     }
 
     /// <summary>How many windows (history, help, read) are open. The game clock stands still while any is.</summary>
@@ -116,6 +117,7 @@ public sealed class GameWindow : Form
 
     public GameWindow()
     {
+        Weather.Setting = _settings.Weather;
         SaveStore.SealOldSaves(_settings);
         _audio = new GameAudio(_settings);
         _router = new SpeechRouter(_settings, this);
@@ -436,7 +438,27 @@ public sealed class GameWindow : Form
 
     private void BeginSleepScene(string before)
     {
-        Go(new SleepScreen(_speech, _character!, before, () => _paused || _dialogsOpen > 0, report => ShowGameMenu(report)));
+        var place = _character!.SleepPlace; // waking clears it
+        Go(new SleepScreen(_speech, _character!, before, () => _paused || _dialogsOpen > 0, report => WakeWhereSheSlept(place, report)));
+    }
+
+    /// <summary>A rented bed or her own leaves her indoors in the morning; sleeping rough leaves her out by the creek.</summary>
+    private void WakeWhereSheSlept(string place, string report)
+    {
+        var c = _character!;
+        if (place == "bed")
+        {
+            _placeId = Place.BoardingHouse;
+            _place = ShowBoardingHouse;
+            ShowBoardingHouse($"{report.TrimEnd('.')}. You are inside Widow Bell's boarding house. {Rules.Clock(c)}");
+        }
+        else if (place == "bunk")
+        {
+            _placeId = Place.Cabin;
+            _place = ShowCabin;
+            ShowCabin($"{report.TrimEnd('.')}. You are inside your cabin. {Rules.Clock(c)}");
+        }
+        else ShowGameMenu(report);
     }
 
     private void RestAwhile()
@@ -637,6 +659,15 @@ public sealed class GameWindow : Form
     private void ShowCreek(string message)
     {
         var c = _character!;
+        if (!c.PanReturned && Gear.Has(c, Gear.TinPan))
+        {
+            // The first time at the creek with a pan of her own, the borrowed one goes home.
+            c.PanReturned = true;
+            c.Items.Remove("Borrowed pan (Silas Gray)");
+            SaveStore.Save(c);
+            var thanks = PlayVoice(VoiceLines.DustyPanBack);
+            message = $"{message.TrimEnd('.')}. You hand Dusty back his spare pan{(thanks.Length > 0 ? ". Dusty says, \"" + thanks + "\"" : "")}";
+        }
         var items = new List<(string, Action)>
         {
             (Rules.ShovelOn(c) ? "Pan for gold, with your shovel" : "Pan for gold", () =>
@@ -672,6 +703,30 @@ public sealed class GameWindow : Form
                 }));
             }
         }
+        if (_settings.Skimming && Skimming.Open(c))
+        {
+            void Said(string said) { var rest = VoiceWorkers(said); SaveStore.Save(c); ShowCreek(rest); }
+            if (!c.SkimProof)
+            {
+                if (!c.SkimCounted) items.Add(("Count the cleanup again yourself", () => Said(Skimming.CountAgain(c))));
+                items.Add(($"Pay Mabel to count it twice, {OpeningContent.SpokenMoney(Skimming.MabelCountCents)}", () =>
+                {
+                    int before = c.MoneyCents;
+                    var said = Skimming.AskMabel(c);
+                    if (c.MoneyCents < before) _speech.LeadWith("coins");
+                    Said(said);
+                }));
+            }
+            items.Add((c.SkimProof ? "Show Corbin the count" : "Accuse Corbin of skimming, without proof", () => Said(Skimming.Accuse(c))));
+        }
+        if (c.HasCabin && !c.WaterByHearth)
+            items.Add(("Fill a bucket to keep by your hearth", () =>
+            {
+                c.WaterByHearth = true;
+                SaveStore.Save(c);
+                _speech.LeadWith("wade-in");
+                ShowCreek("You fill a bucket and set it by your hearth");
+            }));
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
         items.Add(("Talk to Dusty", () => TalkTo(People.Dusty)));
         if (Gear.Has(c, Gear.Axe) && !c.Skills.Contains(Rules.WoodcuttingSkill))
@@ -688,6 +743,7 @@ public sealed class GameWindow : Form
         foreach (var w in Workers.All)
         {
             var picked = w;
+            if (Workers.Record(c, w.Id).Fired) continue;
             items.Add(($"{w.Name}, {OpeningContent.SpokenMoney(w.WageCents)} a day. {w.About} {Workers.Standing(c, w)}", () =>
             {
                 int before = c.MoneyCents;
@@ -712,7 +768,7 @@ public sealed class GameWindow : Form
             Stay("Your poke is full. Sell your gold first");
             return;
         }
-        Go(new RockerScreen(_speech, c, _settings.AutoShare, CanVoice, summary =>
+        Go(new RockerScreen(_speech, c, _settings.AutoShare, _settings.Skimming, CanVoice, summary =>
         {
             SaveStore.Save(c);
             if (c.SleepPending) StartSleep(summary);
@@ -733,6 +789,13 @@ public sealed class GameWindow : Form
                 var said = Rules.GatherRock(c);
                 SaveStore.Save(c);
                 Stay(said);
+            }));
+        if (Hearth.NeedsStone(c))
+            items.Add(($"Haul a load of stone for your chimney, {c.StoneStacked} of {Hearth.StoneLoads} hauled", () =>
+            {
+                var said = Hearth.HaulStone(c);
+                SaveStore.Save(c);
+                Stay(said.TrimEnd('.'));
             }));
         PlaceMenu(blocker == "" ? message : $"{message.TrimEnd('.')}. {blocker}", items);
     }
@@ -812,8 +875,9 @@ public sealed class GameWindow : Form
 
     private void ShowCabin(string message)
     {
-        _speech.PlayBackground("cabin");
         var c = _character!;
+        if (c.ChimneyAblaze) { ShowChimneyFire(message); return; }
+        _speech.PlayBackground("cabin", Hearth.Burning(c) ? "store-fire" : null);
         var items = new List<(string, Action)>();
         void Do(string said) { SaveStore.Save(c); ShowCabin(said); }
         message = message.TrimEnd('.');
@@ -869,9 +933,37 @@ public sealed class GameWindow : Form
                     _speech.LeadWith("axe-hit", "goal-chime");
                     Do(Storage.BuildChest(c));
                 }));
+            if (c.Chimney == "")
+                items.Add(($"Build a stick and clay chimney, {Say.Count(Hearth.StickLogs, "log")}", () =>
+                {
+                    _speech.LeadWith("log-stack");
+                    Do(Hearth.Build(c, Hearth.Stick));
+                }));
+            if (c.Chimney != Hearth.Stone)
+                items.Add(($"Build a stone chimney, {Say.Count(Hearth.StoneLoads, "load")} of stone and {Say.Count(Hearth.StoneLogs, "log")}", () => Do(Hearth.Build(c, Hearth.Stone))));
+            if (c.Chimney != "")
+            {
+                if (Hearth.Burning(c)) items.Add(("Put out the fire", () => Do(Hearth.PutOut(c))));
+                else items.Add(("Light a fire, 1 log", () => Do(Hearth.Light(c))));
+            }
             if (c.Fatigue >= 20) items.Add(("Sit on your step and rest", RestAwhile));
         }
         PlaceMenu(c.HasCabin && message == "Your own ground" ? "Your cabin" : message, items);
+    }
+
+    /// <summary>A stick chimney is alight. Leaving pushes it over, which always saves the cabin.</summary>
+    private void ShowChimneyFire(string message)
+    {
+        var c = _character!;
+        _speech.PlayBackground("cabin", "store-fire");
+        void Do(string said) { SaveStore.Save(c); ShowCabin(said); }
+        void Push() => Do(Hearth.PushAway(c));
+        var items = new List<(string, Action)>();
+        if (c.WaterByHearth)
+            items.Add(("Throw your bucket of water on it", () => { _speech.LeadWith("wade-in"); Do(Hearth.DouseWithBucket(c)); }));
+        items.Add(("Run to the creek for water", () => { _speech.LeadWith("wade-in"); Do(Hearth.DouseFromCreek(c)); }));
+        items.Add(("Push the chimney away from the cabin", Push));
+        Go(new MenuScreen(_speech, message, items, Push, instantLetters: false));
     }
 
     // ---- Chests, and things set down
@@ -1183,10 +1275,10 @@ public sealed class GameWindow : Form
             if (item.Id == Gear.BedNails && (!c.HasCabin || c.HasBunk)) continue;
             if (item.Id == Gear.ChestNails && (!c.HasCabin || c.Chests.Count >= Storage.MaxChests)) continue;
             var picked = item;
-            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(item.Cents)}{(item.WeightLb > 0 ? ", " + Rules.SpokenPounds(item.WeightLb) : "")}. {item.Description}", () => BuyGear(picked)));
+            items.Add(($"{item.Name}, {OpeningContent.SpokenMoney(Weather.Price(c, item.Cents))}{(item.WeightLb > 0 ? ", " + Rules.SpokenPounds(item.WeightLb) : "")}. {item.Description}", () => BuyGear(picked)));
         }
         if (c.Provisions < Gear.MaxProvisions)
-            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Gear.ProvisionCents)}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
+            items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(Weather.Price(c, Gear.ProvisionCents))}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
         items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
@@ -1197,7 +1289,8 @@ public sealed class GameWindow : Form
     private void BuyGear(Gear.Item item)
     {
         var c = _character!;
-        if (c.MoneyCents < item.Cents * 85 / 100)
+        int asking = Weather.Price(c, item.Cents);
+        if (c.MoneyCents < asking * 85 / 100)
         {
             ShowStore($"Hattie shakes her head. You can't afford the {item.Name.ToLowerInvariant()} yet");
             return;
@@ -1207,7 +1300,7 @@ public sealed class GameWindow : Form
             ShowStore($"That is too heavy for you to carry right now. You carry {Rules.CarriedLb(c):0.#} of {Rules.CarryLimitLb(c):0.#} pounds, and the {item.Name.ToLowerInvariant()} weighs {Rules.SpokenPounds(item.WeightLb)}");
             return;
         }
-        var deal = NewDeal(Haggle.Hattie, selling: false, item.Cents);
+        var deal = NewDeal(Haggle.Hattie, selling: false, asking);
         ShowDeal(deal, $"Hattie Mercer sets the {item.Name.ToLowerInvariant()} on the counter.", $"the {item.Name.ToLowerInvariant()}", false,
             price => CompletePurchase(item, price), () => ShowStore("You leave it on the counter for now"));
     }
@@ -1280,7 +1373,7 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         // A cent short is fine here: a good haggle takes that cent off.
-        if (c.MoneyCents < Gear.ProvisionCents - 1)
+        if (c.MoneyCents < Weather.Price(c, Gear.ProvisionCents) - 1)
         {
             ShowStore("You can't afford that yet");
             return;
@@ -1290,7 +1383,7 @@ public sealed class GameWindow : Form
             ShowStore("You can't carry any more right now");
             return;
         }
-        var deal = NewDeal(Haggle.Hattie, selling: false, Gear.ProvisionCents);
+        var deal = NewDeal(Haggle.Hattie, selling: false, Weather.Price(c, Gear.ProvisionCents));
         ShowDeal(deal, "Hattie Mercer reaches for the bread and bacon.", "the bread and bacon", false,
             CompleteProvisionPurchase, () => ShowStore("You leave it on the counter for now"));
     }
@@ -1590,6 +1683,7 @@ public sealed class GameWindow : Form
     private void Go(IScreen screen)
     {
         _screen = screen;
+        _audio.WeatherSound = _inWorld && _character != null ? Weather.Sound(_character) : null;
         FocusForScreen();
         _screen.Enter();
     }

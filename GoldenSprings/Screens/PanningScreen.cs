@@ -109,6 +109,12 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
 
     private void StartPanning()
     {
+        if (Rules.SpotClosed(_character, _spots[_spotIndex]))
+        {
+            _lastText = "The snowmelt has the gravel bar under water today. Choose another spot.";
+            _speech.Speak(_lastText);
+            return;
+        }
         _spot = _spots[_spotIndex];
         _pansLeft = _character.SessionPansLeft > 0 ? _character.SessionPansLeft : Rules.PansPerSession(_character);
         _total = _finds = _events = 0;

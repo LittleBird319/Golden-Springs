@@ -1,5 +1,13 @@
 WHAT'S NEW
 
+VERSION 0.29.0
+Meet Corbin Pratt, a quick partner who may skim your gold. Count it again, or pay Mabel, before you accuse him. He has his own voice. A setting turns skimming off.
+Mabel speaks when she counts for you, and Dusty when you return his pan.
+You wake up inside, where you slept.
+There are seasons and weather now. D tells you the sky, and each morning warns you about tomorrow. A setting makes weather true to life, gentle or off. If ambient messages are on, the town talks about the weather too.
+Build a stick or stone chimney on your cabin, light a fire for cold nights, and put it out when you like.
+A stick chimney can catch fire. Throw water on it, or push it over.
+
 VERSION 0.28.0
 Ezra, Hattie and Tom now haggle in their own voices. Your screen reader reads the price.
 Toby, Silas and Mabel have their own voices too, and thank you when you share or buy them a meal.

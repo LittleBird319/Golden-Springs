@@ -37,3 +37,6 @@
 - log-stack.wav: three knocks made from Kenney "RPG Audio" chop, CC0, kenney.nl, lowered and layered.
 - tree-fall.wav: "R22-44-Tree Falls and Hits Ground" by craigsmith on Freesound (https://freesound.org/s/486263/), Creative Commons 0. Trimmed and levelled.
 - cheer-female.wav and timber-female.wav: Eleven Labs speech, library voice "Clover". cheer-male.wav and timber-male.wav: library voice "Harry - Fierce Warrior". sigh-female.wav and sigh-male.wav ("Aw, shoot") use the same two voices. Trimmed and levelled. Generated on a paid Eleven Labs plan, which includes a commercial licence.
+- rain.mp3: "Rain and thunder in a tent" (S0820) by Joseph Sardin, BigSoundBank.com, CC0. Trimmed, looped and levelled.
+- corbin-*.mp3: Corbin Pratt's lines, made with Eleven Labs speech using the library voice "Cyrien - The Charming and Flirty Rogue".
+- step-snow-1.wav and step-snow-2.wav: Kenney "Impact Sounds" (footstep_snow_000 and 001), CC0, kenney.nl

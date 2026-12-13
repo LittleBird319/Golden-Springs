@@ -105,8 +105,78 @@ public static class Ambient
         },
     };
 
-    /// <summary>Picks one message for the place and time of day. It avoids anything said in the last several picks.</summary>
-    public static string Pick(string place, int dayPart, Random rng, Queue<string> recent)
+    // What people and critters do about the weather, out of doors.
+    private static string[] SkyLines(Weather.Kind sky) => sky switch
+    {
+        Weather.Kind.Rain => new[]
+        {
+            "A digger splashes past with a grain sack over his head, grumbling that even his beans are wet.",
+            "Widow Bell calls from her doorway for someone to wipe those muddy boots.",
+            "Rain drums on the store roof and pours off the eaves in a silver sheet.",
+            "A wagon sits stuck to its hubs in the mud while its driver tells the mule exactly what he thinks.",
+        },
+        Weather.Kind.Storm => new[]
+        {
+            "Thunder cracks over the ridge, and every dog in town has something to say about it.",
+            "A hat goes tumbling down the road, with its owner running after it.",
+            "Someone shouts to tie down that tent before it leaves for Oregon.",
+        },
+        Weather.Kind.Windy => new[]
+        {
+            "The wind snatches a shirt off a wash line and carries it up the road.",
+            "A man holds his hat on with both hands and leans into the wind.",
+            "Canvas snaps and cracks all along the row of tents.",
+        },
+        Weather.Kind.Cold => new[]
+        {
+            "Two diggers stamp their feet by a fire and argue over who stole the warm spot.",
+            "Your breath clouds in front of you. Somebody nearby says it's cold enough to freeze the coffee.",
+            "A woman hurries by wrapped in a quilt, muttering about kindling.",
+        },
+        Weather.Kind.Hot => new[]
+        {
+            "A dog lies flat under a wagon, panting, and will not be moved.",
+            "A digger pours a whole bucket of creek water over his own head and sighs.",
+            "Someone says it's hot enough to fry bacon on a shovel, and someone else wishes they had bacon.",
+        },
+        Weather.Kind.Snow => new[]
+        {
+            "Children shriek and try to catch snowflakes on their tongues.",
+            "The snow hushes the road, until a mule complains about it.",
+            "An old hand says he has seen worse snow, and nobody believes him.",
+            "Somebody is splitting kindling in a hurry, and the chips fly dark against the snow.",
+        },
+        Weather.Kind.Melt => new[]
+        {
+            "The creek roars with snowmelt, carrying a whole branch past.",
+            "A man stands on the bank shaking his head at where his favorite rock used to be.",
+            "Someone says high water today means fresh gold tomorrow.",
+        },
+        _ => Array.Empty<string>(),
+    };
+
+    private static readonly string[] WetStoreLines =
+    {
+        "Rain patters on the roof, and Hattie sets a pot under the drip.",
+        "A customer shakes off his hat by the stove, and Hattie gives him a look.",
+    };
+
+    /// <summary>False for a line that would be wrong under this sky or at this time of year.</summary>
+    private static bool Fits(string line, Weather.Kind sky, Weather.Season season)
+    {
+        bool fair = sky is Weather.Kind.Clear or Weather.Kind.Hot;
+        bool sunny = line.Contains("sun", StringComparison.OrdinalIgnoreCase) && !line.Contains("sunbathes") ||
+                     line.Contains("Long shadows") || line.Contains("light turns gold");
+        if (sunny && !fair) return false;
+        if ((line.Contains("sun beats down") || line.Contains("shade is the most")) && season != Weather.Season.Summer) return false;
+        if (line.Contains("Frost") && season is not (Weather.Season.Fall or Weather.Season.Winter)) return false;
+        bool warmCritter = new[] { "dragonfly", "frog", "gnats", "swallow", "water bug", "lizard", "flies" }.Any(line.Contains);
+        return !(warmCritter && (season == Weather.Season.Winter || sky is Weather.Kind.Rain or Weather.Kind.Storm or Weather.Kind.Snow or Weather.Kind.Cold));
+    }
+
+    /// <summary>Picks one message for the place, time of day and weather. It avoids anything said in the last several picks.</summary>
+    public static string Pick(string place, int dayPart, Random rng, Queue<string> recent,
+        Weather.Kind sky = Weather.Kind.Clear, Weather.Season season = Weather.Season.Spring)
     {
         var pool = new List<string>(place switch
         {
@@ -117,6 +187,13 @@ public static class Ambient
             _ => TownLines,
         });
         if (place is Town or Creek) pool.AddRange(ByDayPart[Math.Clamp(dayPart, 0, ByDayPart.Length - 1)]);
+        pool.RemoveAll(m => !Fits(m, sky, season));
+        // Weather talk is added twice, so it comes up often on a day worth talking about.
+        var talk = place is Town or Creek ? SkyLines(sky)
+            : place == Store && Weather.Wet(sky) && sky != Weather.Kind.Melt ? WetStoreLines
+            : Array.Empty<string>();
+        pool.AddRange(talk);
+        pool.AddRange(talk);
         var fresh = pool.Where(m => !recent.Contains(m)).ToList();
         if (fresh.Count == 0) fresh = pool;
         var pick = fresh[rng.Next(fresh.Count)];

@@ -184,7 +184,7 @@ public static class Rules
     public static void TireSwing(Character c)
     {
         Work(c, 1, 2);
-        c.Fatigue = Math.Min(100, c.Fatigue + 2 * FatiguePerPan(c));
+        c.Fatigue = Math.Min(100, c.Fatigue + 2 * FatiguePerPan(c) + Weather.ExtraFatigue(c));
         AddEffort(c, 0, 3);
         AddEffort(c, 1, 2);
     }
@@ -312,7 +312,7 @@ public static class Rules
     public static void Tire(Character c, bool shovel = true)
     {
         Work(c, 0, 1);
-        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c) + (shovel && ShovelOn(c) ? ShovelFatigue : 0));
+        c.Fatigue = Math.Min(100, c.Fatigue + FatiguePerPan(c) + (shovel && ShovelOn(c) ? ShovelFatigue : 0) + Weather.ExtraFatigue(c));
         AddEffort(c, 0, 1);
         AddEffort(c, 1, 1);
     }
@@ -355,6 +355,7 @@ public static class Rules
         int percent = place == "bed" ? BedEffortPercent : place == "bunk" ? BunkEffortPercent : flooded ? FloodEffortPercent : 100;
         for (int i = 0; i < Stats.Count; i++)
             c.StatEffort[i] = Math.Max(0, c.StatEffort[i] + c.DayEffort[i] * (percent - 100) / 100);
+        bool cold = Weather.Harsh && Weather.ColdNight(c), fire = Hearth.Burning(c);
         c.SleepPlace = "";
         c.Day++;
         c.Fatigue = 0;
@@ -365,8 +366,19 @@ public static class Rules
         c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
         var parts = new List<string> { $"It is 6 o'clock in the morning on day {c.Day}." };
         if (place == "bed") parts.Add("You slept well in a real bed.");
-        if (place == "bunk") parts.Add("You slept well in your own cabin, so your body kept a quarter more from yesterday's work than it would have by the creek.");
+        if (place == "bunk") parts.Add((cold && !fire ? "You slept in your own cabin" : "You slept well in your own cabin") + ", so your body kept a quarter more from yesterday's work than it would have by the creek.");
         if (flooded) parts.Add("In the night the creek rose and soaked your blankets. You are cold and rested badly, and your body learned less from yesterday.");
+        if (cold && place == "bunk" && fire) parts.Add("Your fire kept the cabin warm through a cold night.");
+        else if (cold && place != "bed")
+        {
+            c.Fatigue = 15;
+            parts.Add(place == "bunk" ? "But the night was cold, and with no fire you wake a little tired."
+                : "The night was cold, out in the open. You wake stiff and a little tired.");
+        }
+        if (Weather.SeasonNews(c) is { Length: > 0 } season) parts.Add(season);
+        parts.Add(Weather.Describe(c));
+        if (AfterRainPercent(c) > 0) parts.Add("Yesterday's high water has washed fresh gold down the creek.");
+        if (Weather.Warning(c) is { Length: > 0 } warning) parts.Add(warning);
         for (int i = 0; i < Stats.Count; i++)
         {
             int gained = 0;
@@ -394,7 +406,18 @@ public static class Rules
 
     /// <summary>Chance, in percent, that a pan holds gold today. The creek shifts its gold overnight, so each spot is richer some days than others.</summary>
     public static int FindChance(Character c, Spot spot) =>
-        Math.Clamp(UsualChance(c, spot) * DayRichnessPercent(c, spot) / 100, 5, 90);
+        Math.Clamp(UsualChance(c, spot) * DayRichnessPercent(c, spot) / 100 + AfterRainPercent(c) + LowWaterPercent(c, spot), 5, 90);
+
+    /// <summary>A hot spell drops the creek and bares more of the gravel bar.</summary>
+    public static int LowWaterPercent(Character c, Spot spot) => spot.Name == GravelBar && Weather.Today(c) == Weather.Kind.Hot ? 10 : 0;
+
+    public const string GravelBar = "Rocky gravel bar";
+
+    /// <summary>High snowmelt water covers the gravel bar for the day.</summary>
+    public static bool SpotClosed(Character c, Spot spot) => Weather.Harsh && spot.Name == GravelBar && Weather.Today(c) == Weather.Kind.Melt;
+
+    /// <summary>Rain washes fresh gold down the creek for the next day.</summary>
+    public static int AfterRainPercent(Character c) => c.Day > 1 && Weather.Wet(Weather.On(c, c.Day - 1)) ? 10 : 0;
 
     /// <summary>
     /// How rich a spot is today, from 50 to 150 percent of usual, most often near 100. It is worked out from the day and the spot,
@@ -578,7 +601,7 @@ public static class Rules
 
     /// <summary>The D key: the calendar date and time of day.</summary>
     public static string DateAndTime(Character c) =>
-        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {TimeOfDay(c)}. Day {c.Day} in Golden Springs.";
+        $"{StartDate.AddDays(c.Day - 1).ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)}, {TimeOfDay(c)}. Day {c.Day} in Golden Springs. {Weather.Describe(c)}";
 
     /// <summary>Morning, midday or afternoon, and "night" from the moment night falls until she wakes (the day count only rolls over at waking).</summary>
     public static string TimeOfDay(Character c) => c.SleepPending ? "night" : SpokenTime(MinuteOfDay(c));
@@ -647,7 +670,7 @@ public static class Rules
         if (hungrier)
         {
             c.Hunger = Math.Min(100, c.Hunger + HungerPerDayPart + (Family.Heavy(c) ? Family.LateHunger : 0));
-            c.Thirst = Math.Min(100, c.Thirst + ThirstPerDayPart);
+            c.Thirst = Math.Min(100, c.Thirst + ThirstPerDayPart + Weather.ExtraThirst(c));
         }
         c.DayPart = Math.Min(DayParts.Length - 1, now / part);
         int before = MinuteAt(was), after = MinuteAt(now);
