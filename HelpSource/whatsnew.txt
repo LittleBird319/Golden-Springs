@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.27.3
+Pressing Enter on a name in your workers list now tells you how to hire.
+
 VERSION 0.27.2
 You now hear coins change hands when you buy or sell something.
 

@@ -46,6 +46,18 @@ public static class Workers
         return $"{w.Name}. {w.About} Wage {Opening.OpeningContent.SpokenMoney(w.WageCents)} a day. {worked}{today} {LoyaltyWords(c, w)}";
     }
 
+    /// <summary>How to hire, said from the workers list, which only tells about them.</summary>
+    public static string HowToHire(Character c, Worker w)
+    {
+        if (Hired(c) is { } today)
+            return today.Id == w.Id ? "Already paid for today." : $"{today.Name} is working with you today. You can hire again tomorrow.";
+        if (!HasRocker(c))
+            return Rules.PanningLevel(c) < RockerLevel
+                ? $"To hire, you need a rocker box. Hattie Mercer's general store sells one once you reach panning level {RockerLevel}."
+                : "To hire, first buy a rocker box at Hattie Mercer's general store.";
+        return "To hire, go into the creek, choose Hire a partner for the day, and pick a name.";
+    }
+
     public static string Hire(Character c, Worker w)
     {
         if (Hired(c) is { } already) return $"{already.Name} is already working with you today.";

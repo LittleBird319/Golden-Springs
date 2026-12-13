@@ -31,7 +31,7 @@ public sealed class WorkersScreen : IScreen, IReadableScreen, ILetterList
     public bool HandleKey(Keys key, Keys modifiers)
     {
         if (key == Keys.L) { _speech.Speak(Workers.LoyaltyWords(_c, Workers.All[_index])); return true; }
-        if (key == Keys.Enter) { _speech.Speak(Workers.Describe(_c, Workers.All[_index])); return true; }
+        if (key == Keys.Enter) { _speech.Speak($"{Workers.Describe(_c, Workers.All[_index])} {Workers.HowToHire(_c, Workers.All[_index])}"); return true; }
         if (key == Keys.Escape) { _onBack(); return true; }
         var moved = ListNavigator.Move(key, modifiers, Workers.All.Select(w => w.Name).ToList(), _index);
         if (moved == null) return false;
