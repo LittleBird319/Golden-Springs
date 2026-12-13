@@ -7,6 +7,7 @@ public static class Hearth
 {
     public const string Stick = "stick", Stone = "stone";
     public const int StickLogs = 8, StoneLogs = 2, StoneLoads = 6;
+    private const int TooTired = 90;
     private const int SecondsPerHour = Rules.SecondsPerDay / 16;
 
     public static bool Burning(Character c) => c.HasCabin && c.FireDay == c.Day;
@@ -14,6 +15,7 @@ public static class Hearth
     /// <summary>One hauled load of fieldstone from the rock face to her cabin.</summary>
     public static string HaulStone(Character c)
     {
+        if (c.Fatigue >= TooTired) return "You are too worn out to haul stone. Rest first.";
         c.StoneStacked++;
         c.Fatigue = Math.Min(100, c.Fatigue + 10);
         Rules.AddEffort(c, 0, 2);
@@ -30,6 +32,7 @@ public static class Hearth
         if (c.CabinLogs < logs) return $"That takes {Say.Count(logs, "log")} from your stack, and you have {c.CabinLogs} stacked.";
         if (kind == Stone && c.StoneStacked < StoneLoads)
             return $"A stone chimney takes {StoneLoads} loads of stone from the rock face, and you have {c.StoneStacked}.";
+        if (c.Fatigue >= TooTired) return "You are too worn out to build a chimney. Rest first.";
         c.CabinLogs -= logs;
         if (kind == Stone) c.StoneStacked -= StoneLoads;
         c.Chimney = kind;

@@ -366,13 +366,13 @@ public static class Rules
         c.Hunger = Math.Min(100, c.Hunger + HungerPerNight);
         var parts = new List<string> { $"It is 6 o'clock in the morning on day {c.Day}." };
         if (place == "bed") parts.Add("You slept well in a real bed.");
-        if (place == "bunk") parts.Add("You slept well in your own cabin, so your body kept a quarter more from yesterday's work than it would have by the creek.");
+        if (place == "bunk") parts.Add((cold && !fire ? "You slept in your own cabin" : "You slept well in your own cabin") + ", so your body kept a quarter more from yesterday's work than it would have by the creek.");
         if (flooded) parts.Add("In the night the creek rose and soaked your blankets. You are cold and rested badly, and your body learned less from yesterday.");
         if (cold && place == "bunk" && fire) parts.Add("Your fire kept the cabin warm through a cold night.");
         else if (cold && place != "bed")
         {
             c.Fatigue = 15;
-            parts.Add(place == "bunk" ? "The night was cold, and with no fire you slept badly. You wake a little tired."
+            parts.Add(place == "bunk" ? "But the night was cold, and with no fire you wake a little tired."
                 : "The night was cold, out in the open. You wake stiff and a little tired.");
         }
         parts.Add(Weather.Describe(c));
