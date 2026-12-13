@@ -62,6 +62,21 @@ public static class Rules
             : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}";
     }
 
+    public static string GatherRockText(Character c) =>
+        $"Gather the gold you left at the rock face, {SpokenGold(c.LeftInRock)}";
+
+    /// <summary>The same as Gather, for gold left at the rock face.</summary>
+    public static string GatherRock(Character c)
+    {
+        int take = Math.Min(c.LeftInRock, PokeRoom(c));
+        if (take <= 0) return "Your poke is full. Sell some gold first.";
+        AddGreedy(c, take);
+        c.LeftInRock -= take;
+        return c.LeftInRock > 0
+            ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInRock)} still waits at the rock face. {PokeText(c)}"
+            : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}";
+    }
+
     /// <summary>
     /// How much she can carry, in pounds. Army guidance is about 30 percent of body weight for a long day on foot, which is
     /// about 40 pounds for an average woman, so an average Strength of 5 gives 40 and each point adds 2.

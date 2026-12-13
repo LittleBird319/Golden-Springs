@@ -92,6 +92,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         int grains = Rules.SwingGrains(_character, _rng);
         int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(_character)));
         _total += kept;
+        _character.LeftInRock = Math.Min(Rules.MaxLeftInCreek, _character.LeftInRock + (grains - kept));
         var find = new Rules.Haul();
         find.Add(kept);
         find.ApplyTo(_character);
