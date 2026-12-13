@@ -49,15 +49,16 @@ public static class Skimming
 
     public static string AskMabel(Character c)
     {
-        if (c.MoneyCents < MabelCountCents) return "You can't pay Mabel to count it just now.";
-        c.MoneyCents -= MabelCountCents;
+        int fee = News.Cost(c, MabelCountCents);
+        if (c.MoneyCents < fee) return "You can't pay Mabel to count it just now.";
+        c.MoneyCents -= fee;
         c.SkimCounted = true;
         c.SkimProof = c.Skimmed > 0;
         var mabel = Workers.All.First(w => w.Id == "mabel");
         var found = c.Skimmed > 0
             ? $"{mabel.Says(MabelShort)} She finds it short by {Rules.SpokenGold(c.Skimmed)}. Now you have proof."
             : mabel.Says(MabelFair);
-        return $"You pay Mabel Ames {MabelCountCents} cents. {mabel.Says(MabelCounts)} {found}";
+        return $"You pay Mabel Ames {fee} cents. {mabel.Says(MabelCounts)} {found}";
     }
 
     public static string Accuse(Character c)

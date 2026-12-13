@@ -6,14 +6,16 @@ namespace GoldenSprings.World;
 /// <summary>Becky's goals, one at a time. G reads the current one.</summary>
 public static class Goals
 {
-    private sealed record Goal(string Text, Func<Character, bool> Done);
+    private sealed record Goal(string Text, Func<Character, bool> Done, string Did);
 
     private static readonly Goal[] Steps =
     {
-        new("Earn your first dollar by selling gold at the assayer's office.", c => c.EarnedCents >= 100),
-        new("Buy a tin gold pan of your own at Hattie Mercer's general store.", c => Storage.Owns(c, Gear.TinPan)),
-        new($"Save {OpeningContent.SpokenMoney(Gear.ClaimCents)} and stake a claim with Ezra Penny at the assayer's office.", c => Gear.Has(c, Gear.Claim)),
-        new("Work your claim until you have earned fifty dollars from gold.", c => c.EarnedCents >= 5000),
+        new("Earn your first dollar by selling gold at the assayer's office.", c => c.EarnedCents >= 100, "Earned your first dollar."),
+        new("Buy a tin gold pan of your own at Hattie Mercer's general store.", c => Storage.Owns(c, Gear.TinPan), "Bought a pan of your own."),
+        new($"Save {OpeningContent.SpokenMoney(Gear.ClaimCents)} and stake a claim with Ezra Penny at the assayer's office.", c => Gear.Has(c, Gear.Claim), "Staked your claim."),
+        new($"Reach panning level {Homestead.CabinLevel} and raise a cabin of your own on your site.", c => c.HasCabin, "Raised your cabin."),
+        new("Build a bed in your cabin.", c => c.HasBunk, "Built a bed."),
+        new("Work your claim until you have earned fifty dollars from gold.", c => c.EarnedCents >= 5000, "Earned fifty dollars from gold."),
     };
 
     public static string Current(Character c)
@@ -24,9 +26,21 @@ public static class Goals
             : $"Your goal: {Steps[c.GoalStage].Text}";
     }
 
+    /// <summary>Shift+G: every goal already finished, whatever order it was done in.</summary>
+    public static string Finished(Character c)
+    {
+        var did = Steps.Where(s => s.Done(c)).Select(s => s.Did).ToList();
+        return did.Count == 0
+            ? "You haven't finished any goals yet."
+            : $"You have finished {Say.Count(did.Count, "goal")}. {string.Join(" ", did)}";
+    }
+
     /// <summary>Moves on past any finished goals. Returns what to say, or an empty string if nothing changed.</summary>
     public static string Advance(Character c)
     {
+        // A goal added in an update may sit before where an older save had got to, so go back for it.
+        int first = Array.FindIndex(Steps, s => !s.Done(c));
+        if (first >= 0 && first < c.GoalStage) c.GoalStage = first;
         var done = new List<string>();
         while (c.GoalStage < Steps.Length && Steps[c.GoalStage].Done(c))
         {

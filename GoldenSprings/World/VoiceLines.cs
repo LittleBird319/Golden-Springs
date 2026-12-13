@@ -14,6 +14,9 @@ public static class VoiceLines
     public const string TomLogs = "Good timber. Sound all the way through. I'll give you a fair price, and I'll count it twice.";
 
     public const string HenIntro = "Oh, mercy! A new face! Sit yourself down, honey. I'm Henrietta Pike, but everybody calls me Hen.";
+    public const string TravelerNews = "Have you heard? All San Francisco has gone mad for gold. Men are leaving their shops and ships to come up here. If you need anything, buy it now.";
+    public const string HenGold = "Honey, sit down. That traveler wasn't fibbing. They say half of San Francisco is on its way, and flour and shovels are getting scarce. Don't you tell Hattie I said so.";
+    public const string HattieGold = "Sugar, I won't fool you. Every wagon that comes up charges me more than the last, with all these gold hunters buying. My prices have to go up.";
     public const string HenBack = "Well, look what the creek washed up! Come in, come in.";
     public const string HenMeal = "Eat it while it's hot. And while you chew, I'll talk.";
     public const string HenBroke = "Oh, mercy, your pockets are as empty as a Monday church. Come back when they jingle.";
@@ -46,6 +49,9 @@ public static class VoiceLines
         (TomLogs, "tom-logs"),
         ("Measure twice, and then once more for luck.", "tom-luck"),
         ("Dusty tells you I'm slow, does he? That man talks more than he digs.", "tom-dusty"),
+        (TravelerNews, "traveler-news"),
+        (HenGold, "hen-gold"),
+        (HattieGold, "hattie-gold"),
         (HenIntro, "hen-intro"),
         (HenBack, "hen-back"),
         (HenMeal, "hen-meal"),

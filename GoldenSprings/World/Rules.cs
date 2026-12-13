@@ -685,7 +685,7 @@ public static class Rules
         if (Reached(NoonMinute)) notes.Add("It is noon.");
         if (Reached(BedWarningMinute))
             notes.Add("It is 5 o'clock in the evening. You will need a bed by 10 tonight, or you will sleep rough by the creek." +
-                      (c.HasBunk ? " Your own bed is at your cabin." : c.Knows(Place.BoardingHouse) ? $" A bed at Widow Bell's boarding house costs {BedCents} cents." : ""));
+                      (c.HasBunk ? " Your own bed is at your cabin." : c.Knows(Place.BoardingHouse) ? $" A bed at Widow Bell's boarding house costs {News.Cost(c, BedCents)} cents." : ""));
         if (Reached(NightfallMinute)) notes.Add("Night falls.");
         if (Reached(DrowsyMinute)) notes.Add("It is 9 o'clock at night. You can hardly keep your eyes open.");
         if (hungrier && Needs(c) is { Length: > 0 } needs) notes.Add(needs);
