@@ -9,3 +9,4 @@
 
 ## Sewing
 - A skill for baby clothes and diapers, and income: mending for miners, sewing for Hattie.
+- Sewing gets the same 25 percent boost and auto option as panning, mining and woodcutting.

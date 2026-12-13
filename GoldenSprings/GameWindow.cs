@@ -866,7 +866,7 @@ public sealed class GameWindow : Form
             var said = act();
             bool did = before != (c.BabyFedAt, c.BabyChangedAt, c.BabyBathDay, c.DirtyDiapers, c.HasCradle) || scene == "baby-rock";
             var goal = Goals.Advance(c);
-            if (did) _speech.LeadWith(sounds);
+            if (did && sounds.Length > 0) _speech.LeadWith(sounds);
             if (goal.Length > 0) { _speech.AlsoLeadWith("goal-chime"); said = $"{said.TrimEnd('.')}. {goal}"; }
             SaveStore.Save(c);
             if (c.SleepPending) { _scene = null; ShowGameMenu(said); return; }
@@ -984,7 +984,9 @@ public sealed class GameWindow : Form
             items.Add(($"Build a cradle, {Say.Count(Baby.CradleLogs, "log")}", () =>
             {
                 if (Baby.CradleBlocker(c) == "") _speech.LeadWith("axe-hit");
-                Do(Baby.BuildCradle(c));
+                var said = Baby.BuildCradle(c);
+                if (c.SleepPending) { SaveStore.Save(c); ShowGameMenu(said); }
+                else Do(said);
             }));
         if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () =>
         {
