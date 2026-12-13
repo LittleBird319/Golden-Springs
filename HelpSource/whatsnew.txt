@@ -1,5 +1,9 @@
 WHAT'S NEW
 
+VERSION 0.28.0
+Ezra, Hattie and Tom now haggle in their own voices. Your screen reader reads the price.
+Toby, Silas and Mabel have their own voices too, and thank you when you share or buy them a meal.
+
 VERSION 0.27.3
 Pressing Enter on a name in your workers list now tells you how to hire.
 Buy your partner a meal at the boarding house or the Golden Goose.

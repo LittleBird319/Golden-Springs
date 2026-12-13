@@ -72,7 +72,29 @@ public static class VoiceLines
         ("If you can't make it to my table, Hattie sells bread and bacon at the store. Not so good as mine, mind. But it keeps.", "bell-bread"),
         ("Plates are hot and the bench is hard. Pay first, eat after.", "bell-grumble-1"),
         ("Mind the stove. And mind your manners.", "bell-grumble-2"),
+        (Haggle.Ezra.Wins[0], "ezra-haggle-win-1"),
+        (Haggle.Ezra.Wins[1], "ezra-haggle-win-2"),
+        (Haggle.Ezra.Wins[2], "ezra-haggle-win-3"),
+        (Haggle.Ezra.Losses[0], "ezra-haggle-no-1"),
+        (Haggle.Ezra.Losses[1], "ezra-haggle-no-2"),
+        (Haggle.Ezra.Done, "ezra-haggle-done"),
+        (Haggle.Hattie.Wins[0], "hattie-haggle-win-1"),
+        (Haggle.Hattie.Wins[1], "hattie-haggle-win-2"),
+        (Haggle.Hattie.Wins[2], "hattie-haggle-win-3"),
+        (Haggle.Hattie.Losses[0], "hattie-haggle-no-1"),
+        (Haggle.Hattie.Losses[1], "hattie-haggle-no-2"),
+        (Haggle.Hattie.Done, "hattie-haggle-done"),
+        (Haggle.Tom.Wins[0], "tom-haggle-win-1"),
+        (Haggle.Tom.Wins[1], "tom-haggle-win-2"),
+        (Haggle.Tom.Wins[2], "tom-haggle-win-3"),
+        (Haggle.Tom.Losses[0], "tom-haggle-no-1"),
+        (Haggle.Tom.Losses[1], "tom-haggle-no-2"),
+        (Haggle.Tom.Done, "tom-haggle-done"),
     };
+
+    /// <summary>True if the sound is someone speaking, so two of them must never play on top of each other.</summary>
+    public static bool IsVoice(string file) =>
+        All.Any(l => l.File == file) || Workers.All.Any(w => w.Lines.Any(l => l.File == file));
 
     /// <summary>The sound file for a recorded line, or null if there is none.</summary>
     public static string? FileFor(string line) => All.FirstOrDefault(l => l.Text == line).File;

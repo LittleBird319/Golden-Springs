@@ -659,15 +659,16 @@ public sealed class GameWindow : Form
             if (partner == null) items.Add(("Hire a partner for the day", ShowHire));
             else
             {
-                items.Add(($"Talk with {partner.Name}", () => { var said = Workers.TalkWith(c, partner); if (Workers.IsTopNews(said)) _speech.LeadWith("goal-chime"); SaveStore.Save(c); ShowCreek(said); }));
+                items.Add(($"Talk with {partner.Name}", () => { var said = Workers.TalkWith(c, partner); var rest = VoiceWorkers(said); if (Workers.IsTopNews(said)) _speech.AlsoLeadWith("goal-chime"); SaveStore.Save(c); ShowCreek(rest); }));
                 if (c.CanShare) items.Add(($"Give {partner.Name} a dime for the good cleanup", () =>
                 {
                     int before = c.MoneyCents;
                     var said = Workers.Share(c, partner);
                     if (c.MoneyCents < before) _speech.LeadWith("coins");
+                    var rest = VoiceWorkers(said);
                     if (Workers.IsTopNews(said)) _speech.AlsoLeadWith("goal-chime");
                     SaveStore.Save(c);
-                    ShowCreek(said);
+                    ShowCreek(rest);
                 }));
             }
         }
@@ -692,9 +693,10 @@ public sealed class GameWindow : Form
                 int before = c.MoneyCents;
                 var said = Workers.Hire(c, picked);
                 if (c.MoneyCents < before) _speech.LeadWith("coins");
+                var rest = VoiceWorkers(said);
                 if (Workers.IsTopNews(said)) _speech.AlsoLeadWith("goal-chime");
                 SaveStore.Save(c);
-                ShowCreek(said);
+                ShowCreek(rest);
             }));
         }
         items.Add(("Back to the creek", () => ShowCreek("At the creek")));
@@ -710,7 +712,7 @@ public sealed class GameWindow : Form
             Stay("Your poke is full. Sell your gold first");
             return;
         }
-        Go(new RockerScreen(_speech, c, _settings.AutoShare, summary =>
+        Go(new RockerScreen(_speech, c, _settings.AutoShare, CanVoice, summary =>
         {
             SaveStore.Save(c);
             if (c.SleepPending) StartSleep(summary);
@@ -766,9 +768,10 @@ public sealed class GameWindow : Form
             int before = c.MoneyCents;
             var said = Workers.Feed(c, goose);
             if (c.MoneyCents < before) _speech.LeadWith("coins");
+            var rest = VoiceWorkers(said);
             if (Workers.IsTopNews(said)) _speech.AlsoLeadWith("goal-chime");
             SaveStore.Save(c);
-            show(said);
+            show(rest);
         });
     }
 
@@ -1089,9 +1092,30 @@ public sealed class GameWindow : Form
     private string PlayVoice(string text)
     {
         var (file, rest) = VoiceLines.Split(text);
-        if (file == null || !_settings.CharacterVoices || !_audio.EffectsOn || !_audio.Exists(file)) return text;
+        if (file == null || !CanVoice(file)) return text;
         _speech.Note(text);
         _speech.AlsoLeadWith(file);
+        return rest;
+    }
+
+    private bool CanVoice(string file) => _settings.CharacterVoices && _audio.EffectsOn && _audio.Exists(file);
+
+    /// <summary>
+    /// Plays a partner's lines in their own voice and leaves the rest for the screen reader. With voices off or missing,
+    /// the text comes back whole, so the reader says who spoke and what they said.
+    /// </summary>
+    private string VoiceWorkers(string said)
+    {
+        var rest = said;
+        foreach (var w in Workers.All)
+            foreach (var (line, file) in w.Lines)
+            {
+                var quoted = w.Says(line);
+                if (!rest.Contains(quoted) || !CanVoice(file)) continue;
+                _speech.AlsoLeadWith(file);
+                rest = rest.Replace(quoted, "").Replace("  ", " ").Trim();
+            }
+        if (rest != said) _speech.Note(said);
         return rest;
     }
 
@@ -1209,12 +1233,28 @@ public sealed class GameWindow : Form
             {
                 var said = deal.Try(c);
                 _haggleFailures[deal.Who.Name] = deal.Failures;
-                ShowDeal(deal, said, what, selling, onAccept, onLeave);
+                ShowDeal(deal, HagglingReply(deal.Who.Name, said), what, selling, onAccept, onLeave);
             }));
         }
         items.Add(("Walk away", onLeave));
         string offer = selling ? $"{deal.Who.Name} offers {price}" : $"{deal.Who.Name} asks {price}";
-        Go(new MenuScreen(_speech, $"{intro} {offer}", items, onLeave, instantLetters: false));
+        Go(new MenuScreen(_speech, $"{intro} {offer}".Trim(), items, onLeave, instantLetters: false));
+    }
+
+    /// <summary>
+    /// Plays the merchant's answer in their own voice, leaving only the price for the screen reader. Without the
+    /// recordings, the reader says who is speaking and what they said. A last refusal is two lines, one after the other.
+    /// </summary>
+    private string HagglingReply(string who, string said)
+    {
+        var rest = said;
+        while (rest.Length > 0)
+        {
+            var next = PlayVoice(rest);
+            if (next == rest) return $"{who} says, \"{rest}\"";
+            rest = next;
+        }
+        return rest;
     }
 
     private void CompletePurchase(Gear.Item item, int cents)

@@ -25,7 +25,8 @@
 - tom-intro, tom-axe, tom-finger, tom-logs, tom-luck and tom-dusty (.mp3): Tom Ashby's lines, made with Eleven Labs speech using the library voice "Elijah Boone - Storytellin' Cowboy". Generated on a paid Eleven Labs plan, which includes a commercial licence.
 
 - dusty-*.mp3: Dusty's lines, made with Eleven Labs speech using the voice "Dusty Gray", designed for this game (see docs/DUSTY-LINES.md).
-- hattie-*.mp3, ezra-*.mp3 and bell-*.mp3: Hattie Mercer's, Ezra Penny's and Widow Bell's lines, made with Eleven Labs speech using the library voices "Kai - Warm Southern Woman", "Professor Nathaniel Mandrake" and "Blue - Commander with Grit".
+- hattie-*.mp3, ezra-*.mp3 and bell-*.mp3: Hattie Mercer's, Ezra Penny's and Widow Bell's lines, made with Eleven Labs speech using the library voices "Kai - Warm Southern Woman", "Professor Nathaniel Mandrake" and "Blue - Commander with Grit". Their haggling lines (and Tom Ashby's, tom-haggle-*) use the same voices as their other lines.
+- toby-*, silas-* and mabel-*.mp3: the partners' lines, made with Eleven Labs speech using the library voices "Hayden" (Toby), "Mister Gruff - Miserable old neighbor" (Silas) and "Allison - Cowgirl with a Southern Accent" (Mabel).
 - hen-*.mp3: Hen Pike's lines, made with Eleven Labs speech using the library voice "CiCi - Sweet, Loving and Accepting" (see docs/HEN-LINES.md). Generated on a paid Eleven Labs plan, which includes a commercial licence.
 - sawmill.mp3: "Sawmill #1" (S1536), cabin.mp3: "Forest #4" (S2749), boarding-house.mp3: "Restaurant #3" (S3377), goose.mp3: "Atmosphere Bar #2" (S0481, by DavidGreck), assayer.mp3: "Coins #2" (S0194). BigSoundBank.com, CC0; all by Joseph Sardin unless noted. Trimmed, looped and levelled.
 - goose-honk.wav: cut from "Canada Geese Honks" by Kinoton, freesound.org/s/423346, Creative Commons 0.

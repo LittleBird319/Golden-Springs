@@ -167,7 +167,7 @@ public sealed class Announcer : ISpeech
         bool together = _settings.SpeechWithSounds;
         if (together) _speech.Speak(text);
 
-        if (_settings.LayerSounds)
+        if (_settings.LayerSounds && sounds.Count(World.VoiceLines.IsVoice) < 2)
         {
             var longest = TimeSpan.Zero;
             foreach (var sound in sounds)

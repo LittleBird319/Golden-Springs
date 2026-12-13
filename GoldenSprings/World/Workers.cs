@@ -7,16 +7,31 @@ public static class Workers
 {
     /// <param name="ExtraLoads">Loads added to a session, on top of what she can manage alone.</param>
     /// <param name="Yield">How much of the gold is saved, in percent.</param>
-    public sealed record Worker(string Id, string Name, int WageCents, int ExtraLoads, int Yield, string Him, string About, string Greeting, string Talk);
+    public sealed record Worker(string Id, string Name, int WageCents, int ExtraLoads, int Yield, string Him, string About, string Greeting, string Talk,
+        string Thanks, string Meal, string Devoted)
+    {
+        /// <summary>Everything this partner says aloud, in the order two of them can follow each other, with each recording.</summary>
+        public (string Line, string File)[] Lines => new[]
+        {
+            (Greeting, $"{Id}-hire"), (Talk, $"{Id}-talk"), (Thanks, $"{Id}-dime"), (Meal, $"{Id}-meal"), (Devoted, $"{Id}-top"),
+        };
+
+        /// <summary>One of their lines as the game writes it.</summary>
+        public string Says(string line) => $"{Name} says, \"{line}\"";
+    }
 
     public static readonly Worker[] All =
     {
         new("toby", "Toby Finch", 40, 4, 80, "him", "An eager young farmhand. He works cheap and fast, but spills some gold until he learns.",
-            "Reckon I can do that!", "Toby tells you about the farm he left, and asks if you think there is a nugget as big as his fist."),
+            "Reckon I can do that!", "I left a farm back home. Say, do you think there's a nugget out here as big as my fist?",
+            "For me? Thank you kindly!", "Hot food! I could eat the plate, too.", "I'd follow you anywhere. I mean it."),
         new("silas", "Silas Hartwell", 100, 2, 120, "him", "A gruff old placer miner. He is slow and dear, but hardly loses a flake.",
-            "Slow water and patience. That's how it's done.", "Silas grumbles that folks did this better in the old days, and then shows you how to set the box."),
+            "Slow water and patience. That's how it's done.", "Folks did this better in the old days. Here, let me show you how to set that box.",
+            "Hmph. Fair is fair. Obliged.", "Well, it ain't burnt. That'll do.", "Where you go, I go. Don't make a fuss about it."),
         new("mabel", "Mabel Ames", 75, 4, 115, "her", "A widow with a sharp eye at cleanup, honest to the penny. She is at her best running a rocker box.",
-            "Count it twice.", "Mabel tells you she kept her husband's accounts for years, and never lost a cent."),
+            "Count it twice.", "I kept my husband's accounts for years, and never lost a cent.",
+            "That's honest of you. I'll remember it.", "That's kind. It's been a while since anyone bought me supper.",
+            "You've dealt square with me. I'd follow you anywhere."),
     };
 
     public const int ShareCents = 10, RichCleanupGrains = 40, RockerLevel = 5, MaxLoyalty = 12;
@@ -30,7 +45,7 @@ public static class Workers
         var r = Record(c, w.Id);
         if (r.MaxLoyaltyHeard) return "";
         r.MaxLoyaltyHeard = true;
-        return LoyaltyWords(c, w);
+        return $"{LoyaltyWords(c, w)} {w.Says(w.Devoted)}";
     }
 
     /// <summary>True if what is about to be said is the one-time top loyalty news, which gets the goal chime.</summary>
@@ -90,7 +105,7 @@ public static class Workers
         r.DaysWorked++;
         r.Loyalty++; // paid fairly and on time
         var top = r.Loyalty >= MaxLoyalty ? " " + News(c, w) : "";
-        return $"You pay {w.Name} {Opening.OpeningContent.SpokenMoney(w.WageCents)} for the day. {w.Name} says, \"{w.Greeting}\"{top}".TrimEnd();
+        return $"You pay {w.Name} {Opening.OpeningContent.SpokenMoney(w.WageCents)} for the day. {w.Says(w.Greeting)}{top}".TrimEnd();
     }
 
     public static string TalkWith(Character c, Worker w)
@@ -102,7 +117,7 @@ public static class Workers
             r.Loyalty += c.Stats.Values[3] >= 7 ? 2 : 1;
             Rules.AddEffort(c, 3, 1);
         }
-        return $"{w.Talk} {News(c, w)}".TrimEnd();
+        return $"{w.Says(w.Talk)} {News(c, w)}".TrimEnd();
     }
 
     public static string Share(Character c, Worker w)
@@ -112,7 +127,7 @@ public static class Workers
         c.MoneyCents -= ShareCents;
         c.CanShare = false;
         Record(c, w.Id).Loyalty += 2;
-        return $"You give {w.Name} a dime for the good cleanup. {News(c, w)}".TrimEnd();
+        return $"You give {w.Name} a dime for the good cleanup. {w.Says(w.Thanks)} {News(c, w)}".TrimEnd();
     }
 
     public static bool CanFeed(Character c) => Hired(c) is { } w && Record(c, w.Id).FedDay != c.Day;
@@ -127,7 +142,7 @@ public static class Workers
         var r = Record(c, w.Id);
         r.FedDay = c.Day;
         r.Loyalty += goose ? 2 : 1;
-        return $"You buy {w.Name} {(goose ? "a hearty meal" : "a hot meal")} for {Opening.OpeningContent.SpokenMoney(cents)}. {News(c, w)}".TrimEnd();
+        return $"You buy {w.Name} {(goose ? "a hearty meal" : "a hot meal")} for {Opening.OpeningContent.SpokenMoney(cents)}. {w.Says(w.Meal)} {News(c, w)}".TrimEnd();
     }
 
     // ---- The rocker box
@@ -149,7 +164,7 @@ public static class Workers
     }
 
     /// <summary>Washes out the box: gold goes to her poke, and what won't fit stays at the creek.</summary>
-    public static string CleanUp(Character c, bool autoShare = false)
+    public static string CleanUp(Character c, bool autoShare = false, List<string>? voices = null)
     {
         int grains = c.RockerGrains;
         c.RockerGrains = 0;
@@ -165,9 +180,15 @@ public static class Workers
             if (!autoShare) text += $" It is a good cleanup. You could share a little with {w.Name}.";
             else if (c.MoneyCents >= ShareCents)
             {
-                // Shared without a word; the coins are heard. Only the one-time top loyalty news is spoken.
+                // No words for the screen reader: the coins are heard, and the partner's thanks if voices are on.
+                // Only the one-time top loyalty news is read out.
                 var said = Share(c, w);
-                if (IsTopNews(said)) text += " " + LoyaltyWords(c, w);
+                voices?.Add($"{w.Id}-dime");
+                if (IsTopNews(said))
+                {
+                    text += " " + LoyaltyWords(c, w);
+                    voices?.Add($"{w.Id}-top");
+                }
             }
             else c.CanShare = false;
         }
