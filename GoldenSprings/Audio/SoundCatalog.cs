@@ -60,7 +60,7 @@ public static class SoundCatalog
         new("chest-close", "Chest lid", "A wooden lid thumping shut. You hear this when you leave a chest."),
         new("pick-hit", "Pick on rock", "Your pick striking the rock face. You hear it with every swing while mining. A heavy ring of gold after it means you struck gold."),
         new("rocker", "Rocker box", "Wood creaking while water and gravel swirl. You hear this with each load you wash in your rocker box."),
-        new("coins", "Coins paid", "A few coins changing hands. You hear this when you pay a worker."),
+        new("coins", "Coins paid", "A few coins changing hands. You hear this when you buy something, sell something or pay a worker."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };
 }

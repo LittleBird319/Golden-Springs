@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.27.2
+You now hear coins change hands when you buy or sell something.
+
 VERSION 0.27.1
 Gold that will not fit in your poke at the rock face now waits there for you to gather.
 The shout of timber now plays once when auto chop fells a tree.

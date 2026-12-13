@@ -412,6 +412,7 @@ public sealed class GameWindow : Form
             return;
         }
         c.MoneyCents -= Rules.BedCents;
+        _speech.LeadWith("coins");
         c.SleepPlace = "bed";
         c.SleepPending = true;
         c.StreetX = Street.At(Place.BoardingHouse).X; // outside the boarding house
@@ -661,7 +662,9 @@ public sealed class GameWindow : Form
                 items.Add(($"Talk with {partner.Name}", () => { var said = Workers.TalkWith(c, partner); SaveStore.Save(c); ShowCreek(said); }));
                 if (c.CanShare) items.Add(($"Give {partner.Name} a dime for the good cleanup", () =>
                 {
+                    int before = c.MoneyCents;
                     var said = Workers.Share(c, partner);
+                    if (c.MoneyCents < before) _speech.LeadWith("coins");
                     SaveStore.Save(c);
                     ShowCreek(said);
                 }));
@@ -740,7 +743,7 @@ public sealed class GameWindow : Form
             ($"Drink a cup of coffee, {OpeningContent.SpokenMoney(Homestead.CoffeeCents)}", () =>
             {
                 var said = Homestead.Coffee(c, goose: false);
-                if (said != null) _speech.LeadWith("drink");
+                if (said != null) _speech.LeadWith("coins", "drink");
                 SaveStore.Save(c);
                 ShowBoardingHouse(said ?? "You can't afford coffee");
             }),
@@ -1116,6 +1119,7 @@ public sealed class GameWindow : Form
         var c = _character!;
         c.Logs = 0;
         c.MoneyCents += cents;
+        _speech.LeadWith("coins");
         Rules.AddEffort(c, 3, 2); // dealing fairly with a sawyer is practice for her Charm
         SaveStore.Save(c);
         var spoken = $"Tom Ashby counts {Say.Count(count, "log")} twice and pays you {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}.";
@@ -1207,7 +1211,8 @@ public sealed class GameWindow : Form
         string hold = item.Id is Gear.Shovel or Gear.Axe or Gear.Pick ? " Press Shift+E on the street to take it in your hands." : "";
         if (item.Id == Gear.Poke) c.PokeCapacityGrains += 200;
         var goal = Goals.Advance(c);
-        if (goal.Length > 0) _speech.LeadWith("goal-chime");
+        _speech.LeadWith("coins");
+        if (goal.Length > 0) _speech.AlsoLeadWith("goal-chime");
         SaveStore.Save(c);
         ShowStore($"You buy the {item.Name.ToLowerInvariant()} for {OpeningContent.SpokenMoney(cents)}.{hold} {goal}".Trim());
     }
@@ -1241,6 +1246,7 @@ public sealed class GameWindow : Form
         }
         c.MoneyCents -= cents;
         c.Provisions++;
+        _speech.LeadWith("coins");
         SaveStore.Save(c);
         ShowStore($"Hattie wraps bread and bacon in paper for you, for {OpeningContent.SpokenMoney(cents)}");
     }
@@ -1280,7 +1286,8 @@ public sealed class GameWindow : Form
         c.MoneyCents -= Gear.ClaimCents;
         c.Items.Add(Gear.Claim);
         var goal = Goals.Advance(c);
-        if (goal.Length > 0) _speech.LeadWith("goal-chime");
+        _speech.LeadWith("coins");
+        if (goal.Length > 0) _speech.AlsoLeadWith("goal-chime");
         SaveStore.Save(c);
         Stay($"Ezra Penny writes your name in his book. The claim is yours. Your claim is now a place to pan at the creek. {goal}".Trim());
     }
@@ -1350,7 +1357,7 @@ public sealed class GameWindow : Form
         c.MoneyCents -= Rules.MealCents;
         c.Hunger = Math.Max(0, c.Hunger - Rules.MealRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
-        _speech.LeadWith("eat");
+        _speech.LeadWith("coins", "eat");
         SaveStore.Save(c);
         Stay($"You eat a plain, hot meal at the boarding house and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
     }
@@ -1392,7 +1399,7 @@ public sealed class GameWindow : Form
             ($"Drink a cup of good coffee, {OpeningContent.SpokenMoney(Homestead.GooseCoffeeCents)}", () =>
             {
                 var said = Homestead.Coffee(c, goose: true);
-                if (said != null) _speech.LeadWith("drink");
+                if (said != null) _speech.LeadWith("coins", "drink");
                 SaveStore.Save(c);
                 ShowGoose(said ?? "You can't afford coffee.");
             }),
@@ -1419,7 +1426,7 @@ public sealed class GameWindow : Form
         c.MoneyCents -= Rules.GooseMealCents;
         c.Hunger = Math.Max(0, c.Hunger - Rules.GooseMealRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
-        _speech.LeadWith("eat");
+        _speech.LeadWith("coins", "eat");
         SaveStore.Save(c);
         ShowGoose(PlayVoice($"{VoiceLines.HenMeal} You eat a hearty hot meal and feel much better. You are {Rules.HungerWord(c.Hunger)}."));
     }
@@ -1443,7 +1450,8 @@ public sealed class GameWindow : Form
         c.EarnedCents += cents;
         Rules.AddEffort(c, 3, 4); // haggling over the weight and price is practice at dealing with people
         var goal = Goals.Advance(c);
-        if (goal.Length > 0) _speech.LeadWith("goal-chime");
+        _speech.LeadWith("coins");
+        if (goal.Length > 0) _speech.AlsoLeadWith("goal-chime");
         SaveStore.Save(c);
         Stay($"Ezra Penny buys {contents}, {Rules.SpokenGold(sold)} in all, for {OpeningContent.SpokenMoney(cents)}. You now have {OpeningContent.SpokenMoney(c.MoneyCents)}. {goal}".Trim());
     }
