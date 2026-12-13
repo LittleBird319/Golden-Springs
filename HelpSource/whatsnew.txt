@@ -1,7 +1,7 @@
 WHAT'S NEW
 
 VERSION 0.29.0
-Meet Corbin Pratt, a quick partner who may skim your gold. Count it again, or pay Mabel, before you accuse him. A setting turns skimming off.
+Meet Corbin Pratt, a quick partner who may skim your gold. Count it again, or pay Mabel, before you accuse him. He has his own voice. A setting turns skimming off.
 There is weather now. D tells you the sky. Rain tires you, and washes gold down the creek for the next day.
 Build a stick or stone chimney on your cabin, light a fire for cold nights, and put it out when you like.
 A stick chimney can catch fire. Throw water on it, or push it over.
