@@ -149,6 +149,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
     private void Swing()
     {
         _swingsLeft--;
+        _character.SessionChopsLeft = _swingsLeft;
         Rules.TireSwing(_character);
         var sounds = new List<string>();
         string text;

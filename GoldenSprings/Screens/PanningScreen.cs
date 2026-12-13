@@ -24,7 +24,6 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
     private int _levelAtStart;
     private int _pansLeft;
     private int _total;
-    private readonly Rules.Haul _haul = new();
     private int _finds;
     private string _lastText = "";
 
@@ -113,7 +112,6 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         _spot = _spots[_spotIndex];
         _pansLeft = _character.SessionPansLeft > 0 ? _character.SessionPansLeft : Rules.PansPerSession(_character);
         _total = _finds = _events = 0;
-        _haul.Grains = _haul.Nuggets = _haul.Flakes = _haul.Dust = 0;
         _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;
         _lastText = ShowHints
@@ -216,16 +214,20 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
             _pansLeft = Math.Max(0, _pansLeft + e.Pans);
         }
 
+        _character.SessionPansLeft = _pansLeft;
         return (result, sounds, kind);
     }
 
     /// <summary>Adds a find to the session total, within what her poke can carry. Returns what to say.</summary>
     private string AddGold(int grains)
     {
-        int room = Rules.PokeRoom(_character) - _total;
+        int room = Rules.PokeRoom(_character);
         int kept = Math.Min(grains, Math.Max(0, room));
         _total += kept;
-        _haul.Add(kept);
+        // Into the poke at once, so closing the game in the middle of a session never loses it.
+        var find = new Rules.Haul();
+        find.Add(kept);
+        find.ApplyTo(_character);
         if (kept > 0) _finds++;
         var text = Rules.FindText(grains);
         if (kept < grains)
@@ -241,7 +243,6 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
 
     private void Finish(bool stoppedEarly, string? autoSummary = null)
     {
-        _haul.ApplyTo(_character);
         int levelBefore = _levelAtStart;
         if (stoppedEarly && _pansLeft > 0)
         {
