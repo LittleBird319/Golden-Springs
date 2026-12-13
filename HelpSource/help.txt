@@ -31,6 +31,7 @@ Shift+S: your skills: panning, woodcutting and mining, with levels.
 L: your panning, woodcutting and mining levels, and how many points you need for the next one.
 H: how you feel: hunger, thirst, tiredness, and what they cost you.
 G: your current goal.
+Shift+G: the goals you have finished.
 F: the direction you are facing.
 M: the places you know about, nearest first.
 E: eat bread and bacon from your pack.

@@ -2027,7 +2027,7 @@ public sealed class GameWindow : Form
             {
                 Keys.D => Rules.DateAndTime(_character),
                 Keys.C => Rules.Cash(_character),
-                Keys.G => Goals.Current(_character),
+                Keys.G => e.Shift ? Goals.Finished(_character) : Goals.Current(_character),
                 Keys.L => Rules.LevelText(_character),
                 Keys.Y => Rules.StatsText(_character),
                 Keys.S => Rules.SkillsText(_character),
