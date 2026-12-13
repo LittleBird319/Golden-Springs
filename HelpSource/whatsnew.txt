@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.26.1
+Your pick now sounds against the rock with every swing.
+
 VERSION 0.26.0
 Build up to two chests in your cabin, and name and color them.
 Press Ctrl+I, then Enter on a thing, to put it in a chest or set it down.

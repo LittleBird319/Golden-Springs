@@ -47,7 +47,8 @@ public sealed class MiningScreen : IScreen, IReadableScreen
     {
         int level = Rules.MiningSkillLevel(_character);
         var (sound, text) = Strike();
-        var sounds = new List<string> { sound };
+        var sounds = new List<string> { "pick-hit" };
+        if (sound.Length > 0) sounds.Add(sound);
         if (Rules.MiningSkillLevel(_character) > level)
         {
             text += $" You reach mining level {Rules.MiningSkillLevel(_character)}." + Rules.SkillBoostNews(Rules.MiningSkillLevel(_character), "auto mine");
@@ -74,7 +75,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         _lastText = $"Your practiced arms work on their own. You strike gold {Say.Count(_character.GoldStrikes - strikes, "time")}, " +
                     $"take {Rules.SpokenGold(_total - total)}, and earn {Say.Count(_points - points, "point")}.";
         if (Rules.MiningSkillLevel(_character) > level) _lastText += $" You reach mining level {Rules.MiningSkillLevel(_character)}." + Rules.SkillBoostNews(Rules.MiningSkillLevel(_character), "auto mine");
-        if (_total > total) _speech.LeadWith("find-nugget");
+        _speech.LeadWith(_total > total ? new[] { "pick-hit", "find-nugget" } : new[] { "pick-hit" });
         Finish(alreadyHeard: false);
     }
 
@@ -86,7 +87,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         if (_rng.Next(100) >= Rules.SwingChance(_character))
         {
             Gain(1);
-            return ("find-sand", "The pick rings off plain rock. Nothing here.");
+            return ("", "The pick rings off plain rock. Nothing here.");
         }
         int grains = Rules.SwingGrains(_character, _rng);
         int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(_character)));
