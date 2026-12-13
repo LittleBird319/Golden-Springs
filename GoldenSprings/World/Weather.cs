@@ -45,8 +45,7 @@ public static class Weather
     public static string? Sound(Character c) => Today(c) switch
     {
         Kind.Windy => "rockface",
-        Kind.Rain => "rain",
-        Kind.Storm => "storm",
+        Kind.Rain or Kind.Storm => "rain",
         _ => null,
     };
 }
