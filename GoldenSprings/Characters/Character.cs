@@ -19,6 +19,20 @@ public sealed class Stats
     public int Total => Values.Sum();
 }
 
+/// <summary>Things put down somewhere: item ids, and portions of bread and bacon.</summary>
+public class Pile
+{
+    public List<string> Items { get; set; } = new();
+    public int Provisions { get; set; }
+}
+
+/// <summary>A chest in her cabin, with the name and paint colour she gave it.</summary>
+public sealed class Chest : Pile
+{
+    public string Name { get; set; } = "";
+    public string Color { get; set; } = "";
+}
+
 public sealed class Character
 {
     public string Name { get; set; } = "Becky Rush";
@@ -174,6 +188,12 @@ public sealed class Character
     public int CabinLogs { get => _cabinLogs.Value; set => _cabinLogs.Value = value; }
 
     public bool HasCabin { get; set; }
+
+    /// <summary>The chests in her cabin (see World/Storage.cs).</summary>
+    public List<Chest> Chests { get; set; } = new();
+
+    /// <summary>Things she set down and can pick up again, by place id.</summary>
+    public Dictionary<string, Pile> LeftAt { get; set; } = new();
 
     /// <summary>The bed she built in her cabin.</summary>
     public bool HasBunk { get; set; }

@@ -23,7 +23,8 @@ KEYS IN THE WORLD
 In a menu or list, a letter goes to the next item that starts with it. If no item starts with that letter, the key does its job below. Shift with the letter always does its job, in a menu or out of it. For example, S in a menu moves through the items that start with S. Only Shift+S reads your skills.
 D: the date and time of day, including "night" once night has fallen.
 C: your cash, and what your pokes hold.
-I: a short line of what you carry. Ctrl+I: a list of each thing with its weight.
+I: a short line of what you carry. Ctrl+I: a list of each thing with its weight. Press Enter on a tool, nails or bread and bacon to put it in a chest or set it down.
+1, 2, 3 and 4: take a tool in hand. 1 is the gold pan, 2 the shovel and pan, 3 the felling axe, 4 the miner's pick.
 Y: your stats: Strength, Endurance, Wits and Charm, and what hunger, thirst or tiredness has taken off.
 Shift+S: your skills: panning, woodcutting and mining, with levels.
 L: your panning, woodcutting and mining levels, and how many points you need for the next one.
@@ -33,6 +34,9 @@ F: the direction you are facing.
 M: the places you know about, nearest first.
 E: eat bread and bacon from your pack.
 Shift+E: on the street, choose the tool in your hands.
+
+PUTTING THINGS AWAY
+You can set things down at the creek, the woodlot, the rock face or your cabin, and pick them up there later. In your cabin you can build up to two chests. Each takes 2 logs from your stack and a paper of chest nails from Hattie's store, and holds up to 100 pounds. Press Enter on a chest to open it. P puts things in, T takes things out, V views what is inside, N names it, and C colors it.
 
 SOUND KEYS
 F5: sound effects on or off. F6: background sounds on or off. F7: music on or off.

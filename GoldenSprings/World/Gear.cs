@@ -17,6 +17,7 @@ public static class Gear
 
     public const string CabinNails = "cabin-nails";
     public const string BedNails = "bed-nails";
+    public const string ChestNails = "chest-nails";
 
     public const double ProvisionWeightLb = 1;
     public const int ProvisionCents = 8;
@@ -34,6 +35,7 @@ public static class Gear
         new(Pick, "Miner's pick", 400, "A heavy iron pick for working the rock face above the creek. Press Shift+E on the street to take it in hand. You need panning level 5 and Strength 8 to swing it well.", 5),
         new(CabinNails, "Sack of cabin nails", 300, "Enough nails to raise one cabin. Carry them to your cabin site.", 8),
         new(BedNails, "Paper of bed nails", 20, "Enough nails to build one bed in your cabin.", 1),
+        new(ChestNails, "Paper of chest nails", 20, "Enough nails to build one chest for your cabin.", 1),
     };
 
     public static bool Has(Character c, string id) => c.Items.Contains(id);
