@@ -14,44 +14,44 @@ public sealed class Haggle
     public static readonly Merchant Ezra = new("Ezra Penny", 20, 8,
         new[]
         {
-            "Ezra Penny squints at his scale, sighs, and shades the price your way.",
-            "Ezra Penny taps the beam of the scale and allows that your gold runs a touch purer than he first thought.",
-            "Ezra Penny mutters about honest weights, and then he adds a little to his offer.",
+            "Hm. Very well. I'll shade the price your way.",
+            "Your gold runs a touch purer than I first thought.",
+            "Honest weights, honest weights. All right, a little better.",
         },
         new[]
         {
-            "Ezra Penny shakes his head. The scale does not lie, he says, and neither does he.",
-            "Ezra Penny polishes his spectacles and says the price is the price.",
+            "The scale does not lie, and neither do I.",
+            "The price is the price.",
         },
-        "Ezra Penny folds his hands. He has said all he is going to say about the price today.");
+        "That is all I have to say about the price today.");
 
     public static readonly Merchant Tom = new("Tom Ashby", 10, 15,
         new[]
         {
-            "Tom Ashby grins, spits in his palm, and says you drive a harder bargain than his mother did. He raises the price.",
-            "Tom Ashby measures the log with his eye and allows it is a better stick than he thought. He adds a little.",
-            "Tom Ashby laughs and says Dusty never haggled this well. He gives you a few cents more.",
+            "Ha! You drive a harder bargain than my mother did. All right, I'll go higher.",
+            "That's a better stick than I thought. I'll add a little.",
+            "Dusty never haggled this well. Here's a few cents more.",
         },
         new[]
         {
-            "Tom Ashby chuckles and says nice try, but sawdust does not pay for itself.",
-            "Tom Ashby scratches his chin and holds his price.",
+            "Nice try, but sawdust don't pay for itself.",
+            "No, I reckon my price is fair.",
         },
-        "Tom Ashby waves you off with a grin. No more haggling today, he says.");
+        "No more haggling today. Off with you.");
 
     public static readonly Merchant Hattie = new("Hattie Mercer", 25, 12,
         new[]
         {
-            "Hattie Mercer purses her lips, looks you up and down, and knocks a little off the price.",
-            "Hattie Mercer says she is only doing it because you came in so politely, and she lowers the price.",
-            "Hattie Mercer sighs, says you will be the ruin of her, and takes something off.",
+            "Well, sugar, I'll knock a little off.",
+            "Only because you asked so politely. I'll lower it.",
+            "You'll be the ruin of me. All right, I'll take something off.",
         },
         new[]
         {
-            "Hattie Mercer folds her arms and says she has a store to run, not a charity.",
-            "Hattie Mercer raises one eyebrow and holds her price.",
+            "I've got a store to run, sugar, not a charity.",
+            "No, honey, that's my price.",
         },
-        "Hattie Mercer turns back to her shelves. She is done haggling for today.");
+        "And that's the end of haggling for today.");
 
     private readonly Merchant _m;
     private readonly bool _selling;

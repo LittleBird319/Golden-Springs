@@ -1209,12 +1209,28 @@ public sealed class GameWindow : Form
             {
                 var said = deal.Try(c);
                 _haggleFailures[deal.Who.Name] = deal.Failures;
-                ShowDeal(deal, said, what, selling, onAccept, onLeave);
+                ShowDeal(deal, HagglingReply(deal.Who.Name, said), what, selling, onAccept, onLeave);
             }));
         }
         items.Add(("Walk away", onLeave));
         string offer = selling ? $"{deal.Who.Name} offers {price}" : $"{deal.Who.Name} asks {price}";
-        Go(new MenuScreen(_speech, $"{intro} {offer}", items, onLeave, instantLetters: false));
+        Go(new MenuScreen(_speech, $"{intro} {offer}".Trim(), items, onLeave, instantLetters: false));
+    }
+
+    /// <summary>
+    /// Plays the merchant's answer in their own voice, leaving only the price for the screen reader. Without the
+    /// recordings, the reader says who is speaking and what they said. A last refusal is two lines, one after the other.
+    /// </summary>
+    private string HagglingReply(string who, string said)
+    {
+        var rest = said;
+        while (rest.Length > 0)
+        {
+            var next = PlayVoice(rest);
+            if (next == rest) return $"{who} says, \"{rest}\"";
+            rest = next;
+        }
+        return rest;
     }
 
     private void CompletePurchase(Gear.Item item, int cents)
