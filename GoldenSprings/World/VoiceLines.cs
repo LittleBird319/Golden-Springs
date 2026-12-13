@@ -1,7 +1,7 @@
 namespace GoldenSprings.World;
 
 /// <summary>
-/// The lines Dusty, Tom and Hen have recordings for. When the game is about to say one of these, it plays the recording
+/// The lines the townspeople have recordings for. When the game is about to say one of these, it plays the recording
 /// instead and speaks only what comes after it. See docs/DUSTY-LINES.md and docs/TOM-LINES.md.
 /// </summary>
 public static class VoiceLines
@@ -50,6 +50,28 @@ public static class VoiceLines
         (HenNugget, "hen-nugget"),
         (HenRough, "hen-rough"),
         (HenEzra, "hen-ezra"),
+        ("Nails, is it? Somebody's putting down roots.", "hattie-nails"),
+        ("Come in, sugar, and wipe your feet. What can I wrap up for you?", "hattie-welcome"),
+        ("Well, look at you, sugar! Hattie Mercer. Pans, shovels, boots, a roomier poke, and bread and bacon for the road. Everything honest, everything fair.", "hattie-intro"),
+        ("A pan of your own is worth every one of the twenty cents. Borrowed pans never get cleaned, and they never find as much.", "hattie-pan"),
+        ("Wet boots make for weary diggers. Dry feet, longer work. I don't make the rules.", "hattie-boots"),
+        ("Anything else, sugar? I've got more than you can carry.", "hattie-grumble-1"),
+        ("Fair prices, honest goods. Ask anyone. Well, ask me.", "hattie-grumble-2"),
+        ("Once it's in my book, it's yours. Until then, it's just dirt.", "ezra-book"),
+        ("Ezra Penny. I weigh it twice because gold lies once. Sixteen dollars an ounce, and not a cent less, whatever you hear from the East.", "ezra-intro"),
+        ("Set it on the scale. Gently. I'll weigh it twice.", "ezra-scale"),
+        ("A pleasant word shifts the scales, they say. Not mine. But I do notice who smiles. Don't repeat that.", "ezra-charm"),
+        ("You've sold enough to be taken seriously. Fifteen dollars buys a claim on the creek, a stretch of ground that is yours and nobody else's. I'll write it in my book. Come back when you have the money.", "ezra-claim"),
+        ("Weigh it twice. That's the whole trade.", "ezra-grumble-1"),
+        ("Gold doesn't lie, but people carrying it do.", "ezra-grumble-2"),
+        ("Now, don't tell me you're not. I've seen that look. You'll eat a full plate, and when your time comes, you send for me.", "bell-expecting"),
+        ("You're carrying low. No more hauling logs like a mule, you hear?", "bell-heavy"),
+        ("Leave that little one with me while you work. I've rocked worse-tempered boarders.", "bell-baby"),
+        ("Sit, sit. Twelve cents and you won't leave hungry. I don't run a charity, but I don't run a fool's table either.", "bell-intro"),
+        ("Work hard on an empty belly and the creek takes more than it gives. Eat when you're a little hungry, not when you're starving.", "bell-rest"),
+        ("If you can't make it to my table, Hattie sells bread and bacon at the store. Not so good as mine, mind. But it keeps.", "bell-bread"),
+        ("Plates are hot and the bench is hard. Pay first, eat after.", "bell-grumble-1"),
+        ("Mind the stove. And mind your manners.", "bell-grumble-2"),
     };
 
     /// <summary>The sound file for a recorded line, or null if there is none.</summary>
