@@ -103,7 +103,7 @@ public static class Storage
         if (c.Chests.Count >= MaxChests) return $"Your cabin has room for only {MaxChests} chests.";
         if (c.CabinLogs < ChestLogs) return $"A chest takes {Say.Count(ChestLogs, "log")} from your stack, and you have {c.CabinLogs} stacked.";
         if (!Gear.Has(c, Gear.ChestNails) && Owns(c, Gear.ChestNails)) return "Your paper of chest nails is where you put it. Bring it here.";
-        if (!Gear.Has(c, Gear.ChestNails)) return "You need a paper of chest nails. Hattie Mercer's general store sells them for 20 cents.";
+        if (!Gear.Has(c, Gear.ChestNails)) return $"You need a paper of chest nails. Hattie Mercer's general store sells them for {News.Price(c, 20)} cents.";
         return "";
     }
 

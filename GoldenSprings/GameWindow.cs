@@ -920,7 +920,7 @@ public sealed class GameWindow : Form
                 if (c.CabinLogs >= Homestead.BunkLogs && !Gear.Has(c, Gear.BedNails) && Storage.Owns(c, Gear.BedNails))
                     message = $"{message}. To build a bed, carry your paper of bed nails here. It is where you put it";
                 else if (c.CabinLogs >= Homestead.BunkLogs && !Gear.Has(c, Gear.BedNails))
-                    message = $"{message}. To build a bed you need a paper of nails from Hattie's general store, 20 cents";
+                    message = $"{message}. To build a bed you need a paper of nails from Hattie's general store, {News.Price(c, 20)} cents";
                 else if (c.CabinLogs >= Homestead.BunkLogs)
                     items.Add(($"Build a bed, {Say.Count(Homestead.BunkLogs, "log")}", () =>
                     {
