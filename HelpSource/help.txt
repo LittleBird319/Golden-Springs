@@ -17,7 +17,7 @@ In town, choose "Review how you are doing." Up and Down read it one line at a ti
 
 WHERE YOUR CHARACTERS ARE SAVED
 Each character is one file in your Documents folder, inside "Golden Springs", then "Saves". The file is named for the character and ends in .gsv. The file is locked: it can't be read or edited, and a changed file will not load. You can still copy it to keep a backup.
-P: pauses and resumes the game and all its sounds. Windows such as the history and help also pause the game while they are open. The game also pauses by itself whenever you leave its window, with Alt+Tab or a click somewhere else, and carries on when you come back.
+P: pauses and resumes the game and all its sounds, in menus too. The one exception is an open chest, where P puts things in. Windows such as the history and help also pause the game while they are open. The game also pauses by itself whenever you leave its window, with Alt+Tab or a click somewhere else, and carries on when you come back.
 
 KEYS IN THE WORLD
 In a menu or list, a letter goes to the next item that starts with it. If no item starts with that letter, the key does its job below. Shift with the letter always does its job, in a menu or out of it. For example, S in a menu moves through the items that start with S. Only Shift+S reads your skills.
@@ -30,7 +30,7 @@ Y: your stats: Strength, Endurance, Wits and Charm, and what hunger, thirst or t
 Shift+S: your skills: panning, woodcutting and mining, with levels.
 L: your panning, woodcutting and mining levels, and how many points you need for the next one.
 H: how you feel: hunger, thirst, tiredness, and what they cost you.
-G: your current goal.
+G: your current goal. Goals walk you through the next steps, including what to buy for each.
 Shift+G: the goals you have finished.
 F: the direction you are facing.
 M: the places you know about, nearest first.
@@ -99,7 +99,7 @@ THE CREEK BANK
 The street brings you to the shallows. The creek runs north and south from there, and you pan whichever part you are standing by. Face north or south and walk along the bank, or side step with Shift plus Left or Right while facing the water. The bend is 8 steps north, the gravel bar 8 steps south, and once you have a claim, it is 16 steps north, past the bend. Press Enter facing west to stop at the water. Space tells you what lies north and south. The map walks you to any of them.
 
 YOUR TOOLS: THE E KEY
-Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. Press Shift+E on the street, or a number key anywhere, to change tools: 1 pan, 2 pan and shovel, 3 axe, 4 pick. You must hold the right tool before you can work. If you hold the wrong one, the game tells you which to take up. Buying a tool does not put it in your hands.
+Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. Press Shift+E on the street, or a number key anywhere, to change tools: 1 pan, 2 pan and shovel, 3 axe, 4 pick, 5 garden hoe, 6 needle and thread. Hold the hoe to dig your garden plot, and the needle and thread to sit down and sew. You must hold the right tool before you can work. If you hold the wrong one, the game tells you which to take up. Buying a tool does not put it in your hands.
 
 PANNING
 Walk to the creek, press Enter, and choose "Pan for gold." Press Enter to wade in, then press Enter for each pan. T, before you wade in or while you pan, takes a free test scoop and tells you roughly how rich that part of the creek is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. The day moves on while you pan. See TIME. If you press Escape to climb out early, you keep the pans you have strength for.
@@ -118,7 +118,7 @@ To rest, press R on the street and sit in the shade. Every second takes you one 
 Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Nothing stops you from working, so you decide when to rest.
 
 TALKING AND FRIENDS
-Hearing something new from someone builds your Charm. Once you have heard all they have to tell, you become good friends: your Charm gets a big push, each friend adds a little more every night, and their line in the menu says there is nothing new. If they have news later, it says just "Talk to" again.
+Hearing something new from someone builds your Charm. Once you have heard all they have to tell, you become good friends: your Charm gets a big push, each friend adds a little more every night, and the choice to talk to them leaves the menu. It comes back when they have news.
 In a menu, a letter that starts one of its items goes to that item. Hold Shift for the key's own job: Shift+D for the date, Shift+L for your levels, Shift+C for your cash.
 
 THE GOLDEN GOOSE

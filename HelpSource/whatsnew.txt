@@ -1,5 +1,12 @@
 WHAT'S NEW
 
+VERSION 0.34.0
+New goals for the next steps: learning to chop wood, building a chimney, buying a pick and buying a rocker box. The cabin and bed goals now say which nails you need. Goals added earlier in the list may come up first.
+The garden hoe and the needle and thread are now tools you hold: 5 and 6, or Shift+E. Take up the hoe to dig your plot, and the needle and thread to sew.
+The strongbox says what is inside just once, and tells you how much it can hold.
+Once someone has nothing new to say, the choice to talk to them leaves the menu until they do.
+P pauses in menus too, including right after you pet your dog. In an open chest, P still puts things in.
+
 VERSION 0.33.0
 The first time at the creek, you hear how to get to the bend and the gravel bar.
 Shift+Up and Shift+Down run.
