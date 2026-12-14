@@ -2204,12 +2204,28 @@ public sealed class GameWindow : Form
     {
         base.OnDeactivate(e);
         if (_helpOpen) _helpAway = true;
+        // Leaving the window (Alt+Tab, a click elsewhere, a notification) pauses the game until she comes back.
+        // The game's own windows, like help and the history, already hold the clock.
+        else if ((_inWorld || _inOpening) && !_paused && _dialogsOpen == 0)
+        {
+            _autoPaused = _paused = true;
+            _speech.Stop();
+            _audio.Pause();
+        }
     }
+
+    private bool _autoPaused; // paused because she left the window, not by P
 
     protected override void OnActivated(EventArgs e)
     {
         base.OnActivated(e);
         if (_helpOpen && _helpAway) EndHelpPage();
+        if (_autoPaused)
+        {
+            _autoPaused = _paused = false;
+            _audio.Resume();
+            _speech.Speak("Back to the game.");
+        }
     }
 
     /// <summary>Ctrl+H: everything the game has said this session, newest first.</summary>
@@ -2257,6 +2273,7 @@ public sealed class GameWindow : Form
     /// <summary>P: stops all sound and ignores every other key until P is pressed again, so she can step away.</summary>
     private void TogglePause()
     {
+        _autoPaused = false;
         _paused = !_paused;
         if (_paused)
         {
