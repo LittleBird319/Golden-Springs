@@ -13,6 +13,7 @@ public static class SoundCatalog
         new("creek", "Creek", "Water bubbling over stones. It loops softly in the background while you pan for gold in Golden Springs creek.", Ambient: true),
         new("baby-cry", "Baby crying", "A baby fretting. You hear this when the baby is hungry or wet."),
         new("wash", "Washing", "Water splashing. You hear this when you bathe the baby or wash diapers."),
+        new("coffee", "Coffee", "Coffee poured into a cup, then a sip. You hear this at the boarding house and the Golden Goose."),
         new("sew", "Sewing", "The rustle of cloth. You hear this when you finish a piece of sewing."),
         new("dig", "Digging", "A hoe breaking the soil. You hear this in your garden."),
         new("pick-crop", "Picking", "Leaves rustling as you fill a basket."),

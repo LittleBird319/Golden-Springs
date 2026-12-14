@@ -53,4 +53,4 @@
 - sew.mp3, punch.mp3, dig.mp3, pick-crop.mp3, strongbox.mp3: made from Kenney's RPG Audio and Impact Sounds packs (kenney.nl), CC0.
 - guard-dog.mp3: freesound 479629 by craigsmith, CC0.
 - puppy.mp3: "R01-74 Puppy" by craigsmith on freesound, CC0.
-
+- coffee.mp3: "Hot water in mug #1" from BigSoundBank (bigsoundbank.com, sound 1155, CC0), followed by "sipping a coffee" by florianreichelt on Freesound (447388, CC0).

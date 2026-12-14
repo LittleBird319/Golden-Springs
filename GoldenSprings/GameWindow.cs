@@ -1150,7 +1150,7 @@ public sealed class GameWindow : Form
             ($"Drink a cup of coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.CoffeeCents))}", () =>
             {
                 var said = Homestead.Coffee(c, goose: false);
-                if (said != null) _speech.LeadWith("coins", "drink");
+                if (said != null) _speech.LeadWith("coins", "coffee");
                 SaveStore.Save(c);
                 ShowBoardingHouse(said ?? "You can't afford coffee");
             }),
@@ -1958,7 +1958,7 @@ public sealed class GameWindow : Form
             ($"Drink a cup of good coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.GooseCoffeeCents))}", () =>
             {
                 var said = Homestead.Coffee(c, goose: true);
-                if (said != null) _speech.LeadWith("coins", "drink");
+                if (said != null) _speech.LeadWith("coins", "coffee");
                 SaveStore.Save(c);
                 ShowGoose(said ?? "You can't afford coffee.");
             }),

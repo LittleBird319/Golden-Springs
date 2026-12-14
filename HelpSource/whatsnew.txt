@@ -5,6 +5,7 @@ Sleeping rough has a new risk: now and then a thief goes through your pockets at
 The strongbox holds gold as well as money, up to 500 dollars and 3,000 grains, and the help file explains why you might keep gold there. Put in or take out as much money as you like.
 At the Golden Goose, "Hear the gossip" is now "Talk to Hen," so H tells you your hunger and thirst again.
 The game pauses when you leave its window, and carries on when you come back.
+Coffee at the boarding house and the Golden Goose now sounds like coffee: a pour, then a sip.
 T takes a test scoop again, whether or not you have waded in.
 On Main Street, the creek no longer drops out as you pass the rock face.
 
