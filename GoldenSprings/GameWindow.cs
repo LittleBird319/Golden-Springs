@@ -742,7 +742,17 @@ public sealed class GameWindow : Form
 
     /// <summary>Work that needs a tool: if she holds something else, choosing it takes the right one up first.</summary>
     private (string, Action) Work(string label, string tool, Action start) =>
-        (label, () => { _character!.Equipped = tool; start(); });
+        (label, () =>
+        {
+            var c = _character!;
+            Rules.FixEquipped(c);
+            bool right = tool == "pan" ? c.Equipped is "pan" or "shovel" : c.Equipped == tool;
+            if (right) { start(); return; }
+            // The tool in her hands decides the work, so she has to take up the right one herself.
+            int key = Array.FindIndex(ToolKeys, t => t.Id == tool) + 1;
+            var name = ToolKeys[key - 1].Name;
+            Stay($"You are holding {Rules.EquippedName(c)}. Take up your {name} first: press {key}, or Shift+E on the street");
+        });
 
     private void ShowCreek(string message)
     {
@@ -760,11 +770,7 @@ public sealed class GameWindow : Form
         }
         var items = new List<(string, Action)>
         {
-            (Rules.ShovelOn(c) ? "Pan for gold, with your shovel" : "Pan for gold", () =>
-            {
-                if (c.Equipped != "shovel") c.Equipped = "pan"; // decided when chosen, so the number keys count
-                StartPanning();
-            }),
+            Work(Rules.ShovelOn(c) ? "Pan for gold, with your shovel" : "Pan for gold", "pan", StartPanning),
         };
         if (c.LeftInCreek > 0 && Rules.PokeRoom(c) > 0)
             items.Add((Rules.GatherText(c), () =>
