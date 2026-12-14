@@ -393,6 +393,9 @@ public static class Rules
         }
         Array.Clear(c.DayEffort);
         if (Family.Morning(c, rng) is { Length: > 0 } family) parts.Add(family);
+        if (Garden.Morning(c) is { Length: > 0 } garden) parts.Add(garden);
+        if (OldClaim.Morning(c, rng) is { Length: > 0 } share) parts.Add(share);
+        if (Jumpers.Morning(c, rng) is { Length: > 0 } jumper) parts.Add(jumper);
         if (c.Hunger >= 40) parts.Add($"You are {HungerWord(c.Hunger)}.");
         if (c.Thirst >= 40) parts.Add($"You are {ThirstWord(c.Thirst)}.");
         return string.Join(" ", parts);
@@ -406,7 +409,7 @@ public static class Rules
 
     /// <summary>Chance, in percent, that a pan holds gold today. The creek shifts its gold overnight, so each spot is richer some days than others.</summary>
     public static int FindChance(Character c, Spot spot) =>
-        Math.Clamp(UsualChance(c, spot) * DayRichnessPercent(c, spot) / 100 + AfterRainPercent(c) + LowWaterPercent(c, spot), 5, 90);
+        Math.Clamp(UsualChance(c, spot) * DayRichnessPercent(c, spot) / 100 + AfterRainPercent(c) + LowWaterPercent(c, spot) - (spot.Name == "Your claim" ? OldClaim.Penalty(c) : 0), 5, 90);
 
     /// <summary>A hot spell drops the creek and bares more of the gravel bar.</summary>
     public static int LowWaterPercent(Character c, Spot spot) => spot.Name == GravelBar && Weather.Today(c) == Weather.Kind.Hot ? 10 : 0;
@@ -772,6 +775,8 @@ public static class Rules
             Goals.Current(c),
         };
         if (Family.Status(c) is { Length: > 0 } family) lines.Add(family);
+        if (Sewing.HasKit(c)) lines.Add(Sewing.Status(c));
+        if (c.HasStrongbox) lines.Add($"Your strongbox holds {Chores.Money(c.BoxCents)}.");
         return lines;
     }
 }

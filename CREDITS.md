@@ -40,4 +40,17 @@
 - rain.mp3: "Rain and thunder in a tent" (S0820) by Joseph Sardin, BigSoundBank.com, CC0. Trimmed, looped and levelled.
 - corbin-*.mp3: Corbin Pratt's lines, made with Eleven Labs speech using the library voice "Cyrien - The Charming and Flirty Rogue".
 - step-snow-1.wav and step-snow-2.wav: Kenney "Impact Sounds" (footstep_snow_000 and 001), CC0, kenney.nl
+- Pictures: original drawings made for this game with tools/make_pictures.py.
+
+- baby-cry.mp3: "baby girl crying" by josephvm on Freesound (https://freesound.org/s/442655/), Creative Commons 0. Trimmed and levelled.
+
+- wash.mp3: made from the game's creek sound, shaped into splashes.
+
 - traveler-news.mp3: the traveler's line, made with Eleven Labs speech using the library voice "Rusty Wade - Cowboy / Prospector". hen-gold and hattie-gold use Hen's and Hattie's voices above.
+
+## Sewing, garden and claim jumper sounds
+
+- sew.mp3, punch.mp3, dig.mp3, pick-crop.mp3, strongbox.mp3: made from Kenney's RPG Audio and Impact Sounds packs (kenney.nl), CC0.
+- guard-dog.mp3: freesound 479629 by craigsmith, CC0.
+- puppy.mp3: "R01-74 Puppy" by craigsmith on freesound, CC0.
+

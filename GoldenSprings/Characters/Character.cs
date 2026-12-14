@@ -68,6 +68,53 @@ public sealed class Character
     public bool BabyBorn { get; set; }
     public bool BabyIsGirl { get; set; }
 
+    /// <summary>Looking after the baby (World/Baby.cs). Times are game minutes since day 1.</summary>
+    public int BabyFedAt { get; set; }
+    public int BabyChangedAt { get; set; }
+    public int BabyBathDay { get; set; }
+    public int DirtyDiapers { get; set; }
+    public int SoapWashes { get; set; }
+    public bool HasCradle { get; set; }
+
+    // Sewing (World/Sewing.cs)
+    public int SewingPoints { get; set; }
+    public int PiecesSewn { get; set; }
+    public int ThreadYards { get; set; }
+    public int Needles { get; set; }
+    public string BabyName { get; set; } = "";
+    public bool BabyNameAsked { get; set; }
+    public bool HasBabyClothes { get; set; }
+
+    // Garden (World/Garden.cs)
+    public bool GardenDug { get; set; }
+    public int SeedPapers { get; set; }
+    public int PlantedDay { get; set; }
+    public int TimesWatered { get; set; }
+    public int WateredDay { get; set; }
+    public int BerryDay { get; set; }
+    public int BerryPickedDay { get; set; }
+    public int Produce { get; set; }
+    public bool HadGarden { get; set; }
+
+    // The old claim (World/OldClaim.cs)
+    public int ClaimPans { get; set; }
+    public bool HasOldClaim { get; set; }
+    public string SharePartner { get; set; } = "";
+    public bool HasLongTom { get; set; }
+    public int ShareGold { get; set; }
+
+    // Claim jumpers, strongbox and dog (World/Jumpers.cs)
+    public int JumperDay { get; set; }
+    public int LastJumperDay { get; set; }
+    public int JumpersBeaten { get; set; }
+    public bool HasStrongbox { get; set; }
+    public int BoxCents { get; set; }
+    public bool HasPen { get; set; }
+    public int DogDay { get; set; }
+    public string DogName { get; set; } = "";
+    /// <summary>Set once she has had everything, so using up the soap doesn't undo that goal.</summary>
+    public bool HadBabySupplies { get; set; }
+
     public List<string> Skills { get; set; } = new();
 
     public List<string> Items { get; set; } = new();

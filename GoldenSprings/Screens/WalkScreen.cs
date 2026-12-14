@@ -56,7 +56,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         Background();
         _arriving = true;
         var help = _hints
-            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. R rests. K kneels to drink at the creek. M opens the map, and Enter on a place walks you there. Shift plus E changes the tool in your hands. E eats from your pack. Escape opens the game menu."
+            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. R rests. K kneels to drink at the creek. Along the creek bank, the bend is to the north and the gravel bar to the south. M opens the map, and Enter on a place walks you there. Shift plus E changes the tool in your hands. E eats from your pack. Escape opens the game menu."
             : "";
         var lined = Street.Lined(_c.StreetX, _c.StreetY, _c.Facing, _c);
         if (_goal != null)
@@ -66,7 +66,8 @@ public sealed class WalkScreen : IScreen, IReadableScreen
             Say($"{_message}. Walking to {Street.NameFor(_c, _goal)}.");
             return;
         }
-        Say($"{_message}. You are on Main Street, facing {_c.Facing}. {lined}{help}");
+        var where = _c.StreetY < Street.South || _c.StreetY > Street.North ? "on the creek bank" : "on Main Street";
+        Say($"{_message}. You are {where}, facing {_c.Facing}. {lined}{help}");
     }
 
     public bool HandleKey(Keys key, Keys modifiers)
@@ -119,7 +120,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
                 Say(Street.Around(_c.StreetX, _c.StreetY, _c));
                 return true;
             case Keys.Enter when _autoDirection == 0:
-                var spot = Street.Here(_c.StreetX, _c.StreetY, _c.Facing);
+                var spot = Street.Here(_c.StreetX, _c.StreetY, _c.Facing, _c);
                 if (spot == null) Say("There is nothing to open here. Face a door and walk up to it.");
                 else _onEnter(spot);
                 return true;
@@ -145,8 +146,11 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     private void TowardGoal()
     {
         var goal = _goal!;
-        bool door = goal.Facing is "north" or "south";
-        if (_c.StreetX != goal.X) _c.Facing = goal.X > _c.StreetX ? "east" : "west";
+        bool bank = goal.Water.Length > 0, door = goal.Facing is "north" or "south" || bank;
+        // Off the street, up or down the bank, she comes back to the street before heading into town.
+        if ((_c.StreetY < Street.South || _c.StreetY > Street.North) && !(bank && _c.StreetX == goal.X))
+            _c.Facing = _c.StreetY > 0 ? "south" : "north";
+        else if (_c.StreetX != goal.X) _c.Facing = goal.X > _c.StreetX ? "east" : "west";
         else if (door && _c.StreetY != goal.Y) _c.Facing = goal.Y > _c.StreetY ? "north" : "south";
         else
         {
@@ -186,11 +190,14 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     {
         var (dx, dy) = Street.Delta(way);
         int x = _c.StreetX + dx, y = _c.StreetY + dy;
-        if (!Street.Inside(x, y))
+        if (!Street.Inside(x, y, _c))
         {
             StopAuto();
-            var at = Street.Here(_c.StreetX, _c.StreetY, way);
-            Say(at != null ? $"You are at {Street.NameFor(_c, at)}." : "You can't go any farther that way.");
+            var at = Street.Here(_c.StreetX, _c.StreetY, way, _c);
+            bool offStreet = _c.StreetY < Street.South || _c.StreetY > Street.North;
+            Say(at != null ? $"You are at {Street.NameFor(_c, at)}."
+                : offStreet && way == "east" ? "The brush is too thick here. Follow the bank back to the shallows to reach town."
+                : "You can't go any farther that way.");
             return;
         }
         _c.StreetX = x;
@@ -198,7 +205,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         Footstep();
 
         // Say only what is new: a door she has reached, or one that now lines up with her.
-        var spot = Street.Here(x, y, _c.Facing);
+        var spot = Street.Here(x, y, _c.Facing, _c);
         if (spot != null)
         {
             StopAuto();

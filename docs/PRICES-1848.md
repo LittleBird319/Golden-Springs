@@ -28,6 +28,23 @@ many dollars out west).
 | Bread and bacon for the road | 8 cents | About a pound of bacon at 6 cents plus bread. |
 | Claim on the creek | $15 | A game price; there was no standard fee. |
 
+## Baby supplies
+
+| Thing | Value in game | Why |
+|---|---|---|
+| Cloth for a dozen diapers | $1.20 | Estimate: about 10 yards at 12 cents. An Indiana store's calico was about 16 cents a yard in the 1840s, and cotton flannel 15 cents in 1860. No diaper cloth price was found. |
+| Paper of straight pins | 10 cents | Estimate; no 1840s price was found. |
+| Wooden wash tub | 75 cents | Estimate; Fort Scott's sutler sold a tin bucket for 50 cents in the 1840s. |
+| Cake of soap | 6 cents | Fort Scott sutler, 1845: 6 1/4 cents a cake. |
+
+## Sewing
+
+| Thing | Value in game | Why |
+|---|---|---|
+| Needle, thread and thimble | 15 cents | Estimate for before the price rise. No reliable 1840s store price was found. A much repeated mining camp list gives $7.50 for needle and thread, with no clear source. |
+| Spool of thread, 200 yards | 6 cents | Estimate; no 1848 price or spool length was found. |
+| Paper of 5 needles | 6 cents | Estimate. How often needles break (1 piece in 12) is a game choice. |
+
 ## Researched for later (store, tools, lodging)
 
 - Tin gold pan: about 20 cents before 1849 (only inflated by the Gold Rush).
