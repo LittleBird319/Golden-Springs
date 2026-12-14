@@ -72,6 +72,10 @@ public static class SoundCatalog
         new("rocker", "Rocker box", "Wood creaking while water and gravel swirl. You hear this with each load you wash in your rocker box."),
         new("build", "Building", "Hammering nails into planks. You hear this when you build something of wood."),
         new("build-stone", "Stonework", "Stones knocked into place. You hear this when you build a stone chimney."),
+        new("satchel", "Satchel", "Soft leather being handled. You hear this when you buy the buckskin satchel or saddlebags."),
+        new("dog-eat", "Dog at the dish", "Your dog lapping up every scrap. You hear this when you feed your dog."),
+        new("wedding-bells", "Wedding bells", "Three strokes of a bell. You hear this on your wedding morning."),
+        new("mule", "Mule", "A mule braying. You hear this when you feed or pet your mule."),
         new("coins", "Coins paid", "A few coins changing hands. You hear this when you buy something, sell something or pay a worker."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };

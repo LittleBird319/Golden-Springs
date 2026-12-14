@@ -81,7 +81,7 @@ public static class Rules
     /// How much she can carry, in pounds. Army guidance is about 30 percent of body weight for a long day on foot, which is
     /// about 40 pounds for an average woman, so an average Strength of 5 gives 40 and each point adds 2.
     /// </summary>
-    public static double CarryLimitLb(Character c) => 30 + 2 * c.Stats.Values[0];
+    public static double CarryLimitLb(Character c) => 30 + 2 * c.Stats.Values[0] + (Mule.Working(c) ? Mule.CarryLb : 0);
 
     /// <summary>A grain is 1/7000 of a pound, so gold dust weighs next to nothing.</summary>
     public static double GoldWeightLb(int grains) => grains / 7000.0;
@@ -94,7 +94,11 @@ public static class Rules
         foreach (var item in Gear.ForSale)
         {
             if (!Gear.Has(c, item.Id) || item.Id == Gear.Boots || item.Id == Gear.Claim || item.Id == Gear.RockerBox) continue;
-            list.Add((item.Id == Gear.Poke ? "roomier poke, holds 200 grains, carried with the small one" : item.Name, item.WeightLb, item.Id == Gear.Poke ? null : item.Id));
+            // The pokes and the satchel stay on her: they are what the gold is in.
+            var name = item.Id == Gear.Poke ? "roomier poke, holds 200 grains, carried with the small one"
+                : item.Id == Gear.Satchel ? $"buckskin satchel, holds {Gear.SatchelGrains} grains"
+                : item.Id == Gear.Saddlebags ? $"saddlebags on {Mule.Name(c)}, hold {Mule.SaddlebagGrains} grains" : item.Name;
+            list.Add((name, item.WeightLb, item.Id is Gear.Poke or Gear.Satchel or Gear.Saddlebags ? null : item.Id));
         }
         if (c.Logs > 0) list.Add((c.Logs == 1 ? "1 log" : $"{c.Logs} logs", c.Logs * LogWeightLb, null));
         if (c.Provisions > 0) list.Add((c.Provisions == 1 ? "1 bread and bacon" : $"{c.Provisions} bread and bacon", c.Provisions * Gear.ProvisionWeightLb, Storage.Food));
@@ -254,6 +258,10 @@ public static class Rules
         if (MiningUnlocked(c))
             text += $" Mining, level {MiningSkillLevel(c)}, {BoostSaid(MineBoost(c), "auto mine")}. {Say.Count(PointsPerMineLevel - c.MiningPoints % PointsPerMineLevel, "more point")} to the next level. " +
                     $"You have struck gold {Say.Count(c.GoldStrikes, "time")}.";
+        if (Sewing.HasKit(c) || c.SewingPoints > 0)
+            text += $" Sewing, level {Sewing.Level(c)}, boost {Sewing.Boost(c)} percent{(Sewing.AutoUnlocked(c) ? ", auto sew unlocked, choose it while sewing" : "")}. " +
+                    $"{Say.Count(Sewing.PointsPerLevel - c.SewingPoints % Sewing.PointsPerLevel, "more point")} to the next level.";
+        if (Garden.Learned(c)) text += " " + Garden.Status(c);
         return text;
     }
 
@@ -392,6 +400,9 @@ public static class Rules
         }
         Array.Clear(c.DayEffort);
         if (Family.Morning(c, rng) is { Length: > 0 } family) parts.Add(family);
+        if (Sweetheart.Morning(c, rng) is { Length: > 0 } love) parts.Add(love);
+        if (Mule.Morning(c) is { Length: > 0 } mule) parts.Add(mule);
+        if (Jumpers.DogMorning(c) is { Length: > 0 } dog) parts.Add(dog);
         if (Garden.Morning(c) is { Length: > 0 } garden) parts.Add(garden);
         if (OldClaim.Morning(c, rng) is { Length: > 0 } share) parts.Add(share);
         if (Jumpers.Morning(c, rng) is { Length: > 0 } jumper) parts.Add(jumper);
@@ -590,11 +601,16 @@ public static class Rules
     /// <summary>The pokes hold gold only. Money lives in her pocket. With the roomier poke she carries two, and the gold fills them together.</summary>
     public static string PokeText(Character c)
     {
-        bool two = Gear.Has(c, Gear.Poke);
+        bool two = Gear.Has(c, Gear.Poke), satchel = Gear.Has(c, Gear.Satchel);
         string who = two ? "Your two pokes" : "Your poke";
+        bool bags = Gear.Has(c, Gear.Saddlebags);
+        if (satchel && bags) who += ", satchel and saddlebags";
+        else if (satchel) who += " and satchel";
+        else if (bags) who += " and saddlebags";
+        bool many = two || satchel || bags;
         if (c.GoldGrains == 0)
-            return $"{who} {(two ? "are" : "is")} empty. {(two ? "Together they" : "It")} can carry {c.PokeCapacityGrains} grains of gold.";
-        return $"{who} {(two ? "hold" : "holds")} {PokeContents(c)}, {SpokenGold(c.GoldGrains)} in all, of the {c.PokeCapacityGrains} grains {(two ? "they" : "it")} can carry.";
+            return $"{who} {(many ? "are" : "is")} empty. {(many ? "Together they" : "It")} can carry {c.PokeCapacityGrains} grains of gold.";
+        return $"{who} {(many ? "hold" : "holds")} {PokeContents(c)}, {SpokenGold(c.GoldGrains)} in all, of the {c.PokeCapacityGrains} grains {(many ? "they" : "it")} can carry.";
     }
 
     /// <summary>The key line for gold: a nugget is 12 grains or more, a flake 3 to 11, fine dust 1 or 2 at a time.</summary>
@@ -757,6 +773,8 @@ public static class Rules
         else if (Gear.Has(c, Gear.Axe)) parts.Add("woodcutting is not learned yet, so ask Dusty to show you how to swing your axe");
         if (MiningUnlocked(c)) parts.Add(CanMine(c) ? $"mining is at level {MiningSkillLevel(c)}, with {Say.Count(c.MiningPoints, "point")}" : $"mining is open, but you still need a miner's pick and Strength {MiningStrength}");
         else parts.Add($"mining opens at panning level {MiningLevel}");
+        if (Sewing.HasKit(c) || c.SewingPoints > 0) parts.Add($"sewing is at level {Sewing.Level(c)}, with {Say.Count(c.SewingPoints, "point")}");
+        if (Garden.Learned(c)) parts.Add($"gardening is at level {Garden.Level(c)}, with {Say.Count(c.GardenPoints, "point")}");
         return char.ToUpperInvariant(JoinList(parts)[0]) + JoinList(parts)[1..] + ". Press L for how far you are to each next level.";
     }
 
@@ -767,7 +785,7 @@ public static class Rules
         string Stat(string n, int baseV, int eff) => eff == baseV ? $"{n} {baseV}" : $"{n} {baseV}, now {eff}";
         var lines = new List<string>
         {
-            $"{c.Name}, age {c.Age}",
+            $"{Sweetheart.DisplayName(c)}, age {c.Age}",
             Clock(c),
             Stat("Strength", s[0], e.Strength),
             Stat("Endurance", s[1], e.Endurance),
@@ -782,8 +800,12 @@ public static class Rules
             c.HasCabin ? (c.HasBunk ? "You have a cabin with a bed" : "You have a cabin, with no bed yet") : Homestead.Progress(c),
             Goals.Current(c),
         };
+        if (Sweetheart.Status(c) is { Length: > 0 } love) lines.Add(love);
         if (Family.Status(c) is { Length: > 0 } family) lines.Add(family);
+        if (c.HasMule) lines.Add(Mule.Status(c));
+        else if (c.HasStable) lines.Add("Your stable is built and waiting for a mule");
         if (Sewing.HasKit(c)) lines.Add(Sewing.Status(c));
+        if (Garden.Learned(c)) lines.Add(Garden.Status(c));
         if (c.HasStrongbox) lines.Add($"Your strongbox: {Jumpers.Holds(c).ToLowerInvariant()}.");
         return lines;
     }

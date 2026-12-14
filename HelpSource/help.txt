@@ -54,6 +54,24 @@ Once your cabin stands, buy a garden hoe and a paper of seeds at Hattie's, and c
 PLAYED OUT CLAIMS
 A claim wears thin the more you pan it, and in time it plays out. You will be warned. Then you can stake a new claim with Ezra Penny. Your old claim is still yours. At Ezra's you can sell it to another miner, and haggle over the price, or put a partner on it for half the gold, which you find each morning. At the sawmill, lumber for a long tom on the old claim makes your share bigger. A long tom came a little later than 1848 in most camps, so that is creative license too.
 
+SEWING AND GARDENING
+Both are skills, and the L and S keys tell you how you are doing. Each level adds 5 percent: sewing pays more, and your garden gives bigger harvests. At 25 percent you unlock auto sew, which you choose while sewing, and auto tend, which you choose in your garden. Auto tend picks, plants, sets out berries and waters, whatever the garden needs that day.
+
+CARRYING MORE GOLD
+At panning level 6, Hattie sells a buckskin satchel for 2 dollars. It weighs one pound and holds 500 grains of gold on top of what your pokes hold.
+
+THE MULE
+With a cabin, you can build a stable beside it. It takes 10 stacked logs and a sack of stable nails from Hattie's, and four hours. Then Tom Ashby at the sawmill will sell you a mule for 12 dollars, and you name her. She goes where you go. Fed today or yesterday, she lets you carry 150 pounds more, and she hauls two loads of stone at a time. Hattie sells a sack of oats, a week of feed, for 10 cents. Feed her at the stable, or from the game menu on the street. Saddlebags from Hattie, 1 dollar and 50 cents, hold 1,000 more grains of gold.
+
+FEEDING YOUR DOG
+In 1848 no store sold dog food. Dogs ate table scraps, bones and crusts. Eating a meal, or bread and bacon, leaves you scraps. Give them to your dog at the cabin, the pen or the game menu, once a day. A dog missed for two days won't help you fight until fed.
+
+THE DOCTOR AND THE PREACHER
+Doc Whitfield takes his meals at the boarding house, and sells a tonic when you are weary. Reverend Josiah Pike is often at the Golden Goose.
+
+COURTING, MARRIAGE AND FAMILY
+All of this is your choice. After the first few days, someone new may stop you by the creek, at the boarding house, the store or the Golden Goose, or on the road by your cabin. You can stop and talk, walk on, or say you are not looking for courting. If you talk, visit them at the Golden Goose, once a day. After a few visits you are friends, and then you can choose to walk out together. In time there is a proposal: a man asks, and a woman is asked and may say yes, not yet, or no. The wedding is three days later. A married woman takes her husband's last name. Your spouse brings home pay every week, and you can sit a while together at home. If you both hope for children, a baby may come in time. If you turned courting down, Reverend Pike can change that.
+
 CLAIM JUMPERS, THE STRONGBOX AND YOUR DOG
 Once you have a claim, a claim jumper may turn up now and then. In truth, claim jumping was rare in 1848, when miners mostly knew one another. The creator took creative license here. You are told in the morning. Go to your claim to stand and fight, or back away. If you win, the jumper flees and drops a little money. If you lose, they take the gold in your poke and half your money, and you wake up at home with a sore head.
 An iron strongbox from Hattie's keeps money and gold safe in your cabin. It takes nothing else. Open it at your cabin to put in all or some of your money, or all the gold in your poke, and to take either out again. Gold comes out as far as your poke has room. Thieves and jumpers never get what is locked in it. The box holds up to 500 dollars in coin and 3,000 grains of gold, ten full pokes.

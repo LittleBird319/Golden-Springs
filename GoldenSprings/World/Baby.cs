@@ -44,7 +44,9 @@ public static class Baby
         if (!Hungry(c)) return $"{She(c)} turns {(c.BabyIsGirl ? "her" : "his")} head away. Not hungry yet.";
         var passed = Chores.Pass(c, 20);
         c.BabyFedAt = Now(c);
-        return $"You settle down and nurse {Name(c)} until the little eyes close.{passed}";
+        return c.Gender == Gender.Female
+            ? $"You settle down and nurse {Name(c)} until the little eyes close.{passed}"
+            : $"You warm some milk and feed {Name(c)} until the little eyes close.{passed}";
     }
 
     public static string Change(Character c)

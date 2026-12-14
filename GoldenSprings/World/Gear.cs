@@ -12,6 +12,10 @@ public static class Gear
     public const string Boots = "boots";
     public const string Poke = "roomy-poke";
     public const string Claim = "claim";
+    public const string Satchel = "buckskin-satchel";
+
+    /// <summary>The panning level at which Hattie sets the satchel out, and what it holds on top of her pokes.</summary>
+    public const int SatchelLevel = 6, SatchelGrains = 500;
     public const string Pick = "miners-pick";
     public const string Axe = "felling-axe";
 
@@ -29,6 +33,9 @@ public static class Gear
     public const string Needles = "needles";
     public const string Hoe = "garden-hoe";
     public const string Seeds = "garden-seeds";
+    public const string StableNails = "stable-nails";
+    public const string Saddlebags = "saddlebags";
+    public const string Oats = "oats";
 
     /// <summary>Only offered to a woman who is expecting or has a baby.</summary>
     public static readonly string[] ForBaby = { DiaperCloth, DiaperPins, WashTub, Soap };
@@ -45,6 +52,7 @@ public static class Gear
         new(Shovel, "Short digging shovel", 150, "Used together with your pan: press Shift+E on the street to take it in hand. You dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more.", 5),
         new(Boots, "Stout dry boots", 250, "Keep your feet dry and your legs steady, so you can make one more pan each session.", 3),
         new(Poke, "Roomier poke", 50, "A second pouch sewn onto your belt. You carry both pokes, and it holds two hundred grains, so together they hold three hundred.", 0.1),
+        new(Satchel, "Buckskin satchel", 200, "A stout bag on a shoulder strap. It holds five hundred grains of gold, on top of what your pokes hold.", 1),
         new(Axe, "Felling axe", 200, "A sharp, well-balanced axe for chopping wood. Press Shift+E on the street to take it in hand. Dusty can show you how to swing it, and Tom Ashby at the sawmill buys the logs.", 5),
         new(Pick, "Miner's pick", 400, "A heavy iron pick for working the rock face above the creek. Press Shift+E on the street to take it in hand. You need panning level 5 and Strength 8 to swing it well.", 5),
         new(RockerBox, "Rocker box", 300, "A wooden box on rockers that washes far more gravel than a pan. It stays at the creek. You can work it alone, or faster with a hired partner.", 0),
@@ -59,6 +67,9 @@ public static class Gear
         new(Needles, "Paper of needles", 6, "Five needles.", 0.1),
         new(Hoe, "Garden hoe", 50, "For digging a garden beside your cabin.", 3),
         new(Seeds, "Paper of garden seeds", 10, "Enough for one planting.", 0.1),
+        new(StableNails, "Sack of stable nails", 40, "Enough nails to put up a stable beside your cabin.", 3),
+        new(Saddlebags, "Leather saddlebags", 150, "A pair for your mule to wear. They hold a thousand grains of gold, on top of what you carry.", 0),
+        new(Oats, "Sack of oats", 10, "A week of feed for your mule.", 0),
         new(ChestNails, "Paper of chest nails", 20, "Enough nails to build one chest for your cabin.", 1),
     };
 

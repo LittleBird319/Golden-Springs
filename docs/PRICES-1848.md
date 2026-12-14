@@ -25,6 +25,7 @@ many dollars out west).
 | Short shovel | $1.50 | Within the $1 to $2 shovel range. |
 | Dry leather boots | $2.50 | A pair of boots, 1848. |
 | Roomier poke | 50 cents | A guess for a sewn pouch; not researched. |
+| Buckskin satchel | $2 | A game price; not researched. |
 | Bread and bacon for the road | 8 cents | About a pound of bacon at 6 cents plus bread. |
 | Claim on the creek | $15 | A game price; there was no standard fee. |
 
@@ -62,6 +63,7 @@ many dollars out west).
 - Garrett Collection, History of United States Coinage, chapter 11 (gold dust at $16 in San Francisco, $18 or more in the East, September 1848): pcgs.com/books/garret/chapter11
 - University of Missouri library guide, Prices and Wages 1840-1849: libraryguides.missouri.edu/pricesandwages/1840-1849
 - Old Stone Fort wage data, 18th and 19th century wages: theoldstonefort.org
+- Mule, $12; saddlebags, $1.50; stable nails, 40 cents; a week of oats, 10 cents; the doctor's tonic, 50 cents: game prices, not researched. Real mules cost far more.
 - NBER, Wage Trends 1800-1900: nber.org/system/files/chapters/c2486/c2486.pdf
 - National Park Service, Fort Scott sutler prices, 1845: nps.gov/fosc/learn/education/sutler9.htm
 - Colby College, Maine general store records of the 1840s: web.colby.edu/csc-home

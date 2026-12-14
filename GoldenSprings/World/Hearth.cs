@@ -16,11 +16,14 @@ public static class Hearth
     public static string HaulStone(Character c)
     {
         if (c.Fatigue >= TooTired) return "You are too worn out to haul stone. Rest first.";
-        c.StoneStacked++;
+        // A fed mule takes a second load on the same trip.
+        int loads = Mule.Working(c) ? Math.Max(1, Math.Min(2, StoneLoads - c.StoneStacked)) : 1;
+        c.StoneStacked += loads;
         c.Fatigue = Math.Min(100, c.Fatigue + 10);
         Rules.AddEffort(c, 0, 2);
         var passed = Pass(c, SecondsPerHour / 2);
-        return $"You gather fieldstone and haul a load to your cabin. {c.StoneStacked} of {StoneLoads} loads {(c.StoneStacked == 1 ? "is" : "are")} there. {passed}".TrimEnd();
+        var how = loads > 1 ? $"You and {Mule.Name(c)} haul two loads of fieldstone to your cabin." : "You gather fieldstone and haul a load to your cabin.";
+        return $"{how} {c.StoneStacked} of {StoneLoads} loads {(c.StoneStacked == 1 ? "is" : "are")} there. {passed}".TrimEnd();
     }
 
     public static bool NeedsStone(Character c) => c.HasCabin && c.Chimney != Stone && c.StoneStacked < StoneLoads;
