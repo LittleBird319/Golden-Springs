@@ -111,6 +111,7 @@ public sealed class Character
     public int JumpersBeaten { get; set; }
     public bool HasStrongbox { get; set; }
     public int BoxCents { get; set; }
+    public int BoxGold { get; set; }
     public bool HasPen { get; set; }
     public int DogDay { get; set; }
     public string DogName { get; set; } = "";

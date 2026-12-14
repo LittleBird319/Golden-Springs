@@ -911,7 +911,7 @@ public sealed class GameWindow : Form
         show(said);
     }
 
-    private static string Snapshot(Character c) => string.Join(",", c.MoneyCents, c.BoxCents, c.SewingPoints, c.PiecesSewn, c.GardenDug, c.PlantedDay,
+    private static string Snapshot(Character c) => string.Join(",", c.MoneyCents, c.BoxCents, c.BoxGold, c.GoldGrains, c.SewingPoints, c.PiecesSewn, c.GardenDug, c.PlantedDay,
         c.WateredDay, c.Produce, c.BerryDay, c.Hunger, c.HasOldClaim, c.SharePartner, c.HasLongTom, c.HasStrongbox, c.HasPen, c.DogDay);
 
     private void Menu(string message, List<(string, Action)> items, Action back) =>
@@ -966,12 +966,28 @@ public sealed class GameWindow : Form
         var c = _character!;
         _scene = "strongbox";
         void Back() { _scene = null; ShowCabin("You lock the strongbox"); }
-        Menu($"{message.TrimEnd('.')}. You have {Chores.Money(c.MoneyCents)} on you and {Chores.Money(c.BoxCents)} locked away", new List<(string, Action)>
-        {
-            ("Lock your money in", () => Act(Jumpers.PutIn, ShowStrongbox, "strongbox")),
-            ("Take your money out", () => Act(Jumpers.TakeOut, ShowStrongbox, "strongbox")),
-            ("Close the strongbox", Back),
-        }, Back);
+        var items = new List<(string, Action)>();
+        if (c.MoneyCents > 0) items.Add(($"Put money in, you have {Chores.Money(c.MoneyCents)}", () => ShowBoxMoney(true)));
+        if (c.GoldGrains > 0) items.Add(($"Put in the gold from your poke, {Rules.SpokenGold(c.GoldGrains)}", () => Act(Jumpers.PutGold, ShowStrongbox, "strongbox")));
+        if (c.BoxCents > 0) items.Add(($"Take money out, {Chores.Money(c.BoxCents)} inside", () => ShowBoxMoney(false)));
+        if (c.BoxGold > 0) items.Add(($"Take gold out, {Rules.SpokenGold(c.BoxGold)} inside", () => Act(Jumpers.TakeGold, ShowStrongbox, "strongbox")));
+        items.Add(("Close the strongbox", Back));
+        Menu($"{message.TrimEnd('.')}. {Jumpers.Holds(c)}. It takes only money and gold", items, Back);
+    }
+
+    /// <summary>How much money to put in or take out: all of it, half, or a round sum.</summary>
+    private void ShowBoxMoney(bool putting)
+    {
+        var c = _character!;
+        int have = putting ? c.MoneyCents : c.BoxCents;
+        var sums = new List<int> { have };
+        if (have / 2 > 0) sums.Add(have / 2);
+        foreach (var s in new[] { 500, 100, 25 }) if (s < have && !sums.Contains(s)) sums.Add(s);
+        var items = sums.Select(s => (s == have ? $"All of it, {Chores.Money(s)}" : Chores.Money(s), (Action)(() =>
+            Act(x => putting ? Jumpers.PutMoney(x, s) : Jumpers.TakeMoney(x, s), ShowStrongbox, "strongbox")))).ToList();
+        void Back() => ShowStrongbox(putting ? "You keep your money" : "You leave it locked away");
+        items.Add(("Never mind", Back));
+        Menu(putting ? "How much will you lock away?" : "How much will you take out?", items, Back);
     }
 
     private void PetDog(Action<string> back)
@@ -1234,7 +1250,7 @@ public sealed class GameWindow : Form
             if (Sewing.HasKit(c)) items.Add(("Sit down and sew", () => ShowSewing("Your sewing", ShowCabin)));
             if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCabin)));
             items.Add(("Tend your garden", () => ShowGarden(Garden.Check(c))));
-            if (c.HasStrongbox) items.Add(($"Open your strongbox, {Chores.Money(c.BoxCents)} inside", () => ShowStrongbox("Your strongbox")));
+            if (c.HasStrongbox) items.Add(("Open your strongbox", () => ShowStrongbox("Your strongbox")));
             items.Add((c.HasPen ? "Visit the dog pen" : $"Build a dog pen, {Say.Count(Jumpers.PenLogs, "log")}", () => ShowPen(c.HasPen ? PenText() : "")));
         }
         if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () =>
@@ -1944,7 +1960,7 @@ public sealed class GameWindow : Form
                 SaveStore.Save(c);
                 ShowGoose(said ?? "You can't afford coffee.");
             }),
-            ("Hear the gossip", () =>
+            ("Talk to Hen", () =>
             {
                 var said = Goose.Gossip(c);
                 SaveStore.Save(c);

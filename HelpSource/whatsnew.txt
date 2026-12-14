@@ -2,6 +2,9 @@ WHAT'S NEW
 
 VERSION 0.32.0
 Sleeping rough has a new risk: now and then a thief goes through your pockets at night. A grown dog will chase them off.
+The strongbox holds gold as well as money. Put in or take out as much money as you like.
+At the Golden Goose, "Hear the gossip" is now "Talk to Hen," so H tells you your hunger and thirst again.
+On Main Street, the creek no longer drops out as you pass the rock face.
 
 VERSION 0.31.0
 You can look after your baby. Hattie sells diaper cloth, pins, a wash tub and soap. Nurse, change, soothe and bathe the baby, wash diapers, and build a cradle.

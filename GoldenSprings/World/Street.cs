@@ -41,13 +41,17 @@ public static class Street
         (Place.Sawmill, "sawmill", 10),
     };
 
-    /// <summary>The loudest place from here: its sound, and 1 when she is there down to 0 when out of earshot.</summary>
-    public static (string? Sound, float Nearness) Audible(int x, int y)
+    /// <summary>
+    /// What she hears from here: the loudest place other than the creek, with 1 when she is there down to 0 when out
+    /// of earshot, and the creek on its own, so the creek never cuts out when another place is nearer.
+    /// </summary>
+    public static (string? Sound, float Nearness, float Creek) Audible(int x, int y)
     {
-        var best = Heard// The creek is just as loud all along its bank.
+        float creek = Math.Max(0f, 1f - (x - West) / (float)Heard.First(h => h.PlaceId == Place.Creek).Range);
+        var best = Heard.Where(h => h.PlaceId != Place.Creek)// The creek is just as loud all along its bank.
             .Select(h => (h.Sound, Nearness: 1f - (h.PlaceId == Place.Creek ? x - West : StepsTo(x, y, At(h.PlaceId))) / (float)h.Range))
             .OrderByDescending(h => h.Nearness).First();
-        return best.Nearness > 0 ? (best.Sound, best.Nearness) : (null, 0f);
+        return best.Nearness > 0 ? (best.Sound, best.Nearness, creek) : (null, 0f, creek);
     }
 
     public static Spot At(string placeId) => Spots.First(s => s.PlaceId == placeId);

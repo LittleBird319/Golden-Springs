@@ -776,7 +776,7 @@ public static class Rules
         };
         if (Family.Status(c) is { Length: > 0 } family) lines.Add(family);
         if (Sewing.HasKit(c)) lines.Add(Sewing.Status(c));
-        if (c.HasStrongbox) lines.Add($"Your strongbox holds {Chores.Money(c.BoxCents)}.");
+        if (c.HasStrongbox) lines.Add($"Your strongbox: {Jumpers.Holds(c).ToLowerInvariant()}.");
         return lines;
     }
 }
