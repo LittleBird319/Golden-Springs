@@ -92,7 +92,7 @@ public static class Sewing
             Do(c, job);
             pieces++;
         }
-        if (pieces == 0) return "You can't sew any more just now.";
+        if (pieces == 0) return Blocker(c, Jobs[0]) is { Length: > 0 } why ? why : "It is too near bedtime to start a piece.";
         return $"You sew {Say.Count(pieces, "piece")} and earn {Chores.Money(c.MoneyCents - before)} after cloth.{LevelNews(c, level)}";
     }
 

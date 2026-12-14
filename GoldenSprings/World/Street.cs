@@ -117,7 +117,8 @@ public static class Street
         }
         if (here != null) parts.Add(Lined(x, y, here.Facing, c).Replace("ahead", "to the " + here.Facing).Replace("in front of you", "to the " + here.Facing));
         var west = Spots.Where(s => s.X < x).OrderByDescending(s => s.X).FirstOrDefault();
-        var east = Spots.Where(s => s.X > x).OrderBy(s => s.X).FirstOrDefault();
+        // Up or down the bank, town is not a straight walk east.
+        var east = Spots.Where(s => s.X > x && y >= South && y <= North).OrderBy(s => s.X).FirstOrDefault();
         if (west != null) parts.Add($"West: {(c == null ? west.Name : NameFor(c, west))}, {Say.Count(x - west.X, "step")}.");
         if (east != null) parts.Add($"East: {(c == null ? east.Name : NameFor(c, east))}, {Say.Count(east.X - x, "step")}.");
         return string.Join(" ", parts);

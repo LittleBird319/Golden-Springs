@@ -680,7 +680,7 @@ public sealed class GameWindow : Form
                     found = ". " + Rules.Gather(_character);
                     SaveStore.Save(_character);
                 }
-                ShowCreek("At the creek" + found + pal);
+                ShowCreek(("At the creek" + found).TrimEnd('.') + pal);
                 break;
             case Place.RockFace:
                 var dug = "";
@@ -689,7 +689,7 @@ public sealed class GameWindow : Form
                     dug = ". " + Rules.GatherRock(_character);
                     SaveStore.Save(_character);
                 }
-                ShowRockFace("At the rock face" + dug + pal);
+                ShowRockFace(("At the rock face" + dug).TrimEnd('.') + pal);
                 break;
             case Place.BoardingHouse:
                 _speech.LeadWith("door-open");
