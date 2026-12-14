@@ -66,7 +66,8 @@ public sealed class WalkScreen : IScreen, IReadableScreen
             Say($"{_message}. Walking to {Street.NameFor(_c, _goal)}.");
             return;
         }
-        Say($"{_message}. You are on Main Street, facing {_c.Facing}. {lined}{help}");
+        var where = _c.StreetY < Street.South || _c.StreetY > Street.North ? "on the creek bank" : "on Main Street";
+        Say($"{_message}. You are {where}, facing {_c.Facing}. {lined}{help}");
     }
 
     public bool HandleKey(Keys key, Keys modifiers)

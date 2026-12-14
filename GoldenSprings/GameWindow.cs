@@ -1032,8 +1032,12 @@ public sealed class GameWindow : Form
         {
             _scene = null;
             if (c.SleepPending) { ShowGameMenu("You come to as night falls"); return; }
-            if (c.HasCabin) { _placeId = Place.Cabin; _place = ShowCabin; ShowCabin("You wake up in your own cabin with a sore head"); }
-            else { _placeId = Place.BoardingHouse; _place = ShowBoardingHouse; ShowBoardingHouse("You wake up at Widow Bell's with a sore head"); }
+            var home = Street.At(c.HasCabin ? Place.Cabin : Place.BoardingHouse);
+            (c.StreetX, c.StreetY, c.Facing) = (home.X, home.Y, home.Facing);
+            _placeId = home.PlaceId;
+            _place = c.HasCabin ? ShowCabin : ShowBoardingHouse;
+            SaveStore.Save(c);
+            _place(c.HasCabin ? "You wake up in your own cabin with a sore head" : "You wake up at Widow Bell's with a sore head");
         }
         Menu(said, new List<(string, Action)> { ("Wake up", Wake) }, Wake);
     }
