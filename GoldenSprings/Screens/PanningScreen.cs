@@ -81,12 +81,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         switch (key)
         {
             case Keys.T:
-                var (text, level) = Rules.TestPan(_character, _spots[_spotIndex], _rng);
-                _lastText = text;
-                var mode = _settings.ScoopFeedback;
-                if (mode == ScoopFeedback.SpeechOnly || !_speech.EffectsOn) _speech.Speak(text);
-                else if (mode == ScoopFeedback.SoundOnly) _speech.SoundOnly($"test-scoop-{level}", text);
-                else _speech.SoundThenSpeak($"test-scoop-{level}", text);
+                TestScoop();
                 return true;
             case Keys.Escape:
                 _onBack();
@@ -128,8 +123,20 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         _speech.Speak(_lastText);
     }
 
+    /// <summary>T: a free test scoop of the spot she is at, before she wades in or while she pans.</summary>
+    private void TestScoop()
+    {
+        var (text, level) = Rules.TestPan(_character, _spots[_spotIndex], _rng);
+        _lastText = text;
+        var mode = _settings.ScoopFeedback;
+        if (mode == ScoopFeedback.SpeechOnly || !_speech.EffectsOn) _speech.Speak(text);
+        else if (mode == ScoopFeedback.SoundOnly) _speech.SoundOnly($"test-scoop-{level}", text);
+        else _speech.SoundThenSpeak($"test-scoop-{level}", text);
+    }
+
     private bool HandlePanning(Keys key)
     {
+        if (key == Keys.T) { TestScoop(); return true; }
         if (key == Keys.Enter) { PanOnce(); return true; }
         if (key == Keys.A && Rules.AutoPanUnlocked(_character)) { AutoPan(); return true; }
         if (key == Keys.Escape) { Finish(stoppedEarly: true); return true; }

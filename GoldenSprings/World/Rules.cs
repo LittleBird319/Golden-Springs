@@ -654,7 +654,7 @@ public static class Rules
         if (Effective(c).Wits <= 4 && rng.Next(100) < 30)
             level = Math.Clamp(level + (rng.Next(2) == 0 ? -1 : 1), 0, 4);
         var words = new[] { "very poor", "poor", "fair", "good", "rich" };
-        return ($"You swirl a small test scoop from the {spot.Name.ToLowerInvariant()}. The sand looks {words[level]}.", level);
+        return ($"You swirl a small test scoop from {(spot.Name == "Your claim" ? "your claim" : "the " + spot.Name.ToLowerInvariant())}. The sand looks {words[level]}.", level);
     }
 
     public static string Clock(Character c) => $"Day {c.Day}, {TimeOfDay(c)}";
