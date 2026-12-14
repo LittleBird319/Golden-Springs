@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.32.0
+Sleeping rough has a new risk: now and then a thief goes through your pockets at night. A grown dog will chase them off.
+
 VERSION 0.31.0
 You can look after your baby. Hattie sells diaper cloth, pins, a wash tub and soap. Nurse, change, soothe and bathe the baby, wash diapers, and build a cradle.
 Golden Springs has pictures now, for people who can see. There is one for each place, and they never get in the way of your keys or screen reader.

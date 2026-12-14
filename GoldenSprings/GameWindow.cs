@@ -521,6 +521,15 @@ public sealed class GameWindow : Form
             _place = ShowCabin;
             ShowCabin($"{report.TrimEnd('.')}. You are inside your cabin. {Rules.Clock(c)}");
         }
+        else if (c.ThiefDay == c.Day)
+        {
+            // A thief came in the night: a picture of it, and a moment to hear what happened.
+            if (c.ThiefTook > 0) _speech.LeadWith("coins");
+            else _speech.LeadWith("guard-dog");
+            _scene = c.ThiefTook > 0 ? "thief" : "thief-chased";
+            Menu(report, new List<(string, Action)> { ("Get up", () => ShowGameMenu("You shake out your blankets")) },
+                () => ShowGameMenu("You shake out your blankets"));
+        }
         else ShowGameMenu(report);
     }
 

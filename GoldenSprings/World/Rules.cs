@@ -344,8 +344,7 @@ public static class Rules
     /// Whether she watched the sleep scene or skipped it makes no difference to any of this.
     /// </summary>
     public static string RoughWarning =>
-        "Sleeping rough by the creek costs nothing and nothing is taken from you, but you rest less well, and the creek can rise in the night and soak you. " +
-        "Later there will be thieves and claim jumpers too.";
+        "Sleeping rough by the creek costs nothing, but you rest less well, the creek can rise in the night and soak you, and now and then a thief goes through your pockets.";
 
     public static string WakeUp(Character c, Random? rng = null)
     {
@@ -367,6 +366,7 @@ public static class Rules
         var parts = new List<string> { $"It is 6 o'clock in the morning on day {c.Day}." };
         if (place == "bed") parts.Add("You slept well in a real bed.");
         if (place == "bunk") parts.Add((cold && !fire ? "You slept in your own cabin" : "You slept well in your own cabin") + ", so your body kept a quarter more from yesterday's work than it would have by the creek.");
+        if (place == "rough" && Thieves.Night(c, rng) is { Length: > 0 } thief) parts.Add(thief);
         if (flooded) parts.Add("In the night the creek rose and soaked your blankets. You are cold and rested badly, and your body learned less from yesterday.");
         if (cold && place == "bunk" && fire) parts.Add("Your fire kept the cabin warm through a cold night.");
         else if (cold && place != "bed")

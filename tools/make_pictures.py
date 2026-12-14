@@ -378,7 +378,20 @@ def jumper_scene(x, mood):
             oval(x, bx+20, by-13, 2.5, 2.5, 0x111111); line(x, c, 7, (bx-6, by-4), (bx-28, by-22))
         dog(x, 700, 555, 1.2)
 
-for name, draw in (('creek-bend', bend), ('gravel-bar', gravel_bar), ('claim-ground', claim_ground), ('sewing', sewing),
+def thief(x, chased):
+    sky(x, 0x14213d, 0x3b4a6b, sun=False); oval(x, 790, 100, 44, 44, 0xf3ead8); oval(x, 808, 88, 40, 40, 0x1c2a49)
+    hills(x, 330, 0x26324a, 0x2c3f33); ground(x, 390, 0x4a5040, 18, 0x363c2e)
+    creek(x, [(-20, 440), (980, 455)], 70)
+    poly(x, 0x8a4a3a, [(90, 520), (380, 510), (430, 565), (80, 565)]); oval(x, 100, 525, 44, 42, 0xc99a78); oval(x, 100, 496, 46, 18, 0x4a2f1a)
+    line(x, 0x2a1a10, 4, (86, 524), (102, 524)); line(x, 0x2a1a10, 4, (112, 524), (126, 524))
+    if chased:
+        person(x, 800, 545, 0x2f3440, 0x111111, 1.35); dog(x, 590, 555, 1.25)
+        for i in range(3): line(x, 0xd8d8d8, 5, (870+i*16, 420+i*40), (940, 420+i*40))
+    else:
+        person(x, 470, 550, 0x2f3440, 0x111111, 1.35); oval(x, 530, 495, 26, 30, 0x8a6a3a); oval(x, 530, 468, 14, 8, 0x5a4020)
+        oval(x, 556, 530, 9, 9, 0xf2c23e); oval(x, 578, 545, 9, 9, 0xf2c23e)
+
+for name, draw in (('thief', lambda x: thief(x, False)), ('thief-chased', lambda x: thief(x, True)), ('creek-bend', bend), ('gravel-bar', gravel_bar), ('claim-ground', claim_ground), ('sewing', sewing),
                    ('garden-dug', lambda x: garden(x, 'dug')), ('garden-growing', lambda x: garden(x, 'growing')), ('garden-ripe', lambda x: garden(x, 'ripe')),
                    ('garden-winter', lambda x: garden(x, 'winter')), ('strongbox', strongbox), ('dog-pen', dog_pen),
                    ('jumper', lambda x: jumper_scene(x, 'faceoff')), ('jumper-beaten', lambda x: jumper_scene(x, 'beaten')), ('knocked-out', lambda x: jumper_scene(x, 'out')),
