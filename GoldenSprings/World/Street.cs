@@ -9,11 +9,17 @@ public static class Street
     public const int West = 0, East = 56, South = -2, North = 2;
 
     /// <summary>Something to walk up to: stand on (X, Y), face Facing, press Enter.</summary>
-    public sealed record Spot(string PlaceId, string Name, int X, int Y, string Facing);
+    public sealed record Spot(string PlaceId, string Name, int X, int Y, string Facing, string Water = "");
+
+    /// <summary>How far the creek bank runs: south to the gravel bar, north to the bend, and on to her claim.</summary>
+    public const int BankSouth = -10, BankNorth = 10, ClaimNorth = 18, ClaimY = 16;
 
     public static readonly Spot[] Spots =
     {
-        new(Place.Creek, "the creek", West, 0, "west"),
+        new(Place.Creek, "the creek shallows", West, 0, "west", "Shallows"),
+        new(Place.Creek, "the bend", West, 8, "west", "Bend"),
+        new(Place.Creek, "the gravel bar", West, -8, "west", "Rocky gravel bar"),
+        new(Place.Creek, "your claim", West, ClaimY, "west", "Your claim"),
         new(Place.RockFace, "the rock face", 4, North, "north"),
         new(Place.BoardingHouse, "the boarding house", 20, North, "north"),
         new(Place.Assayer, "the assayer's office", 26, South, "south"),
@@ -38,7 +44,8 @@ public static class Street
     /// <summary>The loudest place from here: its sound, and 1 when she is there down to 0 when out of earshot.</summary>
     public static (string? Sound, float Nearness) Audible(int x, int y)
     {
-        var best = Heard.Select(h => (h.Sound, Nearness: 1f - StepsTo(x, y, At(h.PlaceId)) / (float)h.Range))
+        var best = Heard// The creek is just as loud all along its bank.
+            .Select(h => (h.Sound, Nearness: 1f - (h.PlaceId == Place.Creek ? x - West : StepsTo(x, y, At(h.PlaceId))) / (float)h.Range))
             .OrderByDescending(h => h.Nearness).First();
         return best.Nearness > 0 ? (best.Sound, best.Nearness) : (null, 0f);
     }
@@ -46,7 +53,7 @@ public static class Street
     public static Spot At(string placeId) => Spots.First(s => s.PlaceId == placeId);
 
     /// <summary>Steps from where she stands to a place: along the street, then across to the door.</summary>
-    public static int StepsTo(int x, int y, Spot s) => Math.Abs(s.X - x) + (s.Facing is "north" or "south" ? Math.Abs(s.Y - y) : 0);
+    public static int StepsTo(int x, int y, Spot s) => Math.Abs(s.X - x) + (s.Facing is "north" or "south" || s.Water.Length > 0 ? Math.Abs(s.Y - y) : 0);
 
     public static string NameFor(Characters.Character c, Spot s) => s.PlaceId == Place.Cabin && c.HasCabin ? "your cabin" : s.Name;
 
@@ -63,17 +70,24 @@ public static class Street
         _ => (-1, 0),
     };
 
-    public static bool Inside(int x, int y) => x >= West && x <= East && y >= South && y <= North;
+    public static bool Inside(int x, int y, Characters.Character? c = null) =>
+        x >= West && x <= East && y >= South && y <= North
+        || x == West && y >= BankSouth && y <= (HasClaim(c) ? ClaimNorth : BankNorth);
+
+    private static bool HasClaim(Characters.Character? c) => c != null && Gear.Has(c, Gear.Claim);
+
+    /// <summary>The places she can find: her claim is only there once she has one.</summary>
+    public static IEnumerable<Spot> Seen(Characters.Character? c) => Spots.Where(s => s.Water != "Your claim" || HasClaim(c));
 
     /// <summary>The door (or creek) she is standing at and facing, if any. The ends of the street are as wide as the street.</summary>
-    public static Spot? Here(int x, int y, string facing) => Spots.FirstOrDefault(s =>
-        s.Facing == facing && s.X == x && (facing is "east" or "west" || s.Y == y));
+    public static Spot? Here(int x, int y, string facing, Characters.Character? c = null) => Seen(c).FirstOrDefault(s =>
+        s.Facing == facing && s.X == x && (facing is "east" or "west" ? Math.Abs(s.Y - y) <= North : s.Y == y));
 
     /// <summary>What lines up with her: a door to the left or right as she walks the street, or ahead or behind across it.</summary>
     public static string Lined(int x, int y, string facing, Characters.Character? c = null)
     {
         var parts = new List<string>();
-        foreach (var s in Spots.Where(s => s.X == x && s.Facing is "north" or "south"))
+        foreach (var s in Seen(c).Where(s => s.X == x && (s.Facing is "north" or "south" || (s.Water.Length > 0 && s.Y == y))))
         {
             var side = s.Facing == facing ? "ahead" : s.Facing == Turn(facing, 2) ? "behind you"
                 : s.Facing == Turn(facing, -1) ? "on your left" : "on your right";
@@ -90,6 +104,17 @@ public static class Street
     {
         var parts = new List<string>();
         var here = Spots.FirstOrDefault(s => s.X == x && s.Facing is "north" or "south");
+        if (x == West)
+        {
+            // Along the bank: what lies north and south of her.
+            var bank = Seen(c).Where(s => s.Water.Length > 0).ToList();
+            var at = bank.FirstOrDefault(s => Math.Abs(s.Y - y) <= North);
+            if (at != null) parts.Add($"The water at {(c == null ? at.Name : NameFor(c, at))} is to the west.");
+            var up = bank.Where(s => s.Y > y && s != at).OrderBy(s => s.Y).FirstOrDefault();
+            var down = bank.Where(s => s.Y < y && s != at).OrderByDescending(s => s.Y).FirstOrDefault();
+            if (up != null) parts.Add($"North: {up.Name}, {Say.Count(up.Y - y, "step")}.");
+            if (down != null) parts.Add($"South: {down.Name}, {Say.Count(y - down.Y, "step")}.");
+        }
         if (here != null) parts.Add(Lined(x, y, here.Facing, c).Replace("ahead", "to the " + here.Facing).Replace("in front of you", "to the " + here.Facing));
         var west = Spots.Where(s => s.X < x).OrderByDescending(s => s.X).FirstOrDefault();
         var east = Spots.Where(s => s.X > x).OrderBy(s => s.X).FirstOrDefault();

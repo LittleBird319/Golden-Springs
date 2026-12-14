@@ -29,14 +29,14 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
 
     /// <param name="onDone">Called with a summary when the session is over, after time has passed.</param>
     /// <param name="onBack">Called when she leaves without panning.</param>
-    public PanningScreen(Announcer speech, Settings settings, Character character, Action<string> onDone, Action onBack)
+    public PanningScreen(Announcer speech, Settings settings, Character character, string water, Action<string> onDone, Action onBack)
     {
         _speech = speech;
         _settings = settings;
         _character = character;
         _onDone = onDone;
         _onBack = onBack;
-        _spots = Rules.SpotsFor(character);
+        _spots = Rules.SpotsFor(character).Where(s => s.Name == water).DefaultIfEmpty(Rules.Spots[0]).ToArray();
         _spot = _spots[0];
     }
 
@@ -50,7 +50,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         _speech.SetScenePan(0f);
         _spotIndex = 0;
         _lastText = (ShowHints
-            ? "Where will you pan? Use Up and Down, Home and End, or the first letter, then press Enter. T tests a spot for free. Escape goes back. "
+            ? "Press Enter to wade in and pan here. T tests the gravel for free. Escape goes back. "
             : "") + DescribeSpot();
         _speech.Speak(_lastText);
     }
@@ -104,14 +104,14 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
     private string DescribeSpot()
     {
         var s = _spots[_spotIndex];
-        return $"{s.Name}, {_spotIndex + 1} of {_spots.Length}. {s.Description}";
+        return $"{s.Name}. {s.Description}";
     }
 
     private void StartPanning()
     {
         if (Rules.SpotClosed(_character, _spots[_spotIndex]))
         {
-            _lastText = "The snowmelt has the gravel bar under water today. Choose another spot.";
+            _lastText = "The snowmelt has the gravel bar under water today. Try another part of the creek.";
             _speech.Speak(_lastText);
             return;
         }
@@ -220,6 +220,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
             _pansLeft = Math.Max(0, _pansLeft + e.Pans);
         }
 
+        if (_spot.Name == "Your claim") result += OldClaim.Panned(_character);
         _character.SessionPansLeft = _pansLeft;
         return (result, sounds, kind);
     }

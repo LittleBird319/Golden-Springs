@@ -21,6 +21,11 @@ public static class Goals
         new($"Reach panning level {Homestead.CabinLevel} and raise a cabin of your own on your site.", c => c.HasCabin, "Raised your cabin."),
         new("Build a bed in your cabin.", c => c.HasBunk, "Built a bed."),
         new("Build a cradle for the baby in your cabin.", c => c.HasCradle, "Built a cradle.", Baby.Applies),
+        new("Learn to sew: buy a needle and thread at the general store and finish a piece at your cabin or boarding house.", c => c.PiecesSewn > 0, "Learned to sew."),
+        new("Plant a garden beside your cabin.", c => c.HadGarden, "Planted a garden."),
+        new("Buy an iron strongbox at the general store to guard your money.", c => c.HasStrongbox, "Bought a strongbox."),
+        new("Build a dog pen beside your cabin.", c => c.HasPen, "Built a dog pen."),
+        new("Get a pup from Hen at the Golden Goose.", c => c.DogDay > 0, "Got a dog."),
         new("Work your claim until you have earned fifty dollars from gold.", c => c.EarnedCents >= 5000, "Earned fifty dollars from gold."),
     };
 

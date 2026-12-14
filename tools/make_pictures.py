@@ -298,7 +298,91 @@ def cradle(x):
     infant(x, 410, 372, 1.9); poly(x, 0x3f6f9c, [(450, 372), (680, 380), (650, 440), (430, 430)]); rect(x, 290, 420, 380, 14, 0x75502c)
     for px, py, sz in ((560, 250, 34), (610, 200, 26), (650, 160, 20)): text(x, 'z', px, py, sz*2, 0x4a2a15)
 
-for name, draw in (('title', title), ('street', street), ('creek', at_creek), ('rock-face', rockface), ('boarding-house', boarding), ('assayer', assayer),
+def creek_side(x, seed, flow, width, stones=(), stake=False):
+    """A stretch of the creek bank."""
+    sky(x); hills(x, 330); ground(x, 380, 0xa8a870, seed, 0x7f8050)
+    for t in ((70, 400, 220), (890, 395, 240), (810, 390, 150)): pine(x, *t)
+    creek(x, flow, width); rocks(x, stones)
+    if stake:
+        line(x, 0x6b4423, 12, (170, 500), (170, 380)); sign(x, 'My Claim', 170, 350, 190, 30)
+    person(x, 560, 545, 0xa8432f, 0x6b4a28, 1.25); oval(x, 610, 500, 46, 13, 0x6e7078); oval(x, 610, 496, 36, 8, 0x3f434c); dog(x, 790, 550, .9)
+
+def bend(x): creek_side(x, 12, [(960, 420), (520, 420), (330, 480), (330, 640)], 120, ((240, 440, 22), (600, 380, 16)))
+def gravel_bar(x): creek_side(x, 13, [(-20, 440), (980, 470)], 130, tuple((c, 540+(c % 3)*18, 20+(c % 4)*9) for c in range(40, 960, 82)))
+def claim_ground(x): creek_side(x, 14, [(980, 410), (600, 470), (360, 620)], 110, ((420, 470, 20), (880, 470, 26)), True)
+
+def sewing(x):
+    indoors(x, 0xc99f78, 0xa37c56)
+    rect(x, 90, 400, 250, 24, 0x6e4326); line(x, 0x4a2a15, 14, (115, 424), (115, 520)); line(x, 0x4a2a15, 14, (315, 424), (315, 520))
+    poly(x, 0x5f86b5, [(130, 398), (230, 370), (300, 398), (270, 440), (160, 436)])
+    person(x, 480, 520, 0x5f86b5, None, 1.9, skirt=True)
+    poly(x, 0xf3ead8, [(420, 390), (545, 385), (575, 460), (400, 468)]); line(x, 0xc0c4cc, 4, (505, 372), (540, 410))
+    line(x, 0xa8432f, 2, (540, 410), (590, 380), (560, 450), (520, 430))
+    oval(x, 210, 372, 22, 16, 0xa8432f); oval(x, 270, 385, 12, 14, 0xc9ced6); dog(x, 760, 540, 1.1)
+
+def garden(x, stage):
+    winter = stage == 'winter'
+    sky(x, 0x9fb4c8, 0xe8edf2) if winter else sky(x)
+    hills(x, 350); ground(x, 400, 0xeef2f5 if winter else 0x9db566, 15, 0xc8d2da if winter else 0x6f8c44)
+    planks(x, 40, 250, 210, 190, 0x9a6a3c, 0x6b4423, 30); poly(x, 0x6b4423, [(20, 262), (145, 175), (270, 262)]); door(x, 110, 330, 66, 110)
+    poly(x, 0xdfe5ea if winter else 0x8a6038, [(300, 420), (860, 420), (930, 570), (250, 570)])
+    for i in range(4):
+        y = 445 + i*34; line(x, 0x6b4423, 6, (320-i*14, y), (850+i*14, y))
+        for j in range(8):
+            cx = 345 - i*10 + j*66
+            if stage == 'growing': oval(x, cx, y-9, 12, 11, 0x4f9a45)
+            elif stage == 'ripe':
+                oval(x, cx, y-14, 22, 18, 0x3f8a3a); oval(x, cx+9, y-8, 9, 9, (0xd9412e, 0xf2a23e, 0x7d3f98, 0xd9412e)[i])
+    if stage == 'ripe': oval(x, 215, 535, 44, 26, 0xc99a55); oval(x, 215, 522, 34, 12, 0xd9412e)
+    if not winter: line(x, 0x6b4423, 9, (890, 390), (940, 540)); rect(x, 868, 380, 42, 16, 0x6e7078)
+    dog(x, 140, 560, .85)
+
+def strongbox(x):
+    indoors(x, 0xc99f78, 0xa37c56)
+    rect(x, 330, 340, 300, 190, 0x4b4f58); rect(x, 330, 300, 300, 56, 0x636873)
+    for l in (350, 470, 592): rect(x, l, 300, 18, 230, 0x2f3238)
+    oval(x, 480, 400, 24, 24, 0xe8c25a); rect(x, 474, 402, 12, 34, 0x2f3238)
+    for i in range(14): oval(x, 660+(i % 5)*30, 525-(i // 5)*13, 16, 7, 0xf2c23e)
+    dog(x, 170, 540, 1.1)
+
+def dog_pen(x):
+    sky(x); hills(x, 350); ground(x, 400, 0x9db566, 16, 0x6f8c44)
+    pine(x, 870, 420, 260)
+    rect(x, 130, 330, 190, 130, 0x9a6a3c); poly(x, 0x6b4423, [(110, 340), (225, 262), (340, 340)]); oval(x, 225, 430, 40, 46, 0x2a1a10)
+    dog(x, 520, 500, 1.3)
+    for px in range(90, 930, 62): line(x, 0x8a5a32, 11, (px, 560), (px, 460))
+    for y in (485, 530): line(x, 0x8a5a32, 9, (90, y), (900, y))
+
+def jumper_scene(x, mood):
+    sky(x); hills(x, 330); ground(x, 390, 0xa8a870, 17, 0x7f8050)
+    for t in ((80, 410, 230), (880, 405, 250)): pine(x, *t)
+    creek(x, [(-20, 440), (980, 455)], 80)
+    if mood == 'faceoff':
+        person(x, 330, 550, 0xa8432f, 0x6b4a28, 1.5); dog(x, 180, 555, 1.0)
+        person(x, 660, 550, 0x4a5048, 0x222222, 1.5); rect(x, 640, 358, 42, 14, 0x2b2b2b)
+    elif mood == 'beaten':
+        # The jumper is flat on his back with X marks for eyes.
+        poly(x, 0x4a5048, [(470, 520), (660, 505), (670, 560), (480, 560)]); line(x, 0x3b3b52, 24, (660, 530), (790, 515)); line(x, 0x3b3b52, 24, (660, 550), (800, 560))
+        oval(x, 420, 525, 52, 50, 0xe8b48c); oval(x, 420, 488, 52, 20, 0x3b2a1a)
+        for cx in (402, 440): line(x, 0x2a1a10, 6, (cx-10, 512), (cx+10, 530)); line(x, 0x2a1a10, 6, (cx+10, 512), (cx-10, 530))
+        oval(x, 423, 550, 12, 8, 0x8a3a2a); oval(x, 290, 560, 46, 16, 0x222222)
+        person(x, 190, 545, 0xa8432f, 0x6b4a28, 1.5); dog(x, 880, 555, .9)
+    else:
+        # Knocked out: little birds circle her head.
+        poly(x, 0xa8432f, [(300, 510), (520, 500), (600, 565), (290, 565)]); oval(x, 250, 525, 56, 54, 0xe8b48c); oval(x, 250, 486, 58, 24, 0x6b4423)
+        for cx in (232, 270): line(x, 0x2a1a10, 5, (cx-9, 524), (cx+9, 524))
+        line(x, 0x8a3a2a, 4, (232, 554), (245, 548), (258, 555), (270, 549))
+        for i, (bx, by) in enumerate(((150, 430), (235, 395), (330, 425), (300, 462))):
+            c = (0x2f7fd0, 0xf2c23e, 0xd9412e, 0x3f9a55)[i]
+            oval(x, bx, by, 20, 15, c); oval(x, bx+17, by-10, 11, 10, c); poly(x, 0xf2a23e, [(bx+26, by-12), (bx+40, by-8), (bx+26, by-4)])
+            oval(x, bx+20, by-13, 2.5, 2.5, 0x111111); line(x, c, 7, (bx-6, by-4), (bx-28, by-22))
+        dog(x, 700, 555, 1.2)
+
+for name, draw in (('creek-bend', bend), ('gravel-bar', gravel_bar), ('claim-ground', claim_ground), ('sewing', sewing),
+                   ('garden-dug', lambda x: garden(x, 'dug')), ('garden-growing', lambda x: garden(x, 'growing')), ('garden-ripe', lambda x: garden(x, 'ripe')),
+                   ('garden-winter', lambda x: garden(x, 'winter')), ('strongbox', strongbox), ('dog-pen', dog_pen),
+                   ('jumper', lambda x: jumper_scene(x, 'faceoff')), ('jumper-beaten', lambda x: jumper_scene(x, 'beaten')), ('knocked-out', lambda x: jumper_scene(x, 'out')),
+                   ('title', title), ('street', street), ('creek', at_creek), ('rock-face', rockface), ('boarding-house', boarding), ('assayer', assayer),
                    ('general-store', store), ('golden-goose', goose), ('cabin', cabin), ('cabin-site', cabin_site), ('woodlot', woodlot), ('sawmill', sawmill), ('night', night),
                    ('baby-nurse', baby_nurse), ('baby-change', baby_change), ('baby-rock', baby_rock), ('baby-bath', baby_bath), ('baby-wash', baby_wash), ('cradle', cradle)):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); draw(cairo.Context(s)); s.write_to_png(OUT + name + '.png')

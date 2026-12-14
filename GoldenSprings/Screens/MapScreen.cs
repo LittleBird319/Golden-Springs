@@ -8,11 +8,12 @@ namespace GoldenSprings.Screens;
 public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
 {
     private readonly ISpeech _speech;
-    private readonly List<Place> _places;
+    private sealed record Entry(Street.Spot Spot, string Name, string Description);
+
+    private readonly List<Entry> _places;
     private readonly Action _onBack;
     private readonly Action<Street.Spot> _onGo;
     private readonly int _x, _y;
-    private readonly bool _hasCabin;
     private int _index;
 
     public MapScreen(ISpeech speech, Character character, Action<Street.Spot> onGo, Action onBack)
@@ -20,17 +21,22 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
         _speech = speech;
         _onBack = onBack;
         _onGo = onGo;
-        _hasCabin = character.HasCabin;
         _x = character.StreetX;
         _y = character.StreetY;
-        _places = Place.All.Where(p => character.Knows(p.Id)).OrderBy(Steps).ToList();
+        var places = Place.All.Where(p => character.Knows(p.Id)).Select(p => new Entry(Street.At(p.Id),
+            p.Id == Place.Cabin && character.HasCabin ? "Your cabin" : p.Name, p.Description)).ToList();
+        // The other parts of the creek bank, once she knows the creek.
+        if (character.Knows(Place.Creek))
+            places.AddRange(Street.Seen(character).Where(s => s.Water.Length > 0 && s.Water != "Shallows")
+                .Select(s => new Entry(s, char.ToUpperInvariant(s.Name[0]) + s.Name[1..], Rules.SpotsFor(character).First(w => w.Name == s.Water).Description)));
+        _places = places.OrderBy(Steps).ToList();
     }
 
-    private int Steps(Place p) => Street.StepsTo(_x, _y, Street.At(p.Id));
+    private int Steps(Entry p) => Street.StepsTo(_x, _y, p.Spot);
 
-    private string Distance(Place p) => Steps(p) == 0 ? "right here" : $"{Say.Count(Steps(p), "step")} away";
+    private string Distance(Entry p) => Steps(p) == 0 ? "right here" : $"{Say.Count(Steps(p), "step")} away";
 
-    private string Called(Place p) => p.Id == Place.Cabin && _hasCabin ? "Your cabin" : p.Name;
+    private static string Called(Entry p) => p.Name;
 
     public string? ReadableText =>
         "Places you know\n\n" + string.Join("\n", _places.Select(p => $"{Called(p)}, {Distance(p)}. {p.Description}"));
@@ -55,7 +61,7 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
         switch (key)
         {
             case Keys.Enter:
-                _onGo(Street.At(_places[_index].Id));
+                _onGo(_places[_index].Spot);
                 return true;
             case Keys.Escape:
                 _onBack();

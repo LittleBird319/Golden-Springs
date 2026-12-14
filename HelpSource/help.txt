@@ -41,6 +41,21 @@ THE BABY
 A woman who left home expecting has her baby on day 60. Hattie sells cloth for diapers, pins, a wash tub and soap. Getting them, and building a cradle in your cabin from 2 logs, become goals.
 Once the baby arrives, choose "Tend" at your cabin, or at the boarding house if you have no cabin yet. Check on the baby, nurse, change the diaper, soothe, and give a bath. Wash the dirty diapers when you need clean ones. A cake of soap is good for five washes or baths. You hear crying when the baby is hungry or wet. Widow Bell minds the baby while you work, so no harm comes if you are late.
 
+SEWING
+Anyone can learn to sew. Buy a needle, thread and thimble at Hattie's, then choose "Sit down and sew" at your cabin, or at the boarding house until you have one. A woman mends shirts, hems kerchiefs and sews new shirts. A man patches tents and stitches canvas gold pokes and wagon covers. The pay is the same. Harder pieces open at sewing levels 2 and 3, and their cloth costs money. Your boost grows as you sew. At 25 percent you unlock auto sew. If you have a baby, you can sew it a flannel gown.
+
+A historical note: men did patch and stitch in the gold camps, since there was often no one else to do it. But sewing and keeping house for pay were seen as women's work, and many men thought it shameful to be paid for it. The creator took a bit of creative license with sewing, so that every character can earn from it.
+
+YOUR GARDEN
+Once your cabin stands, buy a garden hoe and a paper of seeds at Hattie's, and choose "Tend your garden" at the cabin. Dig the plot, plant in spring or summer, and water on dry days. Vegetables are ready after 30 days, and watering brings a bigger crop. Berry bushes take about two months, then bear every 10 days in summer and fall. Eat from your baskets, or sell them at the general store. Winter takes anything left in the ground.
+
+PLAYED OUT CLAIMS
+A claim wears thin the more you pan it, and in time it plays out. You will be warned. Then you can stake a new claim with Ezra Penny. Your old claim is still yours. At Ezra's you can sell it to another miner, and haggle over the price, or put a partner on it for half the gold, which you find each morning. At the sawmill, lumber for a long tom on the old claim makes your share bigger. A long tom came a little later than 1848 in most camps, so that is creative license too.
+
+CLAIM JUMPERS, THE STRONGBOX AND YOUR DOG
+Once you have a claim, a claim jumper may turn up now and then. You are told in the morning. Go to your claim to stand and fight, or back away. If you win, the jumper flees and drops a little money. If you lose, they take the gold in your poke and half your money, and you wake up at home with a sore head.
+An iron strongbox from Hattie's keeps money safe in your cabin. Jumpers never get what is locked in it. Build a dog pen at your cabin from 4 stacked logs, then get a pup from Hen at the Golden Goose. After 10 days your dog is grown, and you can set it on a claim jumper. You can name your dog at the pen.
+
 THE ROCKER BOX AND HIRED PARTNERS
 At panning level 5, Hattie sells a rocker box for 3 dollars. It stays at the creek. At the creek, choose to work it, and press Enter for each load. The gold is cleaned out when you stop. You can work alone, or hire a partner for the day, who lets you wash more loads. Paying, talking with your partner and sharing a good cleanup earn loyalty, and a loyal partner saves more gold. While you have a partner for the day, you can also buy them one meal at the boarding house or the Golden Goose. A good cleanup is 40 grains or more. In Settings, you can have the dime shared automatically.
 
@@ -76,11 +91,14 @@ E: choose the tool in your hands.
 Escape: the game menu, with food from your pack, resting, places, tools, review, save and the main menu.
 Main Street runs from the creek at the west end to the sawmill at the east end. From west to east you pass the rock face, the boarding house, the assayer's office, the general store, the Golden Goose, your cabin site and the woodlot. Doors are on the north and south sides. As you pass one, you hear which side it is on and how many steps away. You can hear the creek when you are near the west end.
 
+THE CREEK BANK
+The street brings you to the shallows. The creek runs north and south from there, and you pan whichever part you are standing by. Face north or south and walk along the bank, or side step with Shift plus Left or Right while facing the water. The bend is 8 steps north, the gravel bar 8 steps south, and once you have a claim, it is 16 steps north, past the bend. Press Enter facing west to stop at the water. Space tells you what lies north and south. The map walks you to any of them.
+
 YOUR TOOLS: THE E KEY
 Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. Press Shift+E on the street to change tools. When you choose to chop or mine at a place, you take up the right tool by yourself. Buying a tool does not put it in your hands.
 
 PANNING
-Walk to the creek, press Enter, and choose "Pan for gold." Pick a spot, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. The day moves on while you pan. See TIME. If you press Escape to climb out early, you keep the pans you have strength for.
+Walk to the creek, press Enter, and choose "Pan for gold." Press Enter to wade in, then press Enter for each pan. T tests a spot for free and tells you roughly how rich it is today. The gold shifts overnight, so a spot that was poor yesterday may be good today. The gravel bar is most often rich, and the shallows almost never. After a few empty pans in a row, the next pan always holds gold. The day moves on while you pan. See TIME. If you press Escape to climb out early, you keep the pans you have strength for.
 
 WHAT YOUR POKES HOLD
 Gold is counted in grains. A nugget is 12 grains or more, a flake is 3 to 11 grains, and fine dust is found 1 or 2 grains at a time. Your pokes say what is in them, for example "1 nugget, 2 flakes and 3 grains of fine dust, 41 grains in all". The small leather poke holds 100 grains. The roomier poke from the general store is holds 200 grains and is carried along with it, so together they hold 300. Sell your gold before they fill. Gold that does not fit stays in the creek, up to 300 grains. When you have room, choose "Gather the gold you left in the creek." That takes no pan, no time and no strength. Gold that does not fit at the rock face waits there the same way, and you gather it at the rock face.

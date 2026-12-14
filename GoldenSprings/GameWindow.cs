@@ -82,21 +82,30 @@ public sealed class GameWindow : Form
     private string PictureName()
     {
         if (_screen is SleepScreen) return "night";
-        if (_scene != null && _screen is MenuScreen) return _scene;
+        if (_scene != null && _screen is MenuScreen or NameScreen) return _scene;
         if (!_inWorld || _inOpening || _character == null) return "title";
         return _screen switch
         {
-            PanningScreen or RockerScreen => "creek",
+            PanningScreen or RockerScreen => CreekPicture(),
             ChoppingScreen => "woodlot",
             MiningScreen => "rock-face",
             _ => _placeId switch
             {
                 null => "street",
                 Place.Cabin => _character.HasCabin ? "cabin" : "cabin-site",
+                Place.Creek => CreekPicture(),
                 var id => id, // the other pictures are named after their places
             },
         };
     }
+
+    private string CreekPicture() => _water.Water switch
+    {
+        "Bend" => "creek-bend",
+        "Rocky gravel bar" => "gravel-bar",
+        "Your claim" => "claim-ground",
+        _ => "creek",
+    };
 
     private void ShowPicture()
     {
@@ -546,6 +555,7 @@ public sealed class GameWindow : Form
     /// </summary>
     private void ShowGameMenu(string message)
     {
+        _scene = null;
         _inWorld = true;
         _inOpening = false;
         if (_character!.SleepPending)
@@ -634,6 +644,7 @@ public sealed class GameWindow : Form
         SaveStore.Save(c);
         Rules.FixEquipped(c);
         _placeId = spot.PlaceId;
+        if (spot.Water.Length > 0) _water = spot;
         _place = spot.PlaceId switch
         {
             Place.Creek => ShowCreek,
@@ -649,6 +660,11 @@ public sealed class GameWindow : Form
         switch (spot.PlaceId)
         {
             case Place.Creek:
+                if (spot.Water == "Your claim" && Jumpers.Waiting(c))
+                {
+                    ShowJumper("A claim jumper is digging in your gravel and won't budge");
+                    break;
+                }
                 var found = "";
                 if (_settings.AutoGatherGold && _character!.LeftInCreek > 0 && Rules.PokeRoom(_character) > 0)
                 {
@@ -687,6 +703,7 @@ public sealed class GameWindow : Form
 
     private Action<string>? _place; // the menu of the place she is in, or null out on the street
     private string? _placeId;
+    private Street.Spot _water = Street.At(Place.Creek); // which part of the creek she is at
 
     /// <summary>After doing something indoors she stays there, with that place's choices, until she chooses to leave.</summary>
     private void Stay(string message)
@@ -711,7 +728,9 @@ public sealed class GameWindow : Form
 
     private void ShowCreek(string message)
     {
+        _scene = null;
         var c = _character!;
+        message = message.Replace("At the creek", $"At {Street.NameFor(c, _water)}");
         if (!c.PanReturned && Gear.Has(c, Gear.TinPan))
         {
             // The first time at the creek with a pan of her own, the borrowed one goes home.
@@ -853,7 +872,171 @@ public sealed class GameWindow : Form
         PlaceMenu(blocker == "" ? message : $"{message.TrimEnd('.')}. {blocker}", items);
     }
 
-    private string? _scene; // a picture for what she is doing with the baby
+    private string? _scene; // a picture for what she is doing, when the place's own picture won't do
+
+    /// <summary>
+    /// Does one thing from a menu: sounds if anything changed, the goal news, a save, and back to the menu (or to bed,
+    /// if night fell while she was at it).
+    /// </summary>
+    private void Act(Func<Character, string> act, Action<string> show, params string[] sounds)
+    {
+        var c = _character!;
+        var before = Snapshot(c);
+        var said = act(c);
+        bool did = before != Snapshot(c);
+        var goal = Goals.Advance(c);
+        if (did && sounds.Length > 0) _speech.LeadWith(sounds);
+        if (goal.Length > 0) { _speech.AlsoLeadWith("goal-chime"); said = $"{said.TrimEnd('.')}. {goal}"; }
+        SaveStore.Save(c);
+        if (c.SleepPending) { _scene = null; ShowGameMenu(said); return; }
+        show(said);
+    }
+
+    private static string Snapshot(Character c) => string.Join(",", c.MoneyCents, c.BoxCents, c.SewingPoints, c.PiecesSewn, c.GardenDug, c.PlantedDay,
+        c.WateredDay, c.Produce, c.BerryDay, c.Hunger, c.HasOldClaim, c.SharePartner, c.HasLongTom, c.HasStrongbox, c.HasPen, c.DogDay);
+
+    private void Menu(string message, List<(string, Action)> items, Action back) =>
+        Go(new MenuScreen(_speech, message.TrimEnd('.'), items, back, instantLetters: false));
+
+    private void ShowSewing(string message, Action<string> back)
+    {
+        var c = _character!;
+        _scene = "sewing";
+        void Back() { _scene = null; back("You put your sewing away"); }
+        void Again(string said) => ShowSewing(said, back);
+        var items = new List<(string, Action)>();
+        foreach (var job in Sewing.Jobs.Where(j => Sewing.Level(c) >= j.Level))
+        {
+            var picked = job;
+            var cost = Sewing.Materials(c, job);
+            items.Add(($"{job.Name(c)}, pays {Chores.Money(Sewing.Pay(c, job))}{(cost > 0 ? $", cloth {Chores.Money(cost)}" : "")}, {Say.Count(job.Minutes / 60, "hour")}{(job.Minutes % 60 > 0 ? " and a half" : "")}",
+                () => Act(x => Sewing.Do(x, picked), Again, "sew")));
+        }
+        if (Sewing.AutoUnlocked(c)) items.Add(("Auto sew until you are tired or it gets late", () => Act(Sewing.Auto, Again, "sew", "coins")));
+        if (Baby.Applies(c) && !c.HasBabyClothes)
+            items.Add(($"Sew a gown for the baby, flannel {Chores.Money(News.Cost(c, Sewing.GownCents))}", () => Act(Sewing.Gown, Again, "sew")));
+        items.Add(("Put your sewing away", Back));
+        Menu($"{message.TrimEnd('.')}. {Sewing.Status(c)}", items, Back);
+    }
+
+    private string GardenPicture(Character c) =>
+        Weather.SeasonNow(c) == Weather.Season.Winter ? "garden-winter" : Garden.Ripe(c) || Garden.BerriesRipe(c) ? "garden-ripe"
+        : Garden.Growing(c) ? "garden-growing" : "garden-dug";
+
+    private void ShowGarden(string message)
+    {
+        var c = _character!;
+        _scene = c.GardenDug ? GardenPicture(c) : null;
+        void Back() { _scene = null; ShowCabin("You leave the garden"); }
+        var items = new List<(string, Action)>();
+        if (!c.GardenDug) items.Add(("Dig a plot, three hours", () => Act(Garden.Dig, ShowGarden, "dig", "dig")));
+        else
+        {
+            if (!Garden.Growing(c)) items.Add(($"Plant seed, you have {Say.Count(c.SeedPapers, "paper")}", () => Act(Garden.Plant, ShowGarden, "dig")));
+            else items.Add(("Water the rows", () => Act(Garden.Water, ShowGarden, "wash")));
+            if (c.BerryDay == 0) items.Add(("Set out berry bushes", () => Act(Garden.PlantBerries, ShowGarden, "dig")));
+            if (Garden.Ripe(c) || Garden.BerriesRipe(c)) items.Add(("Pick what is ripe", () => Act(Garden.Harvest, ShowGarden, "pick-crop")));
+        }
+        if (c.Produce > 0) items.Add(($"Eat from your baskets, {c.Produce} put by", () => Act(Garden.Eat, ShowGarden, "eat")));
+        items.Add(("Leave the garden", Back));
+        Menu(message, items, Back);
+    }
+
+    private void ShowStrongbox(string message)
+    {
+        var c = _character!;
+        _scene = "strongbox";
+        void Back() { _scene = null; ShowCabin("You lock the strongbox"); }
+        Menu($"{message.TrimEnd('.')}. You have {Chores.Money(c.MoneyCents)} on you and {Chores.Money(c.BoxCents)} locked away", new List<(string, Action)>
+        {
+            ("Lock your money in", () => Act(Jumpers.PutIn, ShowStrongbox, "strongbox")),
+            ("Take your money out", () => Act(Jumpers.TakeOut, ShowStrongbox, "strongbox")),
+            ("Close the strongbox", Back),
+        }, Back);
+    }
+
+    private string PenText()
+    {
+        var c = _character!;
+        if (!Jumpers.HasDog(c)) return "The pen is empty. Hen at the Golden Goose has pups";
+        return Jumpers.DogGrown(c) ? $"{Jumpers.DogName(c)} is grown and keeping watch" : $"{Jumpers.DogName(c)} is still a pup, tumbling in the straw";
+    }
+
+    private void ShowPen(string message)
+    {
+        var c = _character!;
+        _scene = c.HasPen ? "dog-pen" : null;
+        void Back() { _scene = null; ShowCabin("You leave the pen"); }
+        var items = new List<(string, Action)>();
+        if (!c.HasPen) items.Add(($"Build the pen, {Say.Count(Jumpers.PenLogs, "log")} and three hours", () => Act(Jumpers.BuildPen, ShowPen, "axe-hit", "axe-hit")));
+        if (Jumpers.HasDog(c))
+        {
+            items.Add(("Pet your dog", () => { _speech.LeadWith(Jumpers.DogGrown(c) ? "guard-dog" : "puppy"); ShowPen($"{Jumpers.DogName(c)} leans into your hand, tail thumping"); }));
+            items.Add(("Name your dog", () => Go(new NameScreen(_speech, "Type a name for your dog, then press Enter. Escape leaves it as it was.", _settings.KeyboardEcho,
+                name => { if (name.Length > 0) c.DogName = name; SaveStore.Save(c); ShowPen($"Your dog is {Jumpers.DogName(c)}"); },
+                () => ShowPen("The name stays")))));
+        }
+        items.Add(("Leave the pen", Back));
+        Menu(message.Length > 0 ? message : "Where the dog pen will go", items, Back);
+    }
+
+    private void SellClaim()
+    {
+        var deal = NewDeal(Haggle.Buyer, selling: true, OldClaim.SaleCents);
+        ShowDeal(deal, "A miner at Ezra Penny's desk will take your old claim.", "your old claim", true,
+            price => Act(c => OldClaim.Sell(c, price), ShowAssayer, "coins"), () => Stay("You keep your old claim"));
+    }
+
+    private void ShowShares()
+    {
+        var c = _character!;
+        var items = Workers.All.Select(w => ($"{w.Name}{(c.SharePartner == w.Id ? ", working it now" : "")}. {w.About}",
+            (Action)(() => Act(x => OldClaim.SetPartner(x, w), ShowAssayer, "coins")))).ToList();
+        void Back() => Stay("You leave the old claim as it is");
+        items.Add(("Never mind", Back));
+        Menu("Who will work your old claim for half the gold?", items, Back);
+    }
+
+    // ---- A claim jumper
+
+    private void ShowJumper(string message)
+    {
+        var c = _character!;
+        _scene = "jumper";
+        var items = new List<(string, Action)> { ("Stand and fight", () => FightJumper(false)) };
+        if (Jumpers.DogGrown(c)) items.Insert(0, ($"Set {Jumpers.DogName(c)} on {Jumpers.Them(c)}", () => FightJumper(true)));
+        items.Add(("Back away and let them take what they will", () =>
+        {
+            var said = Jumpers.GiveUp(c);
+            SaveStore.Save(c);
+            ShowGameMenu(said);
+        }));
+        Menu(message, items, () => ShowGameMenu("You slip away. The claim jumper is still there"));
+    }
+
+    private void FightJumper(bool withDog)
+    {
+        var c = _character!;
+        var (won, said) = Jumpers.Fight(c, withDog, _ambientRng);
+        SaveStore.Save(c);
+        _speech.LeadWith(withDog ? new[] { "guard-dog", "punch" } : new[] { "punch" });
+        if (won)
+        {
+            _scene = "jumper-beaten";
+            Menu(said, new List<(string, Action)> { ("Get back to work", () => ShowCreek("At the creek")) }, () => ShowCreek("At the creek"));
+            return;
+        }
+        _speech.AlsoLeadWith("morning");
+        _scene = "knocked-out";
+        void Wake()
+        {
+            _scene = null;
+            if (c.SleepPending) { ShowGameMenu("You come to as night falls"); return; }
+            if (c.HasCabin) { _placeId = Place.Cabin; _place = ShowCabin; ShowCabin("You wake up in your own cabin with a sore head"); }
+            else { _placeId = Place.BoardingHouse; _place = ShowBoardingHouse; ShowBoardingHouse("You wake up at Widow Bell's with a sore head"); }
+        }
+        Menu(said, new List<(string, Action)> { ("Wake up", Wake) }, Wake);
+    }
 
     private void ShowBaby(string message, Action<string> back)
     {
@@ -909,6 +1092,7 @@ public sealed class GameWindow : Form
         if (Workers.CanFeed(c)) items.Add(PartnerMeal(false, ShowBoardingHouse));
         if (Rules.CanGoToBed(c)) items.Add(BedItem());
         if (c.BabyBorn && !c.HasCabin) items.Add(TendItem(ShowBoardingHouse));
+        if (Sewing.HasKit(c) && !c.HasCabin) items.Add(("Sit down and sew", () => ShowSewing("Your sewing", ShowBoardingHouse)));
         items.Add(("Talk to Widow Bell", () => TalkTo(People.WidowBell)));
         PlaceMenu(title, items);
     }
@@ -936,6 +1120,13 @@ public sealed class GameWindow : Form
         var c = _character!;
         var items = new List<(string, Action)>();
         if (c.GoldGrains > 0) items.Add(($"Sell your gold, {Rules.SpokenGold(c.GoldGrains)}", SellGold));
+        if (Gear.Has(c, Gear.Claim) && OldClaim.Thin(c) && !c.HasOldClaim)
+            items.Add(($"Stake a new claim up the creek, {Chores.Money(Gear.ClaimCents)}", () => Act(OldClaim.StakeNew, ShowAssayer, "coins")));
+        if (c.HasOldClaim)
+        {
+            items.Add(("Sell your old claim", SellClaim));
+            items.Add(("Put a partner on your old claim on shares", ShowShares));
+        }
         if (c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
         items.Add(("Talk to Ezra Penny", () => TalkTo(People.EzraPenny)));
@@ -961,6 +1152,8 @@ public sealed class GameWindow : Form
         var c = _character!;
         var items = new List<(string, Action)>();
         if (c.Logs > 0) items.Add(($"Sell your logs, {Say.Count(c.Logs, "log")}", SellLogs));
+        if (c.HasOldClaim && !c.HasLongTom)
+            items.Add(($"Buy lumber and build a long tom on your old claim, {Chores.Money(News.Cost(c, OldClaim.LongTomCents))}", () => Act(OldClaim.BuildLongTom, ShowSawmill, "axe-hit", "axe-hit")));
         items.Add(("Talk to Tom Ashby", () => TalkTo(People.TomAshby)));
         PlaceMenu(message, items);
     }
@@ -988,6 +1181,13 @@ public sealed class GameWindow : Form
                 if (c.SleepPending) { SaveStore.Save(c); ShowGameMenu(said); }
                 else Do(said);
             }));
+        if (c.HasCabin)
+        {
+            if (Sewing.HasKit(c)) items.Add(("Sit down and sew", () => ShowSewing("Your sewing", ShowCabin)));
+            items.Add(("Tend your garden", () => ShowGarden(Garden.Check(c))));
+            if (c.HasStrongbox) items.Add(($"Open your strongbox, {Chores.Money(c.BoxCents)} inside", () => ShowStrongbox("Your strongbox")));
+            items.Add((c.HasPen ? "Visit the dog pen" : $"Build a dog pen, {Say.Count(Jumpers.PenLogs, "log")}", () => ShowPen(c.HasPen ? PenText() : "")));
+        }
         if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () =>
         {
             _speech.LeadWith("log-stack");
@@ -1383,6 +1583,8 @@ public sealed class GameWindow : Form
             if (Storage.Owns(c, item.Id)) continue;
             if (Gear.ForBaby.Contains(item.Id) && !Baby.Applies(c)) continue;
             if (item.Id == Gear.Soap && c.SoapWashes > 0) continue;
+            if (item.Id is Gear.Hoe or Gear.Seeds && !c.HasCabin) continue;
+            if (item.Id == Gear.Seeds && c.SeedPapers > 0) continue;
             if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
             if (item.Id == Gear.RockerBox && Rules.PanningLevel(c) < Workers.RockerLevel) continue;
             if (item.Id == Gear.CabinNails && (c.HasCabin || Rules.PanningLevel(c) < Homestead.CabinLevel)) continue;
@@ -1393,6 +1595,11 @@ public sealed class GameWindow : Form
         }
         if (c.Provisions < Gear.MaxProvisions)
             items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(News.Price(c, Gear.ProvisionCents))}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
+        if (c.HasCabin && !c.HasStrongbox)
+            items.Add(($"Iron strongbox, {Chores.Money(News.Cost(c, Jumpers.StrongboxCents))}. Money locked in it can't be stolen.", () =>
+                Act(Jumpers.BuyStrongbox, ShowStore, "strongbox")));
+        if (c.Produce > 0)
+            items.Add(($"Sell your garden baskets, {c.Produce} for {Chores.Money(Garden.SellPrice(c))}", () => Act(Garden.Sell, ShowStore, "coins")));
         items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
@@ -1474,6 +1681,7 @@ public sealed class GameWindow : Form
         }
         c.MoneyCents -= cents;
         if (item.Id == Gear.Soap) c.SoapWashes += Baby.WashesPerCake; // soap gets used up, so it isn't carried as an item
+        else if (item.Id == Gear.Seeds) c.SeedPapers++;
         else c.Items.Add(item.Id);
         if (Baby.HasSupplies(c)) c.HadBabySupplies = true;
         string hold = item.Id is Gear.Shovel or Gear.Axe or Gear.Pick ? " Press Shift+E on the street to take it in your hands." : "";
@@ -1557,7 +1765,7 @@ public sealed class GameWindow : Form
         _speech.LeadWith("coins");
         if (goal.Length > 0) _speech.AlsoLeadWith("goal-chime");
         SaveStore.Save(c);
-        Stay($"Ezra Penny writes your name in his book. The claim is yours. Your claim is now a place to pan at the creek. {goal}".Trim());
+        Stay($"Ezra Penny writes your name in his book. The claim is yours. It lies north up the creek bank, past the bend. {goal}".Trim());
     }
 
     private void StartPanning()
@@ -1567,7 +1775,7 @@ public sealed class GameWindow : Form
             Stay("Your poke is full. Sell your gold first");
             return;
         }
-        Go(new PanningScreen(_speech, _settings, _character!,
+        Go(new PanningScreen(_speech, _settings, _character!, _water.Water,
             summary =>
             {
                 SaveStore.Save(_character!);
@@ -1688,6 +1896,8 @@ public sealed class GameWindow : Form
             }),
             ("Leave the Golden Goose", Leave),
         };
+        if (c.HasPen && !Jumpers.HasDog(c))
+            items.Insert(items.Count - 1, ($"Buy Hen's pup, {Chores.Money(News.Cost(c, Jumpers.PuppyCents))}", () => Act(Jumpers.BuyPuppy, ShowGoose, "puppy")));
         if (Workers.CanFeed(c)) items.Insert(items.Count - 1, PartnerMeal(true, ShowGoose));
         var prompt = message.Length > 0 ? message : "At the Golden Goose";
         Go(new MenuScreen(_speech, $"{prompt.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));

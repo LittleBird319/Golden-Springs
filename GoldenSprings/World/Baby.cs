@@ -39,19 +39,10 @@ public static class Baby
         return $"{said} Clean diapers: {CleanDiapers(c)}. Waiting to be washed: {c.DirtyDiapers}.";
     }
 
-    /// <summary>Lets game time pass while she does something. Returns anything the clock had to say.</summary>
-    private static string Spend(Character c, int minutes)
-    {
-        var passed = new List<string>();
-        for (int i = 0; i < minutes * Rules.SecondsPerDay / 960; i++)
-            if (Rules.PassASecond(c) is { Length: > 0 } note) passed.Add(note);
-        return passed.Count > 0 ? " " + string.Join(" ", passed) : "";
-    }
-
     public static string Nurse(Character c)
     {
         if (!Hungry(c)) return $"{She(c)} turns {(c.BabyIsGirl ? "her" : "his")} head away. Not hungry yet.";
-        var passed = Spend(c, 20);
+        var passed = Chores.Pass(c, 20);
         c.BabyFedAt = Now(c);
         return $"You settle down and nurse {Name(c)} until the little eyes close.{passed}";
     }
@@ -62,7 +53,7 @@ public static class Baby
         if (!Storage.Owns(c, Gear.DiaperCloth)) return "You have no diaper cloth. Hattie sells it at the general store.";
         if (!Storage.Owns(c, Gear.DiaperPins)) return "You need a paper of pins to fasten a diaper. Hattie sells them.";
         if (CleanDiapers(c) <= 0) return "Every diaper is waiting to be washed.";
-        var passed = Spend(c, 10);
+        var passed = Chores.Pass(c, 10);
         c.BabyChangedAt = Now(c);
         c.DirtyDiapers++;
         return $"You fold a clean diaper, pin it snug, and {Name(c)} kicks happily. Clean diapers left: {CleanDiapers(c)}.{passed}";
@@ -78,7 +69,7 @@ public static class Baby
     {
         if (Cannot(c, "give a bath") is { Length: > 0 } no) return no;
         if (!NeedsBath(c)) return $"{She(c)} is still clean.";
-        var passed = Spend(c, 30);
+        var passed = Chores.Pass(c, 30);
         c.BabyBathDay = c.Day;
         c.SoapWashes--;
         return $"You warm a kettle, test the water with your elbow, and bathe {Name(c)} in the tub. {She(c)} splashes you. {SoapLeft(c)}{passed}";
@@ -89,7 +80,7 @@ public static class Baby
         if (c.DirtyDiapers == 0) return "There are no diapers to wash.";
         if (Cannot(c, "wash diapers") is { Length: > 0 } no) return no;
         int n = c.DirtyDiapers;
-        var passed = Spend(c, 60);
+        var passed = Chores.Pass(c, 60);
         c.DirtyDiapers = 0;
         c.SoapWashes--;
         c.Fatigue = Math.Min(100, c.Fatigue + 10);
@@ -101,7 +92,7 @@ public static class Baby
 
     public static string Rock(Character c)
     {
-        var passed = Spend(c, 10);
+        var passed = Chores.Pass(c, 10);
         var where = c.HasCradle ? $"You lay {Name(c)} in the cradle and rock it with your foot, humming." : $"You walk the floor with {Name(c)} on your shoulder, humming.";
         var then = Crying(c) ? $"{She(c)} quiets for a moment, then fusses again. Something is still wanted." : $"Soon {She(c).ToLowerInvariant()} is sound asleep.";
         return $"{where} {then}{passed}";
@@ -116,7 +107,7 @@ public static class Baby
         if (CradleBlocker(c) is { Length: > 0 } no) return no;
         c.CabinLogs -= CradleLogs;
         c.HasCradle = true;
-        var passed = Spend(c, 120);
+        var passed = Chores.Pass(c, 120);
         c.Fatigue = Math.Min(100, c.Fatigue + 15);
         return $"You split thin boards, peg them together and set them on two curved rockers. You have a cradle for the baby.{passed}";
     }

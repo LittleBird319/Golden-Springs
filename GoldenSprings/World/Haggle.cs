@@ -25,6 +25,12 @@ public sealed class Haggle
         },
         "That is all I have to say about the price today.");
 
+    /// <summary>Whoever will take a worked-out claim off her hands.</summary>
+    public static readonly Merchant Buyer = new("The miner", 10, 40,
+        new[] { "Oh, all right. There may be a little color left in her yet.", "You talk a good claim. I'll go higher." },
+        new[] { "It's worked out, and we both know it.", "Not for that ground." },
+        "That's my last word.");
+
     public static readonly Merchant Tom = new("Tom Ashby", 10, 15,
         new[]
         {

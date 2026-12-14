@@ -1,0 +1,124 @@
+using GoldenSprings.Characters;
+
+namespace GoldenSprings.World;
+
+/// <summary>Claim jumpers. They only trouble someone with a claim, give fair warning, and never take what is in the strongbox.</summary>
+public static class Jumpers
+{
+    public const int FirstDay = 20, DaysApart = 8, StrongboxCents = 400, PuppyCents = 100, PenLogs = 4, DogGrownDays = 10;
+
+    public static bool Waiting(Character c) => c.JumperDay > 0;
+    private static bool Woman(Character c) => (c.JumperDay & 1) == 0;
+    public static string Them(Character c) => Woman(c) ? "her" : "him";
+    public static bool HasDog(Character c) => c.DogDay > 0;
+    public static bool DogGrown(Character c) => HasDog(c) && c.Day - c.DogDay >= DogGrownDays;
+    public static string DogName(Character c) => c.DogName.Length > 0 ? c.DogName : "your dog";
+
+    /// <summary>Now and then, word comes that someone is on her ground.</summary>
+    public static string Morning(Character c, Random rng)
+    {
+        if (!Gear.Has(c, Gear.Claim) || Waiting(c) || c.Day < FirstDay || c.Day - c.LastJumperDay < DaysApart || rng.Next(6) != 0) return "";
+        c.JumperDay = c.LastJumperDay = c.Day;
+        return $"Word is a claim jumper is on your ground at the creek. {(Woman(c) ? "She" : "He")} will not leave on {(Woman(c) ? "her" : "his")} own.";
+    }
+
+    public static int WinChance(Character c, bool withDog)
+    {
+        var e = Rules.Effective(c);
+        return Math.Clamp(30 + 3 * e.Strength + e.Endurance + (withDog && DogGrown(c) ? 30 : 0), 20, 95);
+    }
+
+    /// <summary>A scuffle. True if she sees the jumper off.</summary>
+    public static (bool Won, string Said) Fight(Character c, bool withDog, Random rng)
+    {
+        var who = Woman(c) ? "woman" : "man";
+        bool won = rng.Next(100) < WinChance(c, withDog);
+        var opening = withDog && DogGrown(c)
+            ? $"{Capital(DogName(c))} flies at the claim jumper, barking, and you wade in behind."
+            : "You roll up your sleeves and wade in.";
+        c.JumperDay = 0;
+        if (won)
+        {
+            int dropped = 10 + rng.Next(30);
+            c.MoneyCents += dropped;
+            c.JumpersBeaten++;
+            c.Fatigue = Math.Min(100, c.Fatigue + 15);
+            return (true, $"{opening} The {who} goes down in a heap, seeing nothing, then scrambles up and runs for the hills, dropping {Chores.Money(dropped)}. Your claim is safe.");
+        }
+        var lost = Take(c);
+        c.Fatigue = 60;
+        var passed = Chores.Pass(c, 120);
+        return (false, $"{opening} The {who} lands a good one. Little birds circle your head, and everything goes soft.{lost}{passed}");
+    }
+
+    public static string GiveUp(Character c)
+    {
+        c.JumperDay = 0;
+        return "You keep your distance and let them take what they will." + Take(c);
+    }
+
+    /// <summary>What a jumper gets: the gold in her poke and half the money in her pockets.</summary>
+    private static string Take(Character c)
+    {
+        int grains = c.GoldGrains, cents = c.MoneyCents / 2;
+        if (grains > 0) Rules.EmptyPoke(c);
+        c.MoneyCents -= cents;
+        if (grains == 0 && cents == 0) return " There was nothing to steal.";
+        var said = $" They took {(grains > 0 ? "the gold in your poke" : "")}{(grains > 0 && cents > 0 ? " and " : "")}{(cents > 0 ? Chores.Money(cents) : "")}.";
+        return c.HasStrongbox && c.BoxCents > 0 ? said + " Your strongbox is untouched." : said;
+    }
+
+    private static string Capital(string s) => char.ToUpperInvariant(s[0]) + s[1..];
+
+    // ---- What she can do to guard herself
+
+    public static string BuyStrongbox(Character c)
+    {
+        int cost = News.Cost(c, StrongboxCents);
+        if (c.HasStrongbox) return "You have a strongbox already.";
+        if (c.MoneyCents < cost) return $"An iron strongbox costs {Chores.Money(cost)}.";
+        c.MoneyCents -= cost;
+        c.HasStrongbox = true;
+        return $"You buy an iron strongbox for {Chores.Money(cost)}, and Hattie's boy carts it to your cabin.";
+    }
+
+    public static string PutIn(Character c)
+    {
+        if (c.MoneyCents <= 0) return "You have no money to put away.";
+        int n = c.MoneyCents;
+        c.BoxCents += n;
+        c.MoneyCents = 0;
+        return $"You lock {Chores.Money(n)} in your strongbox. It holds {Chores.Money(c.BoxCents)}.";
+    }
+
+    public static string TakeOut(Character c)
+    {
+        if (c.BoxCents <= 0) return "Your strongbox is empty.";
+        int n = c.BoxCents;
+        c.MoneyCents += n;
+        c.BoxCents = 0;
+        return $"You take {Chores.Money(n)} from your strongbox.";
+    }
+
+    public static string BuildPen(Character c)
+    {
+        if (c.HasPen) return "The pen is already built.";
+        if (c.CabinLogs < PenLogs) return $"A dog pen takes {Say.Count(PenLogs, "log")}, and you have {c.CabinLogs} stacked.";
+        c.CabinLogs -= PenLogs;
+        c.HasPen = true;
+        c.Fatigue = Math.Min(100, c.Fatigue + 20);
+        var passed = Chores.Pass(c, 180);
+        return "You split rails and set posts. You have a sturdy dog pen beside the cabin." + passed;
+    }
+
+    public static string BuyPuppy(Character c)
+    {
+        int cost = News.Cost(c, PuppyCents);
+        if (HasDog(c)) return "You have a dog already.";
+        if (!c.HasPen) return "Hen says build the pup a pen first.";
+        if (c.MoneyCents < cost) return $"Hen wants {Chores.Money(cost)} for the pup.";
+        c.MoneyCents -= cost;
+        c.DogDay = c.Day;
+        return $"Hen puts a wriggling pup in your arms for {Chores.Money(cost)}. It will be big enough to guard in {Say.Count(DogGrownDays, "day")}.";
+    }
+}
