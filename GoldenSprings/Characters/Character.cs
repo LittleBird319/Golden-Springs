@@ -76,8 +76,41 @@ public sealed class Character
     public int SoapWashes { get; set; }
     public bool HasCradle { get; set; }
 
+    // The mule (World/Mule.cs)
+    public bool HasStable { get; set; }
+    public bool HasMule { get; set; }
+    public string MuleName { get; set; } = "";
+    public int MuleFedDay { get; set; }
+    public int MuleOats { get; set; }
+
+    // Courting and marriage (World/Sweetheart.cs)
+    public string Sweetheart { get; set; } = "";
+    public string PassedBy { get; set; } = "";
+    public bool CourtingOff { get; set; }
+    public bool Courting { get; set; }
+    public int NextMeetDay { get; set; }
+    public int SweetMetDay { get; set; }
+    public int SweetTalkedDay { get; set; }
+    public int SweetTalks { get; set; }
+    public int ProposeAfterDay { get; set; }
+    public int WeddingDay { get; set; }
+    public int MarriedDay { get; set; }
+    public bool WantsFamily { get; set; }
+    public bool FamilyAsked { get; set; }
+    public int ExpectingSince { get; set; }
+    public int TonicDay { get; set; }
+
+    // Feeding the dog from her own table (World/Jumpers.cs)
+    public bool HasScraps { get; set; }
+    public int DogFedDay { get; set; }
+
     // Sewing (World/Sewing.cs)
     public int SewingPoints { get; set; }
+
+    public int GardenPoints { get; set; }
+
+    /// <summary>Hundredths of a basket her gardening boost has earned toward the next extra one.</summary>
+    public int GardenExtra { get; set; }
     public int PiecesSewn { get; set; }
     public int ThreadYards { get; set; }
     public int Needles { get; set; }

@@ -24,4 +24,10 @@
 ## Carrying more gold (Jodie liked both, Dec 13)
 
 - A buckskin satchel from Hattie at a higher panning level, holding more than the two pokes.
-- A mule with saddlebags, and later pack horses (horses will be needed for farming anyway).
+- A mule with saddlebags (built in 0.35.0), and later pack horses (horses will be needed for farming anyway).
+
+## Built in 0.35.0 (Dec 14)
+Mule and stable, table scraps for the dog, Doc Whitfield, Reverend Pike, optional courting, marriage and family.
+Dog food research: the first commercial dog food, James Spratt's biscuit, dates from about 1860. Before that dogs ate table scraps and meat scraps, so nothing is sold for dogs in 1848.
+
+Still open from the design document: heirs, retirement and generations; the bank; farming and pack horses; recorded voices for the new people.

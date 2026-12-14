@@ -7,6 +7,8 @@
 - rocker.wav: pan-swirl.wav mixed with Kenney "RPG Audio" (creak1), CC0, kenney.nl
 - coins.wav: Kenney "RPG Audio" (handleCoins), CC0, kenney.nl
 - footsteps.wav: Kenney "RPG Audio" (footstep00, 03, 05, 08 joined), CC0, kenney.nl
+- dog-eat.wav: "R01-21 Dog Lapping" by craigsmith, freesound.org, CC0, trimmed.
+- wedding-bells.wav: Kenney "Impact Sounds" (impactBell_heavy_001, struck three times), CC0, kenney.nl
 - creek.wav: "Creek 06 (loop)" by VKProduktion, freesound.org/s/231536, CC0 (first 8 seconds, faded)
 - opening-music.mp3: original music generated for this game with ElevenLabs Music (created by the developer)
 
@@ -55,3 +57,5 @@
 - puppy.mp3: "R01-74 Puppy" by craigsmith on freesound, CC0.
 - coffee.mp3: "Hot water in mug #1" from BigSoundBank (bigsoundbank.com, sound 1155, CC0), followed by "sipping a coffee" by florianreichelt on Freesound (447388, CC0).
 - build.wav and build-stone.wav (hammering and stonework): made from Kenney "Impact Sounds" and "RPG Audio" (creak3), CC0, kenney.nl
+- satchel.wav (buckskin satchel): from Kenney "RPG Audio" (handleSmallLeather, dropLeather), CC0, kenney.nl
+- mule.wav: "Donkey braying #1" (S1549) by Joseph Sardin, BigSoundBank.com, CC0. Trimmed, faded and levelled.

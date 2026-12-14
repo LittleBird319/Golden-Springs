@@ -7,6 +7,45 @@ public static class Garden
 {
     public const int DaysToRipen = 30, BerryDays = 60, BerryEvery = 10, BasketCents = 10, BasketRelief = 30;
 
+    public const int PointsPerLevel = 15;
+
+    public static int Level(Character c) => 1 + c.GardenPoints / PointsPerLevel;
+    public static int Boost(Character c) => Math.Min(25, 5 * (Level(c) - 1));
+    public static bool AutoUnlocked(Character c) => Boost(c) >= 25;
+
+    /// <summary>Gardening is learned by doing it: once she has dug a plot, it is one of her skills.</summary>
+    public static bool Learned(Character c) => c.GardenDug || c.GardenPoints > 0;
+
+    /// <summary>Practice earns points. Returns the news of a new level, or "".</summary>
+    private static string Earn(Character c, int points)
+    {
+        int before = Level(c);
+        c.GardenPoints += points;
+        int now = Level(c);
+        if (now == before) return "";
+        var said = $" Your gardening is now level {now}.";
+        if (now <= 6) said += AutoUnlocked(c)
+            ? " Your gardening boost has reached 25 percent, and you have unlocked auto tend."
+            : $" Your gardening boost is now {Boost(c)} percent, so your harvests grow bigger.";
+        return said;
+    }
+
+    public static string Status(Character c) =>
+        $"Gardening, level {Level(c)}, boost {Boost(c)} percent{(AutoUnlocked(c) ? ", auto tend unlocked, choose it in your garden" : "")}. " +
+        $"{Say.Count(PointsPerLevel - c.GardenPoints % PointsPerLevel, "more point")} to the next level.";
+
+    /// <summary>Everything the garden needs today, in one go: pick, plant, set out berries and water.</summary>
+    public static string Auto(Character c)
+    {
+        var done = new List<string>();
+        if (!c.GardenDug) return "Dig the plot first.";
+        if ((Ripe(c) || BerriesRipe(c)) && !c.SleepPending) done.Add(Harvest(c));
+        if (!Growing(c) && c.SeedPapers > 0 && Weather.SeasonNow(c) is Weather.Season.Spring or Weather.Season.Summer && !c.SleepPending) done.Add(Plant(c));
+        if (c.BerryDay == 0 && !Winter(c) && !c.SleepPending) done.Add(PlantBerries(c));
+        if (Growing(c) && c.WateredDay != c.Day && !Weather.Wet(Weather.Today(c)) && !c.SleepPending) done.Add(Water(c));
+        return done.Count == 0 ? "Your garden needs nothing from you today." : string.Join(" ", done);
+    }
+
     public static bool Growing(Character c) => c.PlantedDay > 0;
     public static bool Ripe(Character c) => Growing(c) && c.Day - c.PlantedDay >= DaysToRipen;
     private static bool Winter(Character c) => Weather.SeasonNow(c) == Weather.Season.Winter;
@@ -32,7 +71,7 @@ public static class Garden
         c.GardenDug = true;
         c.Fatigue = Math.Min(100, c.Fatigue + 20);
         var passed = Chores.Pass(c, 180);
-        return "You break the sod, pull the roots and rake the soil fine. Your plot is dug." + passed;
+        return "You break the sod, pull the roots and rake the soil fine. Your plot is dug." + Earn(c, 3) + passed;
     }
 
     public static string Plant(Character c)
@@ -46,7 +85,7 @@ public static class Garden
         c.HadGarden = true;
         c.TimesWatered = 0;
         var passed = Chores.Pass(c, 60);
-        return $"You drop beans, squash, greens and onions into the rows. They will be ready in {Say.Count(DaysToRipen, "day")}." + passed;
+        return $"You drop beans, squash, greens and onions into the rows. They will be ready in {Say.Count(DaysToRipen, "day")}." + Earn(c, 3) + passed;
     }
 
     public static string Water(Character c)
@@ -57,7 +96,7 @@ public static class Garden
         c.WateredDay = c.Day;
         c.TimesWatered++;
         var passed = Chores.Pass(c, 20);
-        return "You carry buckets from the creek and give each row a drink." + passed;
+        return "You carry buckets from the creek and give each row a drink." + Earn(c, 1) + passed;
     }
 
     public static string Harvest(Character c)
@@ -74,9 +113,12 @@ public static class Garden
             got += 2;
             c.BerryPickedDay = c.Day;
         }
+        c.GardenExtra += got * Boost(c);
+        got += c.GardenExtra / 100;
+        c.GardenExtra %= 100;
         c.Produce += got;
         var passed = Chores.Pass(c, 60);
-        return $"You fill {Say.Count(got, "basket")}. You now have {Say.Count(c.Produce, "basket")} put by." + passed;
+        return $"You fill {Say.Count(got, "basket")}. You now have {Say.Count(c.Produce, "basket")} put by." + Earn(c, 4) + passed;
     }
 
     public static string PlantBerries(Character c)
@@ -86,7 +128,7 @@ public static class Garden
         if (Winter(c)) return "The ground is too cold for new bushes.";
         c.BerryDay = c.Day;
         var passed = Chores.Pass(c, 60);
-        return "You dig wild berry canes from the creek bank and set them along the edge of the plot. They will bear in about two months." + passed;
+        return "You dig wild berry canes from the creek bank and set them along the edge of the plot. They will bear in about two months." + Earn(c, 2) + passed;
     }
 
     public static string Eat(Character c)

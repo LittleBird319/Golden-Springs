@@ -391,7 +391,52 @@ def thief(x, chased):
         person(x, 470, 550, 0x2f3440, 0x111111, 1.35); oval(x, 530, 495, 26, 30, 0x8a6a3a); oval(x, 530, 468, 14, 8, 0x5a4020)
         oval(x, 556, 530, 9, 9, 0xf2c23e); oval(x, 578, 545, 9, 9, 0xf2c23e)
 
-for name, draw in (('thief', lambda x: thief(x, False)), ('thief-chased', lambda x: thief(x, True)), ('creek-bend', bend), ('gravel-bar', gravel_bar), ('claim-ground', claim_ground), ('sewing', sewing),
+def mule_beast(x, cx, base, s=1.0, bags=True):
+    """A brown mule with long ears, wearing saddlebags."""
+    br, dk = 0x8a6a50, 0x5a4232
+    x.save(); x.translate(cx, base); x.scale(s, s)
+    line(x, dk, 9, (-100, -135), (-125, -95), (-122, -60))
+    for lx in (-78, -50, 45, 75): line(x, dk if lx in (-50, 75) else br, 17, (lx, -90), (lx, -5)); oval(x, lx, -4, 12, 7, 0x2a1a10)
+    oval(x, 0, -115, 104, 52, br); poly(x, br, [(55, -145), (105, -215), (140, -190), (100, -105)])
+    oval(x, 138, -198, 34, 28, br); oval(x, 165, -180, 25, 19, 0xd8c4a8); oval(x, 170, -180, 4, 5, 0x2a1a10); oval(x, 140, -206, 4, 5, 0x2a1a10)
+    for ex in (108, 136): poly(x, br, [(ex, -215), (ex+4, -285), (ex+22, -218)]); poly(x, 0xd8a090, [(ex+5, -220), (ex+7, -268), (ex+15, -220)])
+    line(x, dk, 8, (62, -160), (108, -222))
+    if bags:
+        line(x, 0x4a2a15, 9, (-20, -166), (-20, -75)); rect(x, -58, -135, 72, 62, 0xa4602e); rect(x, -58, -135, 72, 20, 0x7a4420)
+        oval(x, -22, -112, 6, 6, 0xf2c23e)
+    x.restore()
+
+def stable_scene(x, occupied):
+    sky(x); hills(x, 350); ground(x, 400, 0x9db566, 24, 0x6f8c44); pine(x, 890, 420, 250)
+    rect(x, 110, 250, 480, 250, 0x9a6a3c); planks(x, 110, 250, 480, 250, 0x9a6a3c, 0x6b4423, 34)
+    poly(x, 0x6b4423, [(80, 265), (350, 140), (620, 265)]); rect(x, 250, 300, 200, 200, 0x2a1a10)
+    for px, py in ((150, 500), (190, 520), (510, 505)): oval(x, px, py, 46, 18, 0xd9b84a)
+    if occupied: mule_beast(x, 650, 545, 1.15, bags=True); dog(x, 150, 560, .85)
+    else: rect(x, 290, 420, 120, 80, 0xd9b84a); dog(x, 690, 545, 1.1)
+
+def meeting(x, man):
+    sky(x, 0x8cc0e8, 0xfbd9b0); hills(x, 340); ground(x, 400, 0xc2a574, 25, 0x9a8054)
+    for t in ((80, 420, 240), (900, 415, 230)): pine(x, *t)
+    if man:
+        person(x, 340, 550, 0x6a5a8a, None, 1.6, skirt=True); person(x, 600, 550, 0x4a6a48, 0x6b4a28, 1.65, hair=0x3a2a1a)
+    else:
+        person(x, 340, 550, 0xa8432f, 0x6b4a28, 1.65); person(x, 600, 550, 0x4f7fa8, None, 1.6, hair=0xb0702a, skirt=True)
+    dog(x, 800, 555, .9)
+
+def wedding(x):
+    sky(x); hills(x, 340); ground(x, 400, 0x9db566, 26, 0x6f8c44)
+    for i in range(24):
+        a = math.pi*(1 + i/23); px, py = 480+230*math.cos(a), 360+230*math.sin(a)
+        oval(x, px, py, 22, 22, 0x3f8a3a); oval(x, px, py, 9, 9, (0xffffff, 0xd96a8a, 0xf2c23e)[i % 3])
+    for px in (250, 710): line(x, 0x3f8a3a, 16, (px, 360), (px, 545))
+    person(x, 390, 550, 0xf3ead8, None, 1.7, skirt=True); person(x, 560, 550, 0x2f3440, None, 1.7, hair=0x3a2a1a)
+    line(x, 0xe8b48c, 14, (445, 455), (505, 455))
+    r = random.Random(27)
+    for _ in range(90): oval(x, r.uniform(120, 840), r.uniform(60, 590), 5, 4, r.choice((0xffffff, 0xd96a8a, 0xf2c23e)))
+    dog(x, 120, 560, .9); mule_beast(x, 790, 555, .8, bags=False)
+
+for name, draw in (('stable', lambda x: stable_scene(x, False)), ('mule', lambda x: stable_scene(x, True)), ('wedding', wedding),
+                   ('sweetheart-man', lambda x: meeting(x, True)), ('sweetheart-woman', lambda x: meeting(x, False)), ('thief', lambda x: thief(x, False)), ('thief-chased', lambda x: thief(x, True)), ('creek-bend', bend), ('gravel-bar', gravel_bar), ('claim-ground', claim_ground), ('sewing', sewing),
                    ('garden-dug', lambda x: garden(x, 'dug')), ('garden-growing', lambda x: garden(x, 'growing')), ('garden-ripe', lambda x: garden(x, 'ripe')),
                    ('garden-winter', lambda x: garden(x, 'winter')), ('strongbox', strongbox), ('dog-pen', dog_pen),
                    ('jumper', lambda x: jumper_scene(x, 'faceoff')), ('jumper-beaten', lambda x: jumper_scene(x, 'beaten')), ('knocked-out', lambda x: jumper_scene(x, 'out')),

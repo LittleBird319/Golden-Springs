@@ -1,5 +1,14 @@
 WHAT'S NEW
 
+VERSION 0.35.0
+Hattie sells a buckskin satchel at panning level 6. It holds 500 more grains of gold, and there is a goal for it.
+Gardening is now a skill. Each level makes your harvests a little bigger, and at 25 percent you unlock auto tend.
+The L and S keys now include sewing and gardening.
+Build a stable, then buy a mule from Tom Ashby and name her. She carries logs and stone, and can wear saddlebags for 1,000 more grains of gold. There are goals for each step.
+Feed your dog table scraps, as folks did in 1848.
+Meet Doc Whitfield and Reverend Pike.
+If you wish, someone new may come into your life: friendship, courting, a proposal, a wedding and a family. All of it is your choice.
+
 VERSION 0.34.0
 New goals for the next steps: learning to chop wood, building a chimney, buying a pick and buying a rocker box. The cabin and bed goals now say which nails you need. Goals added earlier in the list may come up first.
 The garden hoe and the needle and thread are now tools you hold: 5 and 6, or Shift+E. Take up the hoe to dig your plot, and the needle and thread to sew.

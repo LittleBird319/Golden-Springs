@@ -12,6 +12,28 @@ public static class Jumpers
     public static string Them(Character c) => Woman(c) ? "her" : "him";
     public static bool HasDog(Character c) => c.DogDay > 0;
     public static bool DogGrown(Character c) => HasDog(c) && c.Day - c.DogDay >= DogGrownDays;
+    /// <summary>In 1848 a dog ate from the table: scraps, bones and crusts. No shop sold food for dogs.</summary>
+    public static bool DogHungry(Character c) => HasDog(c) && c.DogFedDay < c.Day;
+
+    /// <summary>A dog missed for two days has no fight in it until fed.</summary>
+    public static bool DogWeak(Character c) => HasDog(c) && c.DogFedDay > 0 && c.DogFedDay < c.Day - 1;
+
+    public static string FeedDog(Character c)
+    {
+        if (!DogHungry(c)) return $"{Capital(DogName(c))} has eaten today.";
+        if (!c.HasScraps) return "You have no table scraps. Eat a meal first, and save some back.";
+        c.HasScraps = false;
+        c.DogFedDay = c.Day;
+        return $"You set down the scraps you saved: crusts, a bit of fat and a good bone. {Capital(DogName(c))} finishes every bite and wags at you.";
+    }
+
+    public static string DogMorning(Character c)
+    {
+        if (!HasDog(c)) return "";
+        if (c.DogFedDay == 0) c.DogFedDay = c.Day; // a dog from before feeding began starts out fed
+        return DogWeak(c) ? $"{Capital(DogName(c))} is hungry, and has no fight left until fed your table scraps." : "";
+    }
+
     public static string DogName(Character c) => c.DogName.Length > 0 ? c.DogName : "your dog";
 
     public static string DogBeside(Character c) =>
@@ -28,7 +50,7 @@ public static class Jumpers
     public static int WinChance(Character c, bool withDog)
     {
         var e = Rules.Effective(c);
-        return Math.Clamp(30 + 3 * e.Strength + e.Endurance + (withDog && DogGrown(c) ? 30 : 0), 20, 95);
+        return Math.Clamp(30 + 3 * e.Strength + e.Endurance + (withDog && DogGrown(c) && !DogWeak(c) ? 30 : 0), 20, 95);
     }
 
     /// <summary>A scuffle. True if she sees the jumper off.</summary>
@@ -36,9 +58,11 @@ public static class Jumpers
     {
         var who = Woman(c) ? "woman" : "man";
         bool won = rng.Next(100) < WinChance(c, withDog);
-        var opening = withDog && DogGrown(c)
+        var opening = withDog && DogGrown(c) && !DogWeak(c)
             ? $"{Capital(DogName(c))} flies at the claim jumper, barking, and you wade in behind."
-            : "You roll up your sleeves and wade in.";
+            : withDog && DogGrown(c)
+                ? $"{Capital(DogName(c))} is too hungry to help. You roll up your sleeves and wade in."
+                : "You roll up your sleeves and wade in.";
         c.JumperDay = 0;
         if (won)
         {
@@ -166,7 +190,7 @@ public static class Jumpers
         if (!c.HasPen) return "Hen says build the pup a pen first.";
         if (c.MoneyCents < cost) return $"Hen wants {Chores.Money(cost)} for the pup.";
         c.MoneyCents -= cost;
-        c.DogDay = c.Day;
+        c.DogDay = c.DogFedDay = c.Day;
         return $"Hen puts a wriggling pup in your arms for {Chores.Money(cost)}. It will be big enough to guard in {Say.Count(DogGrownDays, "day")}.";
     }
 }

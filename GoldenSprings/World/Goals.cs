@@ -30,7 +30,12 @@ public static class Goals
         new("Get a pup from Hen at the Golden Goose.", c => c.DogDay > 0, "Got a dog."),
         new($"Reach panning level {Rules.MiningLevel} and buy a miner's pick, to work the rock face.", c => Storage.Owns(c, Gear.Pick), "Bought a miner's pick."),
         new($"Reach panning level {Workers.RockerLevel} and buy a rocker box, to wash more gravel at the creek.", c => Storage.Owns(c, Gear.RockerBox), "Bought a rocker box."),
+        new($"Reach panning level {Gear.SatchelLevel} and buy a buckskin satchel at the general store, to carry more gold.", c => Storage.Owns(c, Gear.Satchel), "Bought a buckskin satchel."),
+        new($"Build a stable beside your cabin. It takes {Say.Count(Mule.StableLogs, "log")} and a sack of stable nails from the general store.", c => c.HasStable, "Built a stable."),
+        new($"Save {OpeningContent.SpokenMoney(Mule.PriceCents)} and buy Tom Ashby's mule at the sawmill. Buy her a sack of oats at the general store.", c => c.HasMule, "Bought a mule."),
+        new("Buy leather saddlebags for your mule at the general store.", c => Storage.Owns(c, Gear.Saddlebags), "Bought saddlebags."),
         new("Work your claim until you have earned fifty dollars from gold.", c => c.EarnedCents >= 5000, "Earned fifty dollars from gold."),
+        new("Visit your sweetheart at the Golden Goose until the time is right to marry.", c => c.WeddingDay > 0, "Got engaged.", c => Sweetheart.Courting(c) || c.WeddingDay > 0),
     };
 
     public static string Current(Character c)

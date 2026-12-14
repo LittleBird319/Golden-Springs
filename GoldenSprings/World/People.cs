@@ -11,6 +11,8 @@ public static class People
     public const string HattieMercer = "hattie";
     public const string TomAshby = "tom";
     public const string Hen = "hen";
+    public const string Doc = "doc";
+    public const string Reverend = "pike";
 
     private sealed record Line(string Id, string Text, Func<Character, bool>? When = null);
 
@@ -43,6 +45,16 @@ public static class People
         {
             "Measure twice, and then once more for luck.",
         }),
+        new(Doc, "Doc Whitfield", Place.BoardingHouse, new[]
+        {
+            "You're upright and complaining. That's my idea of healthy.",
+            "Rest. It's the only medicine I give away.",
+        }),
+        new(Reverend, "Reverend Pike", Place.GoldenGoose, new[]
+        {
+            "Bear ye one another's burdens. And wipe your boots, Henny just mopped.",
+            "Every creek runs somewhere, friend. So does every worry.",
+        }),
     };
 
     private static readonly Dictionary<string, Line[]> Lines = new()
@@ -56,7 +68,7 @@ public static class People
         },
         [WidowBell] = new[]
         {
-            new Line("bell-expecting", "Now, don't tell me you're not. I've seen that look. You'll eat a full plate, and when your time comes, you send for me.", Family.Expecting),
+            new Line("bell-expecting", "Now, don't tell me you're not. I've seen that look. You'll eat a full plate, and when your time comes, you send for me.", Family.Carrying),
             new Line("bell-heavy", "You're carrying low. No more hauling logs like a mule, you hear?", Family.Heavy),
             new Line("bell-baby", "Leave that little one with me while you work. I've rocked worse-tempered boarders.", c => c.BabyBorn),
             new Line("bell-intro", "Sit, sit. Twelve cents and you won't leave hungry. I don't run a charity, but I don't run a fool's table either."),
@@ -72,12 +84,29 @@ public static class People
             new Line("ezra-claim", "You've sold enough to be taken seriously. Fifteen dollars buys a claim on the creek, a stretch of ground that is yours and nobody else's. I'll write it in my book. Come back when you have the money.",
                 c => c.EarnedCents >= 100),
         },
+        [Doc] = new[]
+        {
+            new Line("doc-expecting", "A baby on the way. Eat, sleep, and lift nothing you'd be sorry to drop. That'll be no charge, which pains me.", Family.Expecting),
+            new Line("doc-baby", "Loud, pink and hungry. In my professional opinion, that child is fine.", c => c.BabyBorn),
+            new Line("doc-intro", "Whitfield. I'm the doctor. Mostly I pull splinters and tell miners to stop standing in cold water. They don't stop."),
+            new Line("doc-tonic", "I sell a tonic for weariness. It tastes like a boot, which is how you know it's working."),
+            new Line("doc-creek", "Come see me if you're poorly. Come see me if you're well, too. It'd make a change."),
+        },
+        [Reverend] = new[]
+        {
+            new Line("pike-married", "Marriage is like a sluice box. Keep at it daily and the good settles out.", World.Sweetheart.Married),
+            new Line("pike-courting", "A little bird tells me you've been walking out with someone. The little bird is my wife. Take your time, and be kind.", World.Sweetheart.Courting),
+            new Line("pike-intro", "Josiah Pike. I preach on Sundays and wash dishes for Henny the other six. Both are the Lord's work."),
+            new Line("pike-wedding", "When two people are ready, I marry them. I ask only that they be sure, and that there be cake."),
+            new Line("pike-gold", "The love of money is a root of all evil. A modest poke of dust is merely practical."),
+        },
         [TomAshby] = new[]
         {
             new Line("tom-intro", "Tom Ashby. I run the mill. Everything here is counted in boards, so if you want to know what something's worth, ask me how many."),
             new Line("tom-axe", "Let the axe do the work. You're not mad at the tree. Listen to the wood, and it'll tell you when it's ready."),
             new Line("tom-finger", "See this finger? Or what's left of it? Short lesson, that was. Keep your hands where the axe isn't."),
             new Line("tom-dusty", "Dusty tells you I'm slow, does he? That man talks more than he digs."),
+            new Line("tom-mule", "That stable of yours is too empty. I've a mule I could part with. She's stubborn, but she's honest about it.", c => c.HasStable && !c.HasMule),
         },
         [HattieMercer] = new[]
         {
