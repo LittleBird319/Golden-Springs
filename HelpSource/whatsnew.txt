@@ -1,5 +1,8 @@
 WHAT'S NEW
 
+VERSION 0.32.1
+A thief no longer tells you your gold poke is safe when it is empty.
+
 VERSION 0.32.0
 Sleeping rough has a new risk: now and then a thief goes through your pockets at night. A grown dog will chase them off.
 The strongbox holds gold as well as money, up to 500 dollars and 3,000 grains, and the help file explains why you might keep gold there. Put in or take out as much money as you like.

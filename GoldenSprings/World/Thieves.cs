@@ -26,6 +26,6 @@ public static class Thieves
         c.MoneyCents -= cents;
         c.ThiefDay = c.Day;
         c.ThiefTook = cents;
-        return $"In the night a thieving {who} went through your pockets and took {Chores.Money(cents)}. The gold poke you slept on is safe.";
+        return $"In the night a thieving {who} went through your pockets and took {Chores.Money(cents)}.{(c.GoldGrains > 0 ? " The gold poke you slept on is safe." : "")}";
     }
 }
