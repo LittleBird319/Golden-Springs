@@ -37,6 +37,12 @@ many dollars out west).
 | Wooden wash tub | 75 cents | Estimate; Fort Scott's sutler sold a tin bucket for 50 cents in the 1840s. |
 | Cake of soap | 6 cents | Fort Scott sutler, 1845: 6 1/4 cents a cake. |
 
+## Sewing
+
+| Thing | Value in game | Why |
+|---|---|---|
+| Needle, thread and thimble | 15 cents | Estimate for before the price rise. No reliable 1840s store price was found. A much repeated mining camp list gives $7.50 for needle and thread, with no clear source. |
+
 ## Researched for later (store, tools, lodging)
 
 - Tin gold pan: about 20 cents before 1849 (only inflated by the Gold Rush).

@@ -657,6 +657,8 @@ public sealed class GameWindow : Form
             Place.RockFace => ShowRockFace,
             _ => null, // the Golden Goose looks after itself
         };
+        // Her dog goes where she goes, and waits outside while she is indoors.
+        var pal = Jumpers.HasDog(c) ? $". {Jumpers.DogBeside(c)}" : "";
         switch (spot.PlaceId)
         {
             case Place.Creek:
@@ -671,7 +673,7 @@ public sealed class GameWindow : Form
                     found = ". " + Rules.Gather(_character);
                     SaveStore.Save(_character);
                 }
-                ShowCreek("At the creek" + found);
+                ShowCreek("At the creek" + found + pal);
                 break;
             case Place.RockFace:
                 var dug = "";
@@ -680,7 +682,7 @@ public sealed class GameWindow : Form
                     dug = ". " + Rules.GatherRock(_character);
                     SaveStore.Save(_character);
                 }
-                ShowRockFace("At the rock face" + dug);
+                ShowRockFace("At the rock face" + dug + pal);
                 break;
             case Place.BoardingHouse:
                 _speech.LeadWith("door-open");
@@ -695,8 +697,8 @@ public sealed class GameWindow : Form
                 ShowStore("You step into Hattie Mercer's general store");
                 break;
             case Place.GoldenGoose: EnterGoose(); break;
-            case Place.Cabin: ShowCabin("Your own ground"); break;
-            case Place.Woodlot: ShowWoodlot("At the woodlot"); break;
+            case Place.Cabin: ShowCabin("Your own ground" + pal); break;
+            case Place.Woodlot: ShowWoodlot("At the woodlot" + pal); break;
             default: ShowSawmill("The sawmill"); break;
         }
     }
@@ -799,6 +801,7 @@ public sealed class GameWindow : Form
                 _speech.LeadWith("wade-in");
                 ShowCreek("You fill a bucket and set it by your hearth");
             }));
+        if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCreek)));
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
         items.Add(("Talk to Dusty", () => TalkTo(People.Dusty)));
         if (Gear.Has(c, Gear.Axe) && !c.Skills.Contains(Rules.WoodcuttingSkill))
@@ -953,6 +956,13 @@ public sealed class GameWindow : Form
             ("Take your money out", () => Act(Jumpers.TakeOut, ShowStrongbox, "strongbox")),
             ("Close the strongbox", Back),
         }, Back);
+    }
+
+    private void PetDog(Action<string> back)
+    {
+        var c = _character!;
+        _speech.LeadWith(Jumpers.DogGrown(c) ? "guard-dog" : "puppy");
+        back($"{char.ToUpperInvariant(Jumpers.DogName(c)[0])}{Jumpers.DogName(c)[1..]} leans into your hand, tail thumping");
     }
 
     private string PenText()
@@ -1188,6 +1198,7 @@ public sealed class GameWindow : Form
         if (c.HasCabin)
         {
             if (Sewing.HasKit(c)) items.Add(("Sit down and sew", () => ShowSewing("Your sewing", ShowCabin)));
+            if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCabin)));
             items.Add(("Tend your garden", () => ShowGarden(Garden.Check(c))));
             if (c.HasStrongbox) items.Add(($"Open your strongbox, {Chores.Money(c.BoxCents)} inside", () => ShowStrongbox("Your strongbox")));
             items.Add((c.HasPen ? "Visit the dog pen" : $"Build a dog pen, {Say.Count(Jumpers.PenLogs, "log")}", () => ShowPen(c.HasPen ? PenText() : "")));

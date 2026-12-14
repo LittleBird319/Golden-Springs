@@ -14,6 +14,9 @@ public static class Jumpers
     public static bool DogGrown(Character c) => HasDog(c) && c.Day - c.DogDay >= DogGrownDays;
     public static string DogName(Character c) => c.DogName.Length > 0 ? c.DogName : "your dog";
 
+    public static string DogBeside(Character c) =>
+        $"{Capital(DogName(c))} {(DogGrown(c) ? "trots up beside you" : "tumbles along at your heels")}";
+
     /// <summary>Now and then, word comes that someone is on her ground.</summary>
     public static string Morning(Character c, Random rng)
     {
