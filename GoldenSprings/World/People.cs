@@ -138,8 +138,8 @@ public static class People
 
     public static int Friends(Character c) => c.Heard.Count(h => h.StartsWith("friend-", StringComparison.Ordinal));
 
-    public static string TalkLabel(Character c, string id, string name) =>
-        c.Heard.Contains("friend-" + id) && !HasNews(c, id) ? $"Talk to {name}, good friends, nothing new" : $"Talk to {name}";
+    /// <summary>A friend with nothing new is left off the menu until there is news again.</summary>
+    public static bool Worth(Character c, string id) => !c.Heard.Contains("friend-" + id) || HasNews(c, id);
 
     public static string Talk(Character c, string id)
     {

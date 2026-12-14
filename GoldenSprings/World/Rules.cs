@@ -464,6 +464,8 @@ public static class Rules
             "shovel" => Gear.Has(c, Gear.Shovel),
             "axe" => Gear.Has(c, Gear.Axe),
             "pick" => Gear.Has(c, Gear.Pick),
+            "hoe" => Gear.Has(c, Gear.Hoe),
+            "sewing" => Gear.Has(c, Gear.SewingKit),
             _ => true,
         };
         if (!ok || string.IsNullOrEmpty(c.Equipped)) c.Equipped = "pan";
@@ -474,6 +476,8 @@ public static class Rules
         "shovel" => "your shovel and gold pan",
         "axe" => "your felling axe",
         "pick" => "your miner's pick",
+        "hoe" => "your garden hoe",
+        "sewing" => "your needle and thread",
         _ => Gear.Has(c, Gear.TinPan) ? "your tin gold pan" : "your borrowed gold pan",
     };
 
@@ -482,6 +486,8 @@ public static class Rules
         "shovel" => "panning, with the shovel digging for you",
         "axe" => "chopping wood",
         "pick" => "mining",
+        "hoe" => "gardening",
+        "sewing" => "sewing",
         _ => "panning",
     };
 

@@ -741,7 +741,7 @@ public sealed class GameWindow : Form
     }
 
     /// <summary>Work that needs a tool: if she holds something else, choosing it takes the right one up first.</summary>
-    private (string, Action) Work(string label, string tool, Action start) =>
+    private (string, Action) Work(string label, string tool, Action start, Action<string>? here = null) =>
         (label, () =>
         {
             var c = _character!;
@@ -751,7 +751,7 @@ public sealed class GameWindow : Form
             // The tool in her hands decides the work, so she has to take up the right one herself.
             int key = Array.FindIndex(ToolKeys, t => t.Id == tool) + 1;
             var name = ToolKeys[key - 1].Name;
-            Stay($"You are holding {Rules.EquippedName(c)}. Take up your {name} first: press {key}, or Shift+E on the street");
+            (here ?? Stay)($"You are holding {Rules.EquippedName(c)}. Take up your {name} first: press {key}, or Shift+E on the street");
         });
 
     private void ShowCreek(string message)
@@ -834,7 +834,7 @@ public sealed class GameWindow : Form
             }));
         if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCreek)));
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
-        items.Add((People.TalkLabel(c, People.Dusty, "Dusty"), () => TalkTo(People.Dusty)));
+        if (People.Worth(c, People.Dusty)) items.Add(("Talk to Dusty", () => TalkTo(People.Dusty)));
         if (Gear.Has(c, Gear.Axe) && !c.Skills.Contains(Rules.WoodcuttingSkill))
             items.Add(("Ask Dusty to show you how to swing your axe", AxeLesson));
         if (c.Fatigue >= 20) items.Add(("Sit in the shade and rest", RestAwhile));
@@ -963,7 +963,14 @@ public sealed class GameWindow : Form
         _scene = c.GardenDug ? GardenPicture(c) : null;
         void Back() { _scene = null; ShowCabin("You leave the garden"); }
         var items = new List<(string, Action)>();
-        if (!c.GardenDug) items.Add(("Dig a plot, three hours", () => Act(Garden.Dig, ShowGarden, "dig", "dig")));
+        if (!c.GardenDug)
+        {
+            void Dig() => Act(Garden.Dig, ShowGarden, "dig", "dig");
+            // With no hoe at all, choosing it says where to get one.
+            items.Add(Storage.Owns(c, Gear.Hoe)
+                ? Work("Dig a plot, three hours", "hoe", Dig, ShowGarden)
+                : ("Dig a plot, three hours", (Action)Dig));
+        }
         else
         {
             if (!Garden.Growing(c)) items.Add(($"Plant seed, you have {Say.Count(c.SeedPapers, "paper")}", () => Act(Garden.Plant, ShowGarden, "dig")));
@@ -987,7 +994,11 @@ public sealed class GameWindow : Form
         if (c.BoxCents > 0) items.Add(($"Take money out, {Chores.Money(c.BoxCents)} inside", () => ShowBoxMoney(false)));
         if (c.BoxGold > 0) items.Add(($"Take gold out, {Rules.SpokenGold(c.BoxGold)} inside", () => Act(Jumpers.TakeGold, ShowStrongbox, "strongbox")));
         items.Add(("Close the strongbox", Back));
-        Menu($"{message.TrimEnd('.')}. {Jumpers.Holds(c)}. It takes only money and gold", items, Back);
+        var said = message.TrimEnd('.');
+        // After putting in or taking out, the news already says what is inside.
+        if (!said.Contains(Jumpers.Holds(c))) said = $"{said}. {Jumpers.Holds(c)}";
+        if (message == "Your strongbox") said = $"{said}. {Jumpers.Capacity}";
+        Menu(said, items, Back);
     }
 
     /// <summary>How much money to put in or take out: all of it, half, or a round sum.</summary>
@@ -1178,8 +1189,8 @@ public sealed class GameWindow : Form
         if (Workers.CanFeed(c)) items.Add(PartnerMeal(false, ShowBoardingHouse));
         if (Rules.CanGoToBed(c)) items.Add(BedItem());
         if (c.BabyBorn && !c.HasCabin) items.Add(TendItem(ShowBoardingHouse));
-        if (Sewing.HasKit(c) && !c.HasCabin) items.Add(("Sit down and sew", () => ShowSewing("Your sewing", ShowBoardingHouse)));
-        items.Add((People.TalkLabel(c, People.WidowBell, "Widow Bell"), () => TalkTo(People.WidowBell)));
+        if (Sewing.HasKit(c) && !c.HasCabin) items.Add(Work("Sit down and sew", "sewing", () => ShowSewing("Your sewing", ShowBoardingHouse)));
+        if (People.Worth(c, People.WidowBell)) items.Add(("Talk to Widow Bell", () => TalkTo(People.WidowBell)));
         PlaceMenu(title, items);
     }
 
@@ -1215,7 +1226,7 @@ public sealed class GameWindow : Form
         }
         if (c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
-        items.Add((People.TalkLabel(c, People.EzraPenny, "Ezra Penny"), () => TalkTo(People.EzraPenny)));
+        if (People.Worth(c, People.EzraPenny)) items.Add(("Talk to Ezra Penny", () => TalkTo(People.EzraPenny)));
         PlaceMenu(message, items);
     }
 
@@ -1240,7 +1251,7 @@ public sealed class GameWindow : Form
         if (c.Logs > 0) items.Add(($"Sell your logs, {Say.Count(c.Logs, "log")}", SellLogs));
         if (c.HasOldClaim && !c.HasLongTom)
             items.Add(($"Buy lumber and build a long tom on your old claim, {Chores.Money(News.Cost(c, OldClaim.LongTomCents))}", () => Act(OldClaim.BuildLongTom, ShowSawmill, "build")));
-        items.Add((People.TalkLabel(c, People.TomAshby, "Tom Ashby"), () => TalkTo(People.TomAshby)));
+        if (People.Worth(c, People.TomAshby)) items.Add(("Talk to Tom Ashby", () => TalkTo(People.TomAshby)));
         PlaceMenu(message, items);
     }
 
@@ -1269,7 +1280,7 @@ public sealed class GameWindow : Form
             }));
         if (c.HasCabin)
         {
-            if (Sewing.HasKit(c)) items.Add(("Sit down and sew", () => ShowSewing("Your sewing", ShowCabin)));
+            if (Sewing.HasKit(c)) items.Add(Work("Sit down and sew", "sewing", () => ShowSewing("Your sewing", ShowCabin)));
             if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCabin)));
             items.Add(("Tend your garden", () => ShowGarden(Garden.Check(c))));
             if (c.HasStrongbox) items.Add(("Open your strongbox", () => ShowStrongbox("Your strongbox")));
@@ -1394,7 +1405,7 @@ public sealed class GameWindow : Form
             ("Color this chest", () => ShowChestColors(chest)),
             ("Back to the cabin", Back),
         };
-        Go(new MenuScreen(_speech, said.Length > 0 ? $"{said.TrimEnd('.')}. {title}" : title, items, Back));
+        Go(new MenuScreen(_speech, said.Length > 0 ? $"{said.TrimEnd('.')}. {title}" : title, items, Back) { KeepsP = true });
     }
 
     private void ShowPutIn(Chest chest, string said)
@@ -1516,9 +1527,10 @@ public sealed class GameWindow : Form
     private static readonly (string Id, string? Gear, string Name)[] ToolKeys =
     {
         ("pan", null, "gold pan"), ("shovel", Gear.Shovel, "shovel"), ("axe", Gear.Axe, "felling axe"), ("pick", Gear.Pick, "miner's pick"),
+        ("hoe", Gear.Hoe, "garden hoe"), ("sewing", Gear.SewingKit, "needle and thread"),
     };
 
-    /// <summary>The number keys: 1 pan, 2 shovel and pan, 3 axe, 4 pick.</summary>
+    /// <summary>The number keys: 1 pan, 2 shovel and pan, 3 axe, 4 pick, 5 hoe, 6 needle and thread.</summary>
     private void QuickEquip(int slot)
     {
         var c = _character!;
@@ -1559,6 +1571,8 @@ public sealed class GameWindow : Form
                           $"{Say.Count(Rules.ShovelGrainsBonus, "grain")} bigger, but each pan tires you more");
         if (Gear.Has(c, Gear.Axe)) Add("axe", "Felling axe, for chopping wood");
         if (Gear.Has(c, Gear.Pick)) Add("pick", "Miner's pick, for the rock face");
+        if (Gear.Has(c, Gear.Hoe)) Add("hoe", "Garden hoe, for digging your garden plot");
+        if (Gear.Has(c, Gear.SewingKit)) Add("sewing", "Needle, thread and thimble, for sewing");
         Go(new MenuScreen(_speech, $"What will you take in hand? You are holding {Rules.EquippedName(c)}", items,
             () => ShowGameMenu("Back on the street"), instantLetters: false));
     }
@@ -1633,9 +1647,11 @@ public sealed class GameWindow : Form
         c.Skills.Add(Rules.WoodcuttingSkill);
         c.Heard.Add("axe-lesson");
         Rules.AddEffort(c, 2, 3);
+        var goal = Goals.Advance(c);
         SaveStore.Save(c);
         var spoken = PlayVoice(VoiceLines.DustyAxeLesson +
             " Dusty walks you through your first swings, and you learn woodcutting. At the woodlot, press Enter to swing and listen to the tree. A log is heavy, so mind how much you can carry.");
+        if (goal.Length > 0) { _speech.AlsoLeadWith("goal-chime"); spoken = $"{spoken} {goal}".Trim(); }
         Stay(spoken);
     }
 
@@ -1708,11 +1724,11 @@ public sealed class GameWindow : Form
         if (c.Provisions < Gear.MaxProvisions)
             items.Add(($"Bread and bacon for the road, {OpeningContent.SpokenMoney(News.Price(c, Gear.ProvisionCents))}. Eases hunger wherever you are. It weighs {Rules.SpokenPounds(Gear.ProvisionWeightLb)}. You carry {c.Provisions}.", BuyProvisions));
         if (c.HasCabin && !c.HasStrongbox)
-            items.Add(($"Iron strongbox, {Chores.Money(News.Cost(c, Jumpers.StrongboxCents))}. Money locked in it can't be stolen.", () =>
+            items.Add(($"Iron strongbox, {Chores.Money(News.Cost(c, Jumpers.StrongboxCents))}. Money locked in it can't be stolen. {Jumpers.Capacity}.", () =>
                 Act(Jumpers.BuyStrongbox, ShowStore, "strongbox")));
         if (c.Produce > 0)
             items.Add(($"Sell your garden baskets, {c.Produce} for {Chores.Money(Garden.SellPrice(c))}", () => Act(Garden.Sell, ShowStore, "coins")));
-        items.Add((People.TalkLabel(c, People.HattieMercer, "Hattie Mercer"), () => TalkTo(People.HattieMercer)));
+        if (People.Worth(c, People.HattieMercer)) items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
             () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }, instantLetters: false);
@@ -2007,7 +2023,7 @@ public sealed class GameWindow : Form
                 SaveStore.Save(c);
                 ShowGoose(said == null ? "You can't afford coffee." : AfterFood(said));
             }),
-            (People.TalkLabel(c, People.Hen, "Hen"), () =>
+            ("Talk to Hen", () =>
             {
                 int knownBefore = c.Heard.Count;
                 var said = Goose.Gossip(c);
@@ -2018,9 +2034,11 @@ public sealed class GameWindow : Form
             }),
             ("Back to the street", Leave),
         };
+        bool henTalks = People.Worth(c, People.Hen);
         if (c.HasPen && !Jumpers.HasDog(c))
             items.Insert(items.Count - 1, ($"Buy Hen's pup, {Chores.Money(News.Cost(c, Jumpers.PuppyCents))}", () => Act(Jumpers.BuyPuppy, ShowGoose, "puppy")));
         if (Workers.CanFeed(c)) items.Insert(items.Count - 1, PartnerMeal(true, ShowGoose));
+        if (!henTalks) items.RemoveAll(i => i.Item1 == "Talk to Hen");
         var prompt = message.Length > 0 ? message : "At the Golden Goose";
         Go(new MenuScreen(_speech, $"{prompt.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));
     }
@@ -2408,7 +2426,7 @@ public sealed class GameWindow : Form
         }
         // In a list, a letter that starts one of its items goes to that item. Shift with the letter is always the shortcut.
         bool listLetter = !e.Shift && _screen is ILetterList list && list.HasItemFor(e.KeyCode);
-        if (e.KeyCode == Keys.P && !e.Control && !e.Alt && !listLetter && (_inWorld || _inOpening))
+        if (e.KeyCode == Keys.P && !e.Control && !e.Alt && !(listLetter && _screen is MenuScreen { KeepsP: true }) && (_inWorld || _inOpening))
         {
             e.Handled = e.SuppressKeyPress = true;
             TogglePause();
@@ -2449,7 +2467,7 @@ public sealed class GameWindow : Form
             else _speech.Speak(Rules.CarryingLine(_character));
             return;
         }
-        if (e.KeyCode is >= Keys.D1 and <= Keys.D4 && e.Modifiers == Keys.None && _inWorld && _character != null
+        if (e.KeyCode is >= Keys.D1 and <= Keys.D6 && e.Modifiers == Keys.None && _inWorld && _character != null
             && _screen is WalkScreen or MenuScreen && !_character.SleepPending)
         {
             e.Handled = e.SuppressKeyPress = true;

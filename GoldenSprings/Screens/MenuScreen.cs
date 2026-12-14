@@ -23,6 +23,9 @@ public class MenuScreen : IScreen, IReadableScreen, ILetterList
         _onBack = onBack;
     }
 
+    /// <summary>True where P is a choice of its own (a chest's "Put things in"), so it doesn't pause there.</summary>
+    public bool KeepsP { get; init; }
+
     public bool HasItemFor(Keys key) => ListNavigator.StartsAny(key, _items.Select(i => i.Label));
 
     public void Enter()

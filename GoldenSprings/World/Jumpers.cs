@@ -82,7 +82,7 @@ public static class Jumpers
         if (c.MoneyCents < cost) return $"An iron strongbox costs {Chores.Money(cost)}.";
         c.MoneyCents -= cost;
         c.HasStrongbox = true;
-        return $"You buy an iron strongbox for {Chores.Money(cost)}, and Hattie's boy carts it to your cabin.";
+        return $"You buy an iron strongbox for {Chores.Money(cost)}, and Hattie's boy carts it to your cabin. {Capacity}.";
     }
 
     // The strongbox holds money and gold, and nothing else.
@@ -98,6 +98,9 @@ public static class Jumpers
 
     /// <summary>A small iron box: plenty of room, but not endless. The limits are a game choice.</summary>
     public const int BoxCentsMax = 50000, BoxGoldMax = 3000;
+
+    public static string Capacity =>
+        $"It takes only money and gold, up to {Chores.Money(BoxCentsMax)} in coin and {Rules.SpokenGold(BoxGoldMax)}";
 
     public static int MoneyRoom(Character c) => Math.Max(0, BoxCentsMax - c.BoxCents);
     public static int GoldRoom(Character c) => Math.Max(0, BoxGoldMax - c.BoxGold);
