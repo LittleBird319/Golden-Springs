@@ -38,7 +38,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
 
     public void Enter()
     {
-        _swingsLeft = _character.SessionChopsLeft > 0 ? _character.SessionChopsLeft : Rules.ChopSwingsPerSession(_character);
+        _swingsLeft = _character.SessionChopsLeft > 0 && !Rules.Fresh(_character) ? _character.SessionChopsLeft : Rules.ChopSwingsPerSession(_character);
         int full = Rules.HitsPerTree(_character);
         bool returning = _character.TreeHitsLeft > 0;
         _hitsLeft = returning ? Math.Min(_character.TreeHitsLeft, full) : full;
@@ -92,7 +92,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
     public bool HandleKey(Keys key, Keys modifiers)
     {
         if (key == Keys.Enter) { Swing(); return true; }
-        if (key == Keys.A && Rules.AutoChopUnlocked(_character)) { AutoChop(); return true; }
+        if (key == Keys.A && Rules.AutoChopUnlocked(_character)) { if (Environment.TickCount64 >= _coachUntil) AutoChop(); return true; }
         if (key == Keys.Escape) { Finish(alreadyHeard: true); return true; }
         return false;
     }
@@ -147,8 +147,11 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
         return took;
     }
 
+    private long _coachUntil; // Dusty is calling out; another swing would cut him off
+
     private void Swing()
     {
+        if (Environment.TickCount64 < _coachUntil) return;
         _swingsLeft--;
         _character.SessionChopsLeft = _swingsLeft;
         Rules.TireSwing(_character);
@@ -196,9 +199,9 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
                     text = "The tree creaks and leans. One more should do it.";
                 }
             }
-            if (!_character.Heard.Contains("dusty-axe-hit"))
+            if (!_character.Heard.Contains("dusty-axe-hit-2"))
             {
-                coachId = "dusty-axe-hit";
+                coachId = "dusty-axe-hit-2";
                 coachLine = VoiceLines.DustyAxeHit;
             }
         }
@@ -206,9 +209,9 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
         {
             sounds.Add("axe-miss");
             text = "The axe swings through the air and misses.";
-            if (!_character.Heard.Contains("dusty-axe-miss"))
+            if (!_character.Heard.Contains("dusty-axe-miss-2"))
             {
-                coachId = "dusty-axe-miss";
+                coachId = "dusty-axe-miss-2";
                 coachLine = VoiceLines.DustyAxeMiss;
             }
         }
@@ -230,8 +233,11 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
             var file = VoiceLines.FileFor(coachLine);
             if (_settings.CharacterVoices && file != null && _speech.EffectsOn && _speech.HasSound(file))
             {
-                sounds.Add(file);
+                // Right after the axe, so he isn't left waiting behind the tree sounds.
+                sounds.Insert(1, file);
                 _speech.Note(coachLine);
+                var wait = _speech.LengthOf(sounds[0]) + _speech.LengthOf(file);
+                _coachUntil = Environment.TickCount64 + (long)wait.TotalMilliseconds;
             }
             else
             {

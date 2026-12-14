@@ -237,40 +237,34 @@ public static class Rules
     {
         int level = PanningLevel(c);
         int next = PointsForLevel(level + 1);
-        return Boosts(c) + $"Panning, level {level}. You have {Say.Count(c.PanningPoints, "point")}, and need {Say.Count(next - c.PanningPoints, "more point")} to reach level {level + 1}. " +
+        return $"Panning, level {level}, {BoostSaid(BoostPercent(c), "auto pan")}. You have {Say.Count(c.PanningPoints, "point")}, and need {Say.Count(next - c.PanningPoints, "more point")} to reach level {level + 1}. " +
                "A sand pan earns 1 point, a flake 2, and a nugget 5. " + BoostLine(c) + OtherLevels(c);
     }
 
-    /// <summary>Each skill's boost and whether its auto feature is open, said first so it is never missed.</summary>
-    private static string Boosts(Character c)
-    {
-        static string One(string name, int percent, string auto) =>
-            $"{name} boost {percent} percent" + (percent >= 25 ? $", {auto} unlocked, press A while you work" : "");
-        var parts = new List<string> { One("Panning", BoostPercent(c), "auto pan") };
-        if (c.Skills.Contains(WoodcuttingSkill)) parts.Add(One("woodcutting", WoodBoost(c), "auto chop"));
-        if (MiningUnlocked(c)) parts.Add(One("mining", MineBoost(c), "auto mine"));
-        return string.Join(". ", parts.Select(p => char.ToUpperInvariant(p[0]) + p[1..])) + ". ";
-    }
+    /// <summary>A skill's boost, and whether its auto feature is open. Said once, with that skill's level.</summary>
+    private static string BoostSaid(int percent, string auto) =>
+        $"boost {percent} percent" + (percent >= 25 ? $", {auto} unlocked, press A while you work" : "");
 
     private static string OtherLevels(Character c)
     {
         var text = "";
         if (c.Skills.Contains(WoodcuttingSkill))
-            text += $" Woodcutting, level {WoodcuttingLevel(c)}. {Say.Count(PointsPerWoodLevel - c.WoodcuttingPoints % PointsPerWoodLevel, "more point")} to the next level. " +
-                    $"You have felled {Say.Count(c.TreesFelled, "tree")}, and your boost is {WoodBoost(c)} percent.";
+            text += $" Woodcutting, level {WoodcuttingLevel(c)}, {BoostSaid(WoodBoost(c), "auto chop")}. {Say.Count(PointsPerWoodLevel - c.WoodcuttingPoints % PointsPerWoodLevel, "more point")} to the next level. " +
+                    $"You have felled {Say.Count(c.TreesFelled, "tree")}.";
         if (MiningUnlocked(c))
-            text += $" Mining, level {MiningSkillLevel(c)}. {Say.Count(PointsPerMineLevel - c.MiningPoints % PointsPerMineLevel, "more point")} to the next level. " +
-                    $"You have struck gold {Say.Count(c.GoldStrikes, "time")}, and your boost is {MineBoost(c)} percent.";
+            text += $" Mining, level {MiningSkillLevel(c)}, {BoostSaid(MineBoost(c), "auto mine")}. {Say.Count(PointsPerMineLevel - c.MiningPoints % PointsPerMineLevel, "more point")} to the next level. " +
+                    $"You have struck gold {Say.Count(c.GoldStrikes, "time")}.";
         return text;
     }
 
     private static string BoostLine(Character c)
     {
-        if (AutoPanUnlocked(c)) return $"You have found {Say.Count(c.PanningNuggets, "nugget")}. Your panning boost is at its limit, {BoostPercent(c)} percent, and auto pan is unlocked.";
+        var found = $"You have found {Say.Count(c.PanningNuggets, "nugget")}.";
+        if (AutoPanUnlocked(c)) return found;
         int toNext = NuggetsPerBoost - c.PanningNuggets % NuggetsPerBoost;
         return BoostSteps(c) == 0
-            ? $"You have found {Say.Count(c.PanningNuggets, "nugget")}. Find {toNext} more to start your panning boost."
-            : $"You have found {Say.Count(c.PanningNuggets, "nugget")}. Your panning boost is {BoostPercent(c)} percent. {Say.Count(toNext, "more nugget")} raise{(toNext == 1 ? "s" : "")} it.";
+            ? $"{found} Find {toNext} more to start your panning boost."
+            : $"{found} {Say.Count(toNext, "more nugget")} raise{(toNext == 1 ? "s" : "")} your boost.";
     }
 
     /// <summary>Stats after the body's needs take their toll: hunger and tiredness sap Strength and Endurance, thirst saps Endurance and Wits.</summary>
@@ -288,6 +282,9 @@ public static class Rules
 
     public static string ThirstWord(int thirst) =>
         thirst < 25 ? "not thirsty" : thirst < 50 ? "a little thirsty" : thirst < 80 ? "thirsty" : "parched";
+
+    /// <summary>Rested enough to be called fresh. A fresh body starts a whole new session of work.</summary>
+    public static bool Fresh(Character c) => c.Fatigue < 20;
 
     public static string FatigueWord(int fatigue) =>
         fatigue < 20 ? "fresh" : fatigue < 40 ? "a little winded" : fatigue < 60 ? "tired" : fatigue < 80 ? "very tired" : "worn out";
@@ -379,6 +376,8 @@ public static class Rules
         parts.Add(Weather.Describe(c));
         if (AfterRainPercent(c) > 0) parts.Add("Yesterday's high water has washed fresh gold down the creek.");
         if (Weather.Warning(c) is { Length: > 0 } warning) parts.Add(warning);
+        // Friends in town go on raising her Charm, a little every day.
+        if (c.Stats.Values[3] < MaxStat) c.StatEffort[3] += People.Friends(c) * People.FriendCharmPerDay;
         for (int i = 0; i < Stats.Count; i++)
         {
             int gained = 0;
@@ -706,6 +705,9 @@ public static class Rules
         if (c.Thirst >= 25) notes.Add($"You are {ThirstWord(c.Thirst)}.");
         return string.Join(" ", notes);
     }
+
+    public static string ShortCondition(Character c) =>
+        $"You are {HungerWord(c.Hunger)}, {ThirstWord(c.Thirst)}, and {FatigueWord(c.Fatigue)}.";
 
     /// <summary>The H key: how she feels right now, and what hunger and thirst are costing her.</summary>
     public static string Condition(Character c)

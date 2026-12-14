@@ -111,7 +111,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
             return;
         }
         _spot = _spots[_spotIndex];
-        _pansLeft = _character.SessionPansLeft > 0 ? _character.SessionPansLeft : Rules.PansPerSession(_character);
+        _pansLeft = _character.SessionPansLeft > 0 && !Rules.Fresh(_character) ? _character.SessionPansLeft : Rules.PansPerSession(_character);
         _total = _finds = _events = 0;
         _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;

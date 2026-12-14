@@ -28,6 +28,7 @@ public static class Goose
             c.Heard.Add("hen-rough");
             return VoiceLines.HenRough;
         }
+        if (!c.Heard.Contains("hen-ezra")) c.Heard.Add("hen-ezra");
         return VoiceLines.HenEzra;
     }
 }

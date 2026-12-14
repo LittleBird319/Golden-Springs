@@ -48,6 +48,9 @@ public sealed class Settings
     /// <summary>Look for a new version when the game starts, and say so if there is one. Off by default; the player still chooses when to install.</summary>
     public bool AutoCheckUpdates { get; set; } = false;
 
+    /// <summary>After eating or drinking, say everything the H key says. On by default.</summary>
+    public bool ConditionAfterFood { get; set; } = true;
+
     /// <summary>After selling gold, gather any gold left at the creek straight away. Off by default.</summary>
     public bool AutoGatherGold { get; set; } = false;
 

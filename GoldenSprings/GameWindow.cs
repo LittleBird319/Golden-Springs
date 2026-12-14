@@ -768,6 +768,15 @@ public sealed class GameWindow : Form
             var thanks = PlayVoice(VoiceLines.DustyPanBack);
             message = $"{message.TrimEnd('.')}. You hand Dusty back his spare pan{(thanks.Length > 0 ? ". Dusty says, \"" + thanks + "\"" : "")}";
         }
+        if (_settings.HintsOn && !c.Heard.Contains("creek-way"))
+        {
+            c.Heard.Add("creek-way");
+            SaveStore.Save(c);
+            message = $"{message.TrimEnd('.')}. A tip for finding your way: you are at the shallows, and the creek has more places along its bank. " +
+                      "The bend is 8 steps north and the gravel bar is 8 steps south. To walk there yourself, choose Back to the street, " +
+                      "turn with Control plus Left or Right until you hear north or south, step with Up until you hear the place on your left or right, " +
+                      "then turn to face west and press Enter. Or press M on the street and choose the place to be walked there";
+        }
         var items = new List<(string, Action)>
         {
             Work(Rules.ShovelOn(c) ? "Pan for gold, with your shovel" : "Pan for gold", "pan", StartPanning),
@@ -825,7 +834,7 @@ public sealed class GameWindow : Form
             }));
         if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCreek)));
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
-        items.Add(("Talk to Dusty", () => TalkTo(People.Dusty)));
+        items.Add((People.TalkLabel(c, People.Dusty, "Dusty"), () => TalkTo(People.Dusty)));
         if (Gear.Has(c, Gear.Axe) && !c.Skills.Contains(Rules.WoodcuttingSkill))
             items.Add(("Ask Dusty to show you how to swing your axe", AxeLesson));
         if (c.Fatigue >= 20) items.Add(("Sit in the shade and rest", RestAwhile));
@@ -962,7 +971,7 @@ public sealed class GameWindow : Form
             if (c.BerryDay == 0) items.Add(("Set out berry bushes", () => Act(Garden.PlantBerries, ShowGarden, "dig")));
             if (Garden.Ripe(c) || Garden.BerriesRipe(c)) items.Add(("Pick what is ripe", () => Act(Garden.Harvest, ShowGarden, "pick-crop")));
         }
-        if (c.Produce > 0) items.Add(($"Eat from your baskets, {c.Produce} put by", () => Act(Garden.Eat, ShowGarden, "eat")));
+        if (c.Produce > 0) items.Add(($"Eat from your baskets, {c.Produce} put by", () => Act(x => { var had = x.Produce; var said = Garden.Eat(x); return x.Produce < had ? AfterFood(said) : said; }, ShowGarden, "eat")));
         items.Add(("Leave the garden", Back));
         Menu(message, items, Back);
     }
@@ -1018,7 +1027,7 @@ public sealed class GameWindow : Form
         _scene = c.HasPen ? "dog-pen" : null;
         void Back() { _scene = null; ShowCabin("You leave the pen"); }
         var items = new List<(string, Action)>();
-        if (!c.HasPen) items.Add(($"Build the pen, {Say.Count(Jumpers.PenLogs, "log")} and three hours", () => Act(Jumpers.BuildPen, ShowPen, "axe-hit", "axe-hit")));
+        if (!c.HasPen) items.Add(($"Build the pen, {Say.Count(Jumpers.PenLogs, "log")} and three hours", () => Act(Jumpers.BuildPen, ShowPen, "build")));
         if (Jumpers.HasDog(c))
         {
             items.Add(("Pet your dog", () => { _speech.LeadWith(Jumpers.DogGrown(c) ? "guard-dog" : "puppy"); ShowPen($"{Jumpers.DogName(c)} leans into your hand, tail thumping"); }));
@@ -1135,7 +1144,12 @@ public sealed class GameWindow : Form
         items.Add(("Give the baby a bath", () => Do(() => Baby.Bathe(c), "baby-bath", "wash")));
         if (c.DirtyDiapers > 0) items.Add(($"Wash diapers, {c.DirtyDiapers} waiting", () => Do(() => Baby.Wash(c), "baby-wash", "wash")));
         if (!c.HasCradle && _placeId == Place.Cabin)
-            items.Add(($"Build a cradle, {Say.Count(Baby.CradleLogs, "log")}", () => Do(() => Baby.BuildCradle(c), "cradle", "axe-hit")));
+            items.Add(($"Build a cradle, {Say.Count(Baby.CradleLogs, "log")}", () => Do(() =>
+            {
+                var said = Baby.BuildCradle(c);
+                if (c.HasCradle) _speech.LeadWith("build");
+                return said;
+            }, "cradle")));
         items.Add(("Leave the baby to rest", Back));
         Go(new MenuScreen(_speech, message.TrimEnd('.'), items, Back, instantLetters: false));
     }
@@ -1153,19 +1167,19 @@ public sealed class GameWindow : Form
         var items = new List<(string, Action)>
         {
             ($"Eat a plain meal, {OpeningContent.SpokenMoney(News.Cost(_character!, Rules.MealCents))}", EatMeal),
-            ($"Drink a cup of coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.CoffeeCents))}", () =>
+            ($"Buy a cup of coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.CoffeeCents))}", () =>
             {
                 var said = Homestead.Coffee(c, goose: false);
                 if (said != null) _speech.LeadWith("coins", "coffee");
                 SaveStore.Save(c);
-                ShowBoardingHouse(said ?? "You can't afford coffee");
+                ShowBoardingHouse(said == null ? "You can't afford coffee" : AfterFood(said));
             }),
         };
         if (Workers.CanFeed(c)) items.Add(PartnerMeal(false, ShowBoardingHouse));
         if (Rules.CanGoToBed(c)) items.Add(BedItem());
         if (c.BabyBorn && !c.HasCabin) items.Add(TendItem(ShowBoardingHouse));
         if (Sewing.HasKit(c) && !c.HasCabin) items.Add(("Sit down and sew", () => ShowSewing("Your sewing", ShowBoardingHouse)));
-        items.Add(("Talk to Widow Bell", () => TalkTo(People.WidowBell)));
+        items.Add((People.TalkLabel(c, People.WidowBell, "Widow Bell"), () => TalkTo(People.WidowBell)));
         PlaceMenu(title, items);
     }
 
@@ -1201,7 +1215,7 @@ public sealed class GameWindow : Form
         }
         if (c.Heard.Contains("ezra-claim") && !Gear.Has(c, Gear.Claim))
             items.Add(($"Stake a claim with Ezra Penny, {OpeningContent.SpokenMoney(Gear.ClaimCents)}", BuyClaim));
-        items.Add(("Talk to Ezra Penny", () => TalkTo(People.EzraPenny)));
+        items.Add((People.TalkLabel(c, People.EzraPenny, "Ezra Penny"), () => TalkTo(People.EzraPenny)));
         PlaceMenu(message, items);
     }
 
@@ -1225,8 +1239,8 @@ public sealed class GameWindow : Form
         var items = new List<(string, Action)>();
         if (c.Logs > 0) items.Add(($"Sell your logs, {Say.Count(c.Logs, "log")}", SellLogs));
         if (c.HasOldClaim && !c.HasLongTom)
-            items.Add(($"Buy lumber and build a long tom on your old claim, {Chores.Money(News.Cost(c, OldClaim.LongTomCents))}", () => Act(OldClaim.BuildLongTom, ShowSawmill, "axe-hit", "axe-hit")));
-        items.Add(("Talk to Tom Ashby", () => TalkTo(People.TomAshby)));
+            items.Add(($"Buy lumber and build a long tom on your old claim, {Chores.Money(News.Cost(c, OldClaim.LongTomCents))}", () => Act(OldClaim.BuildLongTom, ShowSawmill, "build")));
+        items.Add((People.TalkLabel(c, People.TomAshby, "Tom Ashby"), () => TalkTo(People.TomAshby)));
         PlaceMenu(message, items);
     }
 
@@ -1248,8 +1262,8 @@ public sealed class GameWindow : Form
         else if (Family.Expecting(c) && c.HasCabin && !c.HasCradle)
             items.Add(($"Build a cradle, {Say.Count(Baby.CradleLogs, "log")}", () =>
             {
-                if (Baby.CradleBlocker(c) == "") _speech.LeadWith("axe-hit");
                 var said = Baby.BuildCradle(c);
+                if (c.HasCradle) _speech.LeadWith("build");
                 if (c.SleepPending) { SaveStore.Save(c); ShowGameMenu(said); }
                 else Do(said);
             }));
@@ -1272,8 +1286,9 @@ public sealed class GameWindow : Form
             if (blocker == "")
                 items.Add(($"Raise your cabin. It takes {Homestead.CabinLogsNeeded} logs, your sack of nails and eight hours", () =>
                 {
-                    _speech.LeadWith("axe-hit", "axe-hit");
-                    Do(Homestead.Raise(c));
+                    var said = Homestead.Raise(c);
+                    if (c.HasCabin) _speech.LeadWith("build");
+                    Do(said);
                 }));
             else
             {
@@ -1293,8 +1308,9 @@ public sealed class GameWindow : Form
                 else if (c.CabinLogs >= Homestead.BunkLogs)
                     items.Add(($"Build a bed, {Say.Count(Homestead.BunkLogs, "log")}", () =>
                     {
-                        _speech.LeadWith("axe-hit");
-                        Do(Homestead.BuildBunk(c));
+                        var said = Homestead.BuildBunk(c);
+                        if (c.HasBunk) _speech.LeadWith("build");
+                        Do(said);
                     }));
                 else message = $"{message}. A bed takes {Say.Count(Homestead.BunkLogs, "log")}, and you have {c.CabinLogs} stacked";
             }
@@ -1310,17 +1326,25 @@ public sealed class GameWindow : Form
                 {
                     var blocker = Storage.ChestBlocker(c);
                     if (blocker != "") { ShowCabin(blocker); return; }
-                    _speech.LeadWith("axe-hit", "goal-chime");
+                    _speech.LeadWith("build", "goal-chime");
                     Do(Storage.BuildChest(c));
                 }));
             if (c.Chimney == "")
                 items.Add(($"Build a stick and clay chimney, {Say.Count(Hearth.StickLogs, "log")}", () =>
                 {
-                    _speech.LeadWith("log-stack");
-                    Do(Hearth.Build(c, Hearth.Stick));
+                    var was = c.Chimney;
+                    var said = Hearth.Build(c, Hearth.Stick);
+                    if (c.Chimney != was) _speech.LeadWith("log-stack", "build");
+                    Do(said);
                 }));
             if (c.Chimney != Hearth.Stone)
-                items.Add(($"Build a stone chimney, {Say.Count(Hearth.StoneLoads, "load")} of stone and {Say.Count(Hearth.StoneLogs, "log")}", () => Do(Hearth.Build(c, Hearth.Stone))));
+                items.Add(($"Build a stone chimney, {Say.Count(Hearth.StoneLoads, "load")} of stone and {Say.Count(Hearth.StoneLogs, "log")}", () =>
+                {
+                    var was = c.Chimney;
+                    var said = Hearth.Build(c, Hearth.Stone);
+                    if (c.Chimney != was) _speech.LeadWith("build-stone");
+                    Do(said);
+                }));
             if (c.Chimney != "")
             {
                 if (Hearth.Burning(c)) items.Add(("Put out the fire", () => Do(Hearth.PutOut(c))));
@@ -1506,6 +1530,11 @@ public sealed class GameWindow : Form
                 : $"You don't have a {tool.Name} yet.");
             return;
         }
+        if (c.Equipped == tool.Id)
+        {
+            _speech.Speak($"You are already holding {Rules.EquippedName(c)}.");
+            return;
+        }
         c.Equipped = tool.Id;
         SaveStore.Save(c);
         var said = $"You take up {Rules.EquippedName(c)}.";
@@ -1537,6 +1566,11 @@ public sealed class GameWindow : Form
     private void Equip(string id)
     {
         var c = _character!;
+        if (c.Equipped == id)
+        {
+            ShowGameMenu($"You are already holding {Rules.EquippedName(c)}");
+            return;
+        }
         c.Equipped = id;
         SaveStore.Save(c);
         ShowGameMenu($"You take up {Rules.EquippedName(c)}. Your work is now {Rules.EquippedWork(c)}");
@@ -1550,10 +1584,12 @@ public sealed class GameWindow : Form
         if (c.Heard.Count + c.KnownPlaces.Count > knownBefore)
         {
             Rules.AddEffort(c, 2, 3); // learning something new sharpens her Wits
-            Rules.AddEffort(c, 3, 1); // and talking with people is practice for her Charm
+            Rules.AddEffort(c, 3, 5); // and talking with people is practice for her Charm
         }
+        var friends = People.Befriend(c, personId);
         SaveStore.Save(c);
         var spoken = PlayVoice(text);
+        if (friends.Length > 0) spoken = $"{spoken} {friends}".Trim();
         Stay(spoken.Length > 0 ? spoken : "You finish talking");
     }
 
@@ -1676,7 +1712,7 @@ public sealed class GameWindow : Form
                 Act(Jumpers.BuyStrongbox, ShowStore, "strongbox")));
         if (c.Produce > 0)
             items.Add(($"Sell your garden baskets, {c.Produce} for {Chores.Money(Garden.SellPrice(c))}", () => Act(Garden.Sell, ShowStore, "coins")));
-        items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
+        items.Add((People.TalkLabel(c, People.HattieMercer, "Hattie Mercer"), () => TalkTo(People.HattieMercer)));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
             () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }, instantLetters: false);
@@ -1807,6 +1843,9 @@ public sealed class GameWindow : Form
         ShowStore($"Hattie wraps bread and bacon in paper for you, for {OpeningContent.SpokenMoney(cents)}");
     }
 
+    /// <summary>After food or drink she hears how she is. The setting chooses the full H key report or just one line.</summary>
+    private string AfterFood(string said) => $"{said} {(_settings.ConditionAfterFood ? Rules.Condition(_character!) : Rules.ShortCondition(_character!))}";
+
     private void EatProvisions() => ShowGameMenu(EatOne().TrimEnd('.'));
 
     /// <summary>E: eat without leaving the menu or the spot she is in.</summary>
@@ -1828,7 +1867,7 @@ public sealed class GameWindow : Form
         c.Hunger = Math.Max(0, c.Hunger - Gear.ProvisionRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.ProvisionFatigueRelief);
         SaveStore.Save(c);
-        return $"You eat bread and bacon from your pack. You are {Rules.HungerWord(c.Hunger)}. {Say.Count(c.Provisions, "portion")} left.";
+        return AfterFood($"You eat bread and bacon from your pack. {Say.Count(c.Provisions, "portion")} left.");
     }
 
     private void BuyClaim()
@@ -1915,7 +1954,7 @@ public sealed class GameWindow : Form
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("coins", "eat");
         SaveStore.Save(c);
-        Stay($"You eat a plain, hot meal at the boarding house and feel better. You are {Rules.HungerWord(c.Hunger)}. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left");
+        Stay(AfterFood($"You eat a plain, hot meal at the boarding house and feel better. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left."));
     }
 
     private void DrinkFromCreek()
@@ -1925,7 +1964,7 @@ public sealed class GameWindow : Form
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.DrinkFatigueRelief);
         _speech.LeadWith("drink");
         SaveStore.Save(c);
-        Stay("You kneel at the creek and drink the cold water. You are not thirsty");
+        Stay(AfterFood("You kneel at the creek and drink the cold water."));
     }
 
     // ---- The Golden Goose
@@ -1961,20 +2000,23 @@ public sealed class GameWindow : Form
         var items = new List<(string, Action)>
         {
             ($"Buy a hearty meal, {OpeningContent.SpokenMoney(News.Cost(_character!, Rules.GooseMealCents))}", EatAtGoose),
-            ($"Drink a cup of good coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.GooseCoffeeCents))}", () =>
+            ($"Buy a cup of good coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.GooseCoffeeCents))}", () =>
             {
                 var said = Homestead.Coffee(c, goose: true);
                 if (said != null) _speech.LeadWith("coins", "coffee");
                 SaveStore.Save(c);
-                ShowGoose(said ?? "You can't afford coffee.");
+                ShowGoose(said == null ? "You can't afford coffee." : AfterFood(said));
             }),
-            ("Talk to Hen", () =>
+            (People.TalkLabel(c, People.Hen, "Hen"), () =>
             {
+                int knownBefore = c.Heard.Count;
                 var said = Goose.Gossip(c);
+                if (c.Heard.Count > knownBefore) Rules.AddEffort(c, 3, 5);
+                var friends = People.Befriend(c, People.Hen);
                 SaveStore.Save(c);
-                ShowGoose(PlayVoice(said));
+                ShowGoose($"{PlayVoice(said)} {friends}".Trim());
             }),
-            ("Leave the Golden Goose", Leave),
+            ("Back to the street", Leave),
         };
         if (c.HasPen && !Jumpers.HasDog(c))
             items.Insert(items.Count - 1, ($"Buy Hen's pup, {Chores.Money(News.Cost(c, Jumpers.PuppyCents))}", () => Act(Jumpers.BuyPuppy, ShowGoose, "puppy")));
@@ -1996,7 +2038,7 @@ public sealed class GameWindow : Form
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("coins", "eat");
         SaveStore.Save(c);
-        ShowGoose(PlayVoice($"{VoiceLines.HenMeal} You eat a hearty hot meal and feel much better. You are {Rules.HungerWord(c.Hunger)}."));
+        ShowGoose(PlayVoice(AfterFood($"{VoiceLines.HenMeal} You eat a hearty hot meal and feel much better.")));
     }
 
     private void SellGold()

@@ -27,7 +27,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
 
     public void Enter()
     {
-        _swingsLeft = _character.SessionMineSwingsLeft > 0 ? _character.SessionMineSwingsLeft : Rules.SwingsPerSession(_character);
+        _swingsLeft = _character.SessionMineSwingsLeft > 0 && !Rules.Fresh(_character) ? _character.SessionMineSwingsLeft : Rules.SwingsPerSession(_character);
         _speech.SetScenePan(0f);
         _speech.PlayBackground("rockface");
         _lastText = $"You climb to the rock face and set your feet. You have strength for {Say.Count(_swingsLeft, "swing")}. Press Enter to swing the pick, or Escape to stop." +

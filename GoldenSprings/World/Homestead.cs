@@ -19,7 +19,7 @@ public static class Homestead
         c.Thirst = Math.Max(0, c.Thirst - (goose ? GooseCoffeeThirst : CoffeeThirst));
         c.Fatigue = Math.Max(0, c.Fatigue - (goose ? GooseCoffeeFatigue : CoffeeFatigue));
         var cup = goose ? "Hen pours you a cup of her good coffee, fresh ground, with a spoon of sugar." : "Widow Bell pours you a tin cup of strong, plain coffee.";
-        return $"{cup} You are {Rules.ThirstWord(c.Thirst)}, and you feel {Rules.FatigueWord(c.Fatigue)}.";
+        return cup;
     }
 
     /// <summary>Places she has reason to know are put on her map, even if she has never walked up to them.</summary>

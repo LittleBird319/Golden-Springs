@@ -83,6 +83,7 @@ WALKING
 There is no town menu. You walk to a place and press Enter, and what you can do there is in that place's list. One step is one yard.
 Up and Down: step forward or back.
 Ctrl+Up and Ctrl+Down: start or stop auto walk. It also stops at the end of the street or at a door ahead.
+Shift+Up and Shift+Down: start or stop running, which stops at the same places. While the map is walking you somewhere, Shift+Up runs the rest of the way.
 Shift+Left and Shift+Right: side step.
 Ctrl+Left and Ctrl+Right: turn. The new direction is spoken.
 Space: what is around you.
@@ -110,12 +111,18 @@ SELLING, BUYING AND HAGGLING
 Sell gold to Ezra Penny at the assayer's office and logs to Tom Ashby at the sawmill. Buy tools, and bread and bacon, from Hattie Mercer at the general store. Each of them names a price, and you can take it, haggle, or walk away. Charm and Wits help you haggle. A good try moves the price your way. Two failed tries and that person is done talking price for the visit. Nothing is ever lost by haggling.
 
 EATING, DRINKING AND RESTING
+After you eat or drink, you hear everything the H key tells you. To hear one short line instead, change "How you are, after eating and drinking" in Settings.
+If you left your work early and then rest until you are fresh, you have your full strength again when you go back.
 Eat a plain meal at Widow Bell's boarding house, or eat bread and bacon from your pack. Drink from the creek for free. Coffee quenches thirst and takes away tiredness: a cup costs 5 cents at the boarding house, and the better cup at the Golden Goose costs 10 cents and does more.
 To rest, press R on the street and sit in the shade. Every second takes you one step fresher: worn out, very tired, tired, a little winded, fresh. You get up by yourself when you are fresh, or press Escape or Enter sooner. The clock keeps running while you sit.
 Hunger weakens Strength and Endurance. Thirst weakens Endurance and Wits. Tiredness weakens Strength and Endurance. Nothing stops you from working, so you decide when to rest.
 
+TALKING AND FRIENDS
+Hearing something new from someone builds your Charm. Once you have heard all they have to tell, you become good friends: your Charm gets a big push, each friend adds a little more every night, and their line in the menu says there is nothing new. If they have news later, it says just "Talk to" again.
+In a menu, a letter that starts one of its items goes to that item. Hold Shift for the key's own job: Shift+D for the date, Shift+L for your levels, Shift+C for your cash.
+
 THE GOLDEN GOOSE
-After Dusty has told you about the general store, talk to him again to hear about the Golden Goose. Walk to its door and press Enter. You can drink coffee, buy a meal from Hen Pike, which costs 15 cents and eases more hunger than the 12 cent meal at the boarding house, or talk to Hen to hear the gossip, including what she has heard about you. Press Escape to leave.
+After Dusty has told you about the general store, talk to him again to hear about the Golden Goose. Walk to its door and press Enter. You can buy coffee, buy a meal from Hen Pike, which costs 15 cents and eases more hunger than the 12 cent meal at the boarding house, or talk to Hen to hear the gossip, including what she has heard about you. Press Escape, or choose "Back to the street," to leave.
 
 WHAT YOU CARRY
 You can carry 30 pounds plus 2 for each point of Strength. Boots and clothes are worn, so they do not count. Gold dust weighs almost nothing: 7,000 grains make one pound.

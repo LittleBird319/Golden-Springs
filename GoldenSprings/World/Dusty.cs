@@ -24,7 +24,10 @@ public static class Dusty
     };
 
     /// <summary>Dusty points her to whatever she needs most: food when she's hungry, the assayer when she has gold, then anything else.</summary>
-    public static Talk Next(Character c)
+    /// <summary>Whether Dusty still has a place to tell her about.</summary>
+    public static bool HasPlace(Character c) => PlaceToTell(c) != null;
+
+    private static string? PlaceToTell(Character c)
     {
         string? id = null;
         if (!c.Knows(Place.BoardingHouse) && c.Hunger >= 40) id = Place.BoardingHouse;
@@ -34,6 +37,12 @@ public static class Dusty
         else if (!c.Knows(Place.GeneralStore)) id = Place.GeneralStore;
         else if (!c.Knows(Place.Sawmill) && c.Skills.Contains(Rules.WoodcuttingSkill)) id = Place.Sawmill;
         else if (!c.Knows(Place.GoldenGoose) && c.Knows(Place.GeneralStore)) id = Place.GoldenGoose;
+        return id;
+    }
+
+    public static Talk Next(Character c)
+    {
+        var id = PlaceToTell(c);
 
         if (id == null)
         {
