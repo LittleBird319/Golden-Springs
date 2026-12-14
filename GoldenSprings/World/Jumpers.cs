@@ -68,7 +68,7 @@ public static class Jumpers
         c.MoneyCents -= cents;
         if (grains == 0 && cents == 0) return " There was nothing to steal.";
         var said = $" They took {(grains > 0 ? "the gold in your poke" : "")}{(grains > 0 && cents > 0 ? " and " : "")}{(cents > 0 ? Chores.Money(cents) : "")}.";
-        return c.HasStrongbox && c.BoxCents > 0 ? said + " Your strongbox is untouched." : said;
+        return c.HasStrongbox && (c.BoxCents > 0 || c.BoxGold > 0) ? said + " Your strongbox is untouched." : said;
     }
 
     private static string Capital(string s) => char.ToUpperInvariant(s[0]) + s[1..];
@@ -85,22 +85,64 @@ public static class Jumpers
         return $"You buy an iron strongbox for {Chores.Money(cost)}, and Hattie's boy carts it to your cabin.";
     }
 
-    public static string PutIn(Character c)
+    // The strongbox holds money and gold, and nothing else.
+
+    public static string Holds(Character c)
     {
-        if (c.MoneyCents <= 0) return "You have no money to put away.";
-        int n = c.MoneyCents;
-        c.BoxCents += n;
-        c.MoneyCents = 0;
-        return $"You lock {Chores.Money(n)} in your strongbox. It holds {Chores.Money(c.BoxCents)}.";
+        if (c.BoxCents == 0 && c.BoxGold == 0) return "It is empty";
+        var parts = new List<string>();
+        if (c.BoxCents > 0) parts.Add(Chores.Money(c.BoxCents));
+        if (c.BoxGold > 0) parts.Add(Rules.SpokenGold(c.BoxGold));
+        return "It holds " + string.Join(" and ", parts);
     }
 
-    public static string TakeOut(Character c)
+    /// <summary>A small iron box: plenty of room, but not endless. The limits are a game choice.</summary>
+    public const int BoxCentsMax = 50000, BoxGoldMax = 3000;
+
+    public static int MoneyRoom(Character c) => Math.Max(0, BoxCentsMax - c.BoxCents);
+    public static int GoldRoom(Character c) => Math.Max(0, BoxGoldMax - c.BoxGold);
+
+    public static string PutMoney(Character c, int cents)
     {
-        if (c.BoxCents <= 0) return "Your strongbox is empty.";
-        int n = c.BoxCents;
-        c.MoneyCents += n;
-        c.BoxCents = 0;
-        return $"You take {Chores.Money(n)} from your strongbox.";
+        if (MoneyRoom(c) <= 0) return $"Your strongbox holds all the coin it can, {Chores.Money(BoxCentsMax)}.";
+        cents = Math.Min(Math.Min(cents, c.MoneyCents), MoneyRoom(c));
+        if (cents <= 0) return "You have no money to put away.";
+        c.MoneyCents -= cents;
+        c.BoxCents += cents;
+        return $"You lock {Chores.Money(cents)} in your strongbox. {Holds(c)}.";
+    }
+
+    public static string TakeMoney(Character c, int cents)
+    {
+        cents = Math.Min(cents, c.BoxCents);
+        if (cents <= 0) return "There is no money in your strongbox.";
+        c.BoxCents -= cents;
+        c.MoneyCents += cents;
+        return $"You take {Chores.Money(cents)} from your strongbox. {Holds(c)}.";
+    }
+
+    /// <summary>All the gold in her poke goes in; the poke is emptied.</summary>
+    public static string PutGold(Character c)
+    {
+        if (c.GoldGrains <= 0) return "Your poke is empty.";
+        if (GoldRoom(c) <= 0) return $"Your strongbox holds all the gold it can, {Rules.SpokenGold(BoxGoldMax)}.";
+        int grains = Math.Min(c.GoldGrains, GoldRoom(c)), left = c.GoldGrains - grains;
+        Rules.EmptyPoke(c);
+        if (left > 0) Rules.AddGreedy(c, left);
+        c.BoxGold += grains;
+        var full = left > 0 ? $" The box is full, so {Rules.SpokenGold(left)} {(left == 1 ? "stays" : "stay")} in your poke." : "";
+        return $"You pour {Rules.SpokenGold(grains)} into your strongbox.{full} {Holds(c)}.";
+    }
+
+    /// <summary>Gold comes out as far as her poke has room.</summary>
+    public static string TakeGold(Character c)
+    {
+        if (c.BoxGold <= 0) return "There is no gold in your strongbox.";
+        int take = Math.Min(c.BoxGold, Rules.PokeRoom(c));
+        if (take <= 0) return "Your poke is full.";
+        c.BoxGold -= take;
+        Rules.AddGreedy(c, take);
+        return $"You fill your poke with {Rules.SpokenGold(take)}. {Holds(c)}.";
     }
 
     public static string BuildPen(Character c)

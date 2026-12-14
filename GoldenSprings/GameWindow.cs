@@ -521,6 +521,15 @@ public sealed class GameWindow : Form
             _place = ShowCabin;
             ShowCabin($"{report.TrimEnd('.')}. You are inside your cabin. {Rules.Clock(c)}");
         }
+        else if (c.ThiefDay == c.Day)
+        {
+            // A thief came in the night: a picture of it, and a moment to hear what happened.
+            if (c.ThiefTook > 0) _speech.LeadWith("coins");
+            else _speech.LeadWith("guard-dog");
+            _scene = c.ThiefTook > 0 ? "thief" : "thief-chased";
+            Menu(report, new List<(string, Action)> { ("Get up", () => ShowGameMenu("You shake out your blankets")) },
+                () => ShowGameMenu("You shake out your blankets"));
+        }
         else ShowGameMenu(report);
     }
 
@@ -902,7 +911,7 @@ public sealed class GameWindow : Form
         show(said);
     }
 
-    private static string Snapshot(Character c) => string.Join(",", c.MoneyCents, c.BoxCents, c.SewingPoints, c.PiecesSewn, c.GardenDug, c.PlantedDay,
+    private static string Snapshot(Character c) => string.Join(",", c.MoneyCents, c.BoxCents, c.BoxGold, c.GoldGrains, c.SewingPoints, c.PiecesSewn, c.GardenDug, c.PlantedDay,
         c.WateredDay, c.Produce, c.BerryDay, c.Hunger, c.HasOldClaim, c.SharePartner, c.HasLongTom, c.HasStrongbox, c.HasPen, c.DogDay);
 
     private void Menu(string message, List<(string, Action)> items, Action back) =>
@@ -957,12 +966,30 @@ public sealed class GameWindow : Form
         var c = _character!;
         _scene = "strongbox";
         void Back() { _scene = null; ShowCabin("You lock the strongbox"); }
-        Menu($"{message.TrimEnd('.')}. You have {Chores.Money(c.MoneyCents)} on you and {Chores.Money(c.BoxCents)} locked away", new List<(string, Action)>
-        {
-            ("Lock your money in", () => Act(Jumpers.PutIn, ShowStrongbox, "strongbox")),
-            ("Take your money out", () => Act(Jumpers.TakeOut, ShowStrongbox, "strongbox")),
-            ("Close the strongbox", Back),
-        }, Back);
+        var items = new List<(string, Action)>();
+        if (c.MoneyCents > 0) items.Add(($"Put money in, you have {Chores.Money(c.MoneyCents)}", () => ShowBoxMoney(true)));
+        if (c.GoldGrains > 0) items.Add(($"Put in the gold from your poke, {Rules.SpokenGold(c.GoldGrains)}", () => Act(Jumpers.PutGold, ShowStrongbox, "strongbox")));
+        if (c.BoxCents > 0) items.Add(($"Take money out, {Chores.Money(c.BoxCents)} inside", () => ShowBoxMoney(false)));
+        if (c.BoxGold > 0) items.Add(($"Take gold out, {Rules.SpokenGold(c.BoxGold)} inside", () => Act(Jumpers.TakeGold, ShowStrongbox, "strongbox")));
+        items.Add(("Close the strongbox", Back));
+        Menu($"{message.TrimEnd('.')}. {Jumpers.Holds(c)}. It takes only money and gold", items, Back);
+    }
+
+    /// <summary>How much money to put in or take out: all of it, half, or a round sum.</summary>
+    private void ShowBoxMoney(bool putting)
+    {
+        var c = _character!;
+        int have = putting ? c.MoneyCents : c.BoxCents;
+        if (putting) have = Math.Min(have, Jumpers.MoneyRoom(c));
+        if (have <= 0) { ShowStrongbox(Jumpers.PutMoney(c, 1)); return; }
+        var sums = new List<int> { have };
+        if (have / 2 > 0) sums.Add(have / 2);
+        foreach (var s in new[] { 500, 100, 25 }) if (s < have && !sums.Contains(s)) sums.Add(s);
+        var items = sums.Select(s => (s == have ? (putting && have < c.MoneyCents ? $"As much as fits, {Chores.Money(s)}" : $"All of it, {Chores.Money(s)}") : Chores.Money(s), (Action)(() =>
+            Act(x => putting ? Jumpers.PutMoney(x, s) : Jumpers.TakeMoney(x, s), ShowStrongbox, "strongbox")))).ToList();
+        void Back() => ShowStrongbox(putting ? "You keep your money" : "You leave it locked away");
+        items.Add(("Never mind", Back));
+        Menu(putting ? "How much will you lock away?" : "How much will you take out?", items, Back);
     }
 
     private void PetDog(Action<string> back)
@@ -1123,7 +1150,7 @@ public sealed class GameWindow : Form
             ($"Drink a cup of coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.CoffeeCents))}", () =>
             {
                 var said = Homestead.Coffee(c, goose: false);
-                if (said != null) _speech.LeadWith("coins", "drink");
+                if (said != null) _speech.LeadWith("coins", "coffee");
                 SaveStore.Save(c);
                 ShowBoardingHouse(said ?? "You can't afford coffee");
             }),
@@ -1225,7 +1252,7 @@ public sealed class GameWindow : Form
             if (Sewing.HasKit(c)) items.Add(("Sit down and sew", () => ShowSewing("Your sewing", ShowCabin)));
             if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCabin)));
             items.Add(("Tend your garden", () => ShowGarden(Garden.Check(c))));
-            if (c.HasStrongbox) items.Add(($"Open your strongbox, {Chores.Money(c.BoxCents)} inside", () => ShowStrongbox("Your strongbox")));
+            if (c.HasStrongbox) items.Add(("Open your strongbox", () => ShowStrongbox("Your strongbox")));
             items.Add((c.HasPen ? "Visit the dog pen" : $"Build a dog pen, {Say.Count(Jumpers.PenLogs, "log")}", () => ShowPen(c.HasPen ? PenText() : "")));
         }
         if (c.Logs > 0) items.Add(($"Stack your logs here, {Say.Count(c.Logs, "log")}", () =>
@@ -1931,11 +1958,11 @@ public sealed class GameWindow : Form
             ($"Drink a cup of good coffee, {OpeningContent.SpokenMoney(News.Cost(_character!, Homestead.GooseCoffeeCents))}", () =>
             {
                 var said = Homestead.Coffee(c, goose: true);
-                if (said != null) _speech.LeadWith("coins", "drink");
+                if (said != null) _speech.LeadWith("coins", "coffee");
                 SaveStore.Save(c);
                 ShowGoose(said ?? "You can't afford coffee.");
             }),
-            ("Hear the gossip", () =>
+            ("Talk to Hen", () =>
             {
                 var said = Goose.Gossip(c);
                 SaveStore.Save(c);
@@ -2177,12 +2204,28 @@ public sealed class GameWindow : Form
     {
         base.OnDeactivate(e);
         if (_helpOpen) _helpAway = true;
+        // Leaving the window (Alt+Tab, a click elsewhere, a notification) pauses the game until she comes back.
+        // The game's own windows, like help and the history, already hold the clock.
+        else if ((_inWorld || _inOpening) && !_paused && _dialogsOpen == 0)
+        {
+            _autoPaused = _paused = true;
+            _speech.Stop();
+            _audio.Pause();
+        }
     }
+
+    private bool _autoPaused; // paused because she left the window, not by P
 
     protected override void OnActivated(EventArgs e)
     {
         base.OnActivated(e);
         if (_helpOpen && _helpAway) EndHelpPage();
+        if (_autoPaused)
+        {
+            _autoPaused = _paused = false;
+            _audio.Resume();
+            _speech.Speak("Back to the game.");
+        }
     }
 
     /// <summary>Ctrl+H: everything the game has said this session, newest first.</summary>
@@ -2230,6 +2273,7 @@ public sealed class GameWindow : Form
     /// <summary>P: stops all sound and ignores every other key until P is pressed again, so she can step away.</summary>
     private void TogglePause()
     {
+        _autoPaused = false;
         _paused = !_paused;
         if (_paused)
         {

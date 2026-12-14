@@ -20,7 +20,7 @@ public sealed record Place(string Id, string Name, string Description, int WalkS
         new(Assayer, "Assayer's office", "Where Ezra Penny weighs your gold and pays you for it.", 150),
         new(GeneralStore, "General store", "Where Hattie Mercer sells tools, food and supplies.", 180),
         new(Sawmill, "Sawmill", "Tom Ashby's sawmill, where you sell the logs you cut and learn more about timber.", 240),
-        new(GoldenGoose, "Golden Goose", "Henrietta Pike's eating house, where you can buy a meal and hear the town gossip.", 200),
+        new(GoldenGoose, "Golden Goose", "Henrietta Pike's eating house, where you can buy a meal and talk to Hen.", 200),
         new(RockFace, "Rock face", "The rock above the creek, where you work with a pick.", 30),
         new(Woodlot, "Woodlot", "Where you chop trees.", 220),
         new(Cabin, "Cabin site", "Your own ground, where your cabin stands or will stand.", 210),

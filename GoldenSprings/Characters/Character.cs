@@ -104,11 +104,14 @@ public sealed class Character
     public int ShareGold { get; set; }
 
     // Claim jumpers, strongbox and dog (World/Jumpers.cs)
+    public int ThiefDay { get; set; }
+    public int ThiefTook { get; set; }
     public int JumperDay { get; set; }
     public int LastJumperDay { get; set; }
     public int JumpersBeaten { get; set; }
     public bool HasStrongbox { get; set; }
     public int BoxCents { get; set; }
+    public int BoxGold { get; set; }
     public bool HasPen { get; set; }
     public int DogDay { get; set; }
     public string DogName { get; set; } = "";

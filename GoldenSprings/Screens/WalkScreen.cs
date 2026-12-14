@@ -220,7 +220,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     private void Background()
     {
         var near = Street.Audible(_c.StreetX, _c.StreetY);
-        _speech.PlayNear(near.Sound, near.Nearness);
+        _speech.PlayNear(near.Sound, near.Nearness, near.Creek);
     }
 
     private void Say(string text)

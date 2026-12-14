@@ -25,6 +25,10 @@ public sealed class GameAudio : IDisposable
     private WaveOutEvent? _layerOutput;
     private AudioFileReader? _layerReader;
     private string? _layerName;
+    // Out on the street the creek has its own loop, so it never drops out when another place is nearer.
+    private WaveOutEvent? _creekOutput;
+    private AudioFileReader? _creekReader;
+    private float _creekScale;
     private int _musicToken;
     private int _ambToken;
     private readonly List<(WaveOutEvent Output, AudioFileReader Reader)> _layers = new();
@@ -200,6 +204,7 @@ public sealed class GameAudio : IDisposable
     public void StopAmbient(bool fade = true)
     {
         StopAmbientLayer(fade); // the layer belongs to the main loop and never outlives it
+        StopCreek(fade);
         StopWeather(fade);
         _ambToken++;
         var reader = _ambReader;
@@ -225,6 +230,7 @@ public sealed class GameAudio : IDisposable
     /// </summary>
     public void PlayBackground(string main, string? layer = null)
     {
+        _creekScale = 0f;
         // The layer sits a little under the main loop so the two blend rather than compete.
         SetBackground(main, layer, 1f, 0.7f);
     }
@@ -233,10 +239,42 @@ public sealed class GameAudio : IDisposable
     /// Out on the street: the town, with the nearest place you can hear over it. Nearness is 1 at the place and
     /// falls to 0 as she walks away, so its sound fades while the town comes back up.
     /// </summary>
-    public void PlayNear(string? place, float nearness)
+    public void PlayNear(string? place, float nearness, float creek = 0f)
     {
-        if (place == null || nearness <= 0f || !Exists(place)) SetBackground("town", null, 1f, 0.7f);
-        else SetBackground("town", place, 1f - 0.8f * nearness, nearness);
+        _creekScale = Math.Clamp(creek, 0f, 1f);
+        float town = 1f - 0.8f * Math.Max(_creekScale, place == null ? 0f : nearness);
+        if (place == null || nearness <= 0f || !Exists(place)) SetBackground("town", null, town, 0.7f);
+        else SetBackground("town", place, town, nearness);
+    }
+
+    /// <summary>Starts or stops the street's creek loop to match how near the creek she is.</summary>
+    private void UpdateCreek()
+    {
+        if (_creekScale <= 0f || !_settings.AmbienceOn || _ambName == "creek") { StopCreek(fade: true); return; }
+        if (_creekOutput != null) return;
+        var path = Find("creek");
+        if (path == null) return;
+        try
+        {
+            _creekReader = new AudioFileReader(path) { Volume = CreekVolume };
+            _creekOutput = new WaveOutEvent();
+            _creekOutput.Init(new LoopStream(_creekReader));
+            _creekOutput.Play();
+        }
+        catch (Exception) { /* silent is fine */ }
+    }
+
+    private float CreekVolume => _settings.AmbienceVolume / 100f * _creekScale;
+
+    private void StopCreek(bool fade)
+    {
+        var reader = _creekReader;
+        var output = _creekOutput;
+        _creekReader = null;
+        _creekOutput = null;
+        if (output == null || reader == null) return;
+        if (!fade) { output.Dispose(); reader.Dispose(); return; }
+        FadeAndDispose(output, reader);
     }
 
     private void SetBackground(string main, string? layer, float mainScale, float layerScale)
@@ -248,6 +286,7 @@ public sealed class GameAudio : IDisposable
         PlayAmbient(have ? main : "creek");
         if (have && layer != null) PlayAmbientLayer(layer);
         else StopAmbientLayer(fade: true);
+        UpdateCreek();
         UpdateWeather();
         ApplyVolumes();
     }
@@ -324,7 +363,7 @@ public sealed class GameAudio : IDisposable
 
     private List<WaveOutEvent?> AllOutputs()
     {
-        var all = new List<WaveOutEvent?> { _output, _musicOutput, _ambOutput, _layerOutput, _weatherOutput };
+        var all = new List<WaveOutEvent?> { _output, _musicOutput, _ambOutput, _layerOutput, _creekOutput, _weatherOutput };
         lock (_layers) all.AddRange(_layers.Select(l => (WaveOutEvent?)l.Output));
         return all;
     }
@@ -405,6 +444,7 @@ public sealed class GameAudio : IDisposable
             if (_musicReader != null) _musicReader.Volume = _settings.MusicVolume / 100f;
             if (_ambReader != null) _ambReader.Volume = MainVolume;
             if (_layerReader != null) _layerReader.Volume = LayerVolume;
+            if (_creekReader != null) _creekReader.Volume = CreekVolume;
             if (_weatherReader != null) _weatherReader.Volume = _settings.AmbienceVolume / 100f * 0.6f;
         }
         catch (Exception) { /* sound ended while we changed it */ }
