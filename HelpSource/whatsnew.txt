@@ -1,6 +1,7 @@
 WHAT'S NEW
 
 VERSION 0.32.1
+You now have to take up the right tool before you work: the pan or shovel at the creek, the pick at the rock face, the axe at the woodlot. Press the number key, or Shift+E on the street.
 A thief no longer tells you your gold poke is safe when it is empty.
 
 VERSION 0.32.0
