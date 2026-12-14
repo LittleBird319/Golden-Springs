@@ -76,6 +76,18 @@ public sealed class GameAudio : IDisposable
 
     public bool Exists(string name) => Find(name) != null;
 
+    /// <summary>How long a sound lasts, or zero if it can't be read.</summary>
+    public TimeSpan LengthOf(string name)
+    {
+        if (Find(name) is not { } path) return TimeSpan.Zero;
+        try
+        {
+            using var reader = new AudioFileReader(path);
+            return reader.TotalTime;
+        }
+        catch (Exception) { return TimeSpan.Zero; }
+    }
+
     /// <summary>Starts the sound effect and returns how long it lasts (zero if it can't be played).</summary>
     public TimeSpan Play(string name)
     {

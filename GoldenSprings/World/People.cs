@@ -10,6 +10,7 @@ public static class People
     public const string EzraPenny = "ezra";
     public const string HattieMercer = "hattie";
     public const string TomAshby = "tom";
+    public const string Hen = "hen";
 
     private sealed record Line(string Id, string Text, Func<Character, bool>? When = null);
 
@@ -111,6 +112,34 @@ public static class People
         c.TalkCount++;
         return person.Grumbles[c.TalkCount % person.Grumbles.Length];
     }
+
+    /// <summary>Charm practice for making a friend, and what each friend adds every night after.</summary>
+    public const int FriendCharm = 30, FriendCharmPerDay = 3;
+
+    /// <summary>Whether this person has anything she has not heard yet. Asking changes nothing.</summary>
+    public static bool HasNews(Character c, string id)
+    {
+        bool Unheard(string line) => !c.Heard.Contains(line);
+        if (id == Hen)
+            return Unheard("hen-ezra") || (c.PanningNuggets > 0 && Unheard("hen-nugget")) || (c.SleptRough && Unheard("hen-rough"));
+        if (id == Dusty && World.Dusty.HasPlace(c)) return true;
+        return Lines.TryGetValue(id, out var lines) && lines.Any(l => Unheard(l.Id) && (l.When == null || l.When(c)));
+    }
+
+    /// <summary>The first time she has heard all a person has to tell, they become friends. Returns what to say, or "".</summary>
+    public static string Befriend(Character c, string id)
+    {
+        if (c.Heard.Contains("friend-" + id) || HasNews(c, id)) return "";
+        c.Heard.Add("friend-" + id);
+        Rules.AddEffort(c, 3, FriendCharm);
+        var name = id == Hen ? "Hen" : Get(id).Name;
+        return $"You and {name} are good friends now, and you have heard all there is for now. Your charm will grow from this friendship.";
+    }
+
+    public static int Friends(Character c) => c.Heard.Count(h => h.StartsWith("friend-", StringComparison.Ordinal));
+
+    public static string TalkLabel(Character c, string id, string name) =>
+        c.Heard.Contains("friend-" + id) && !HasNews(c, id) ? $"Talk to {name}, good friends, nothing new" : $"Talk to {name}";
 
     public static string Talk(Character c, string id)
     {

@@ -1,5 +1,19 @@
 WHAT'S NEW
 
+VERSION 0.33.0
+The first time at the creek, you hear how to get to the bend and the gravel bar.
+Shift+Up and Shift+Down run.
+Talking with townspeople builds more Charm. When you have heard all someone has to say, you become good friends, which keeps raising your Charm every night, and the menu tells you there is nothing new.
+Dusty now finishes what he says about your first hit and your first miss. Everyone hears those two lines once more.
+Choosing the tool you already hold now tells you so.
+After eating or drinking you hear how you are. Settings can shorten it to one line.
+Rest until you are fresh, and you have full strength again, even if you left your work early.
+The rooster and the birds wake you together.
+Building has sounds: hammering for wood, and stonework for a stone chimney.
+The L key no longer says your boosts twice.
+Coffee now reads "Buy a cup of coffee," so D gives the date there, and leaving the Golden Goose is "Back to the street," so L gives your levels.
+Fixed, we hope: keys such as C and W sometimes said nothing with a screen reader.
+
 VERSION 0.32.1
 You now have to take up the right tool before you work: the pan or shovel at the creek, the pick at the rock face, the axe at the woodlot. Press the number key, or Shift+E on the street.
 A thief no longer tells you your gold poke is safe when it is empty.

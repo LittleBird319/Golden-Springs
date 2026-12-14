@@ -20,8 +20,9 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     private readonly Action _onDrink;
     private readonly Action _onBack;
     private Street.Spot? _goal;
-    private readonly System.Windows.Forms.Timer _auto = new() { Interval = 550 };
+    private readonly System.Windows.Forms.Timer _auto = new() { Interval = WalkMs };
     private int _autoDirection; // 1 forward, -1 backward, 0 standing
+    private const int WalkMs = 550, RunMs = 250;
     private bool _otherFoot;
     private string _lastText = "";
     private bool _arriving;
@@ -56,7 +57,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         Background();
         _arriving = true;
         var help = _hints
-            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Space says what is around you. Enter goes in. R rests. K kneels to drink at the creek. Along the creek bank, the bend is to the north and the gravel bar to the south. M opens the map, and Enter on a place walks you there. Shift plus E changes the tool in your hands. E eats from your pack. Escape opens the game menu."
+            ? " Up and Down step. Control plus Left or Right turns. Shift plus Left or Right side steps. Control plus Up or Down starts and stops auto walk. Shift plus Up or Down starts and stops running. Space says what is around you. Enter goes in. R rests. K kneels to drink at the creek. Along the creek bank, the bend is to the north and the gravel bar to the south. M opens the map, and Enter on a place walks you there. Shift plus E changes the tool in your hands. E eats from your pack. Escape opens the game menu."
             : "";
         var lined = Street.Lined(_c.StreetX, _c.StreetY, _c.Facing, _c);
         if (_goal != null)
@@ -91,15 +92,19 @@ public sealed class WalkScreen : IScreen, IReadableScreen
                 return true;
             case Keys.Up or Keys.Down when _goal != null:
                 if (ctrl) { StopAuto(); Say("You stop."); }
+                else if (shift) _auto.Interval = _auto.Interval == RunMs ? WalkMs : RunMs;
                 return true;
             case Keys.Up or Keys.Down:
                 int direction = key == Keys.Up ? 1 : -1;
-                if (ctrl)
+                if (ctrl || shift)
                 {
-                    if (_autoDirection == direction) StopAuto();
+                    // Control walks and Shift runs. The same keys again stop her; the other pair changes pace.
+                    int pace = shift ? RunMs : WalkMs;
+                    if (_autoDirection == direction && _auto.Interval == pace) StopAuto();
                     else
                     {
                         _autoDirection = direction;
+                        _auto.Interval = pace;
                         _auto.Start();
                         Step(direction);
                     }
@@ -138,6 +143,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     private void StopAuto()
     {
         _auto.Stop();
+        _auto.Interval = WalkMs;
         _autoDirection = 0;
         _goal = null;
     }

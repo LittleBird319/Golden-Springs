@@ -45,6 +45,7 @@ public sealed class SpeechRouter : ISpeech, IDisposable
     public void Stop()
     {
         _sapi.Stop();
+        OnWindow(() => { _waiting.Clear(); _settle?.Stop(); });
         if (_jaws != null) OnWindow(() => { try { ((dynamic)_jaws).StopSpeech(); } catch (Exception) { } });
     }
 
@@ -90,7 +91,31 @@ public sealed class SpeechRouter : ISpeech, IDisposable
         catch (Exception) { return false; }
     }
 
+    // A screen reader hushes itself when a key is pressed. Words sent in that same instant can be hushed with it, so they
+    // wait a moment, which also lets the window's line of text change first.
+    private const int KeySettleMs = 60;
+    private readonly List<(string Text, bool Interrupt)> _waiting = new();
+    private System.Windows.Forms.Timer? _settle;
+
     private void SendToScreenReader(string text, bool interrupt) => OnWindow(() =>
+    {
+        if (interrupt) _waiting.Clear();
+        _waiting.Add((text, interrupt));
+        if (_settle == null)
+        {
+            _settle = new System.Windows.Forms.Timer { Interval = KeySettleMs };
+            _settle.Tick += (_, _) =>
+            {
+                _settle!.Stop();
+                var due = _waiting.ToArray();
+                _waiting.Clear();
+                foreach (var (words, now) in due) Deliver(words, now);
+            };
+        }
+        if (!_settle.Enabled) _settle.Start(); // never restarted, so a held key can't keep putting the words off
+    });
+
+    private void Deliver(string text, bool interrupt)
     {
         if (_detected == "JAWS" && TryJaws(text, interrupt)) return;
         // Every other screen reader listens for UI Automation notifications from the game window.
@@ -107,7 +132,7 @@ public sealed class SpeechRouter : ISpeech, IDisposable
         {
             _sapi.Speak(text, interrupt); // never leave the player in silence
         }
-    });
+    }
 
     private bool TryJaws(string text, bool interrupt)
     {

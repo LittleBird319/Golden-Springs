@@ -31,7 +31,7 @@ public sealed class RockerScreen : IScreen, IReadableScreen
 
     public void Enter()
     {
-        _left = _c.SessionRockerLeft > 0 ? _c.SessionRockerLeft : Workers.Loads(_c);
+        _left = _c.SessionRockerLeft > 0 && !Rules.Fresh(_c) ? _c.SessionRockerLeft : Workers.Loads(_c);
         var w = Workers.Hired(_c);
         var who = w == null ? "You work the rocker box alone." : $"You and {w.Name} set to work on the rocker box.";
         _lastText = $"{who} You have strength for {Say.Count(_left, "load")}. Press Enter to wash a load, or Escape to stop and clean up.";

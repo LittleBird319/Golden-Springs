@@ -87,6 +87,8 @@ public sealed class Announcer : ISpeech
 
     public bool HasSound(string name) => _audio.Exists(name);
 
+    public TimeSpan LengthOf(string name) => _audio.LengthOf(name);
+
     /// <summary>Plays a sound with no speech. The text is kept for Ctrl+R and the history.</summary>
     public void SoundOnly(string sound, string text)
     {
