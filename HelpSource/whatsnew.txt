@@ -2,7 +2,7 @@ WHAT'S NEW
 
 VERSION 0.32.0
 Sleeping rough has a new risk: now and then a thief goes through your pockets at night. A grown dog will chase them off.
-The strongbox holds gold as well as money. Put in or take out as much money as you like.
+The strongbox holds gold as well as money, up to 500 dollars and 3,000 grains, and the help file explains why you might keep gold there. Put in or take out as much money as you like.
 At the Golden Goose, "Hear the gossip" is now "Talk to Hen," so H tells you your hunger and thirst again.
 T takes a test scoop again, whether or not you have waded in.
 On Main Street, the creek no longer drops out as you pass the rock face.

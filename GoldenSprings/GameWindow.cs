@@ -980,10 +980,12 @@ public sealed class GameWindow : Form
     {
         var c = _character!;
         int have = putting ? c.MoneyCents : c.BoxCents;
+        if (putting) have = Math.Min(have, Jumpers.MoneyRoom(c));
+        if (have <= 0) { ShowStrongbox(Jumpers.PutMoney(c, 1)); return; }
         var sums = new List<int> { have };
         if (have / 2 > 0) sums.Add(have / 2);
         foreach (var s in new[] { 500, 100, 25 }) if (s < have && !sums.Contains(s)) sums.Add(s);
-        var items = sums.Select(s => (s == have ? $"All of it, {Chores.Money(s)}" : Chores.Money(s), (Action)(() =>
+        var items = sums.Select(s => (s == have ? (putting && have < c.MoneyCents ? $"As much as fits, {Chores.Money(s)}" : $"All of it, {Chores.Money(s)}") : Chores.Money(s), (Action)(() =>
             Act(x => putting ? Jumpers.PutMoney(x, s) : Jumpers.TakeMoney(x, s), ShowStrongbox, "strongbox")))).ToList();
         void Back() => ShowStrongbox(putting ? "You keep your money" : "You leave it locked away");
         items.Add(("Never mind", Back));

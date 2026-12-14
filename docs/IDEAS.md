@@ -20,3 +20,8 @@
 2. Garden beside the cabin (vegetables and berries, sell the extra). A goal. Seasons matter.
 3. Played-out claim: rocker, later a long tom, hired hand on shares. Sell price about $5 to $7.
 4. Claim jumpers with strongbox and guard dog. The dog pen is a goal too.
+
+## Carrying more gold (Jodie liked both, Dec 13)
+
+- A buckskin satchel from Hattie at a higher panning level, holding more than the two pokes.
+- A mule with saddlebags, and later pack horses (horses will be needed for farming anyway).

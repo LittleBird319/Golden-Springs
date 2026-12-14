@@ -96,9 +96,16 @@ public static class Jumpers
         return "It holds " + string.Join(" and ", parts);
     }
 
+    /// <summary>A small iron box: plenty of room, but not endless. The limits are a game choice.</summary>
+    public const int BoxCentsMax = 50000, BoxGoldMax = 3000;
+
+    public static int MoneyRoom(Character c) => Math.Max(0, BoxCentsMax - c.BoxCents);
+    public static int GoldRoom(Character c) => Math.Max(0, BoxGoldMax - c.BoxGold);
+
     public static string PutMoney(Character c, int cents)
     {
-        cents = Math.Min(cents, c.MoneyCents);
+        if (MoneyRoom(c) <= 0) return $"Your strongbox holds all the coin it can, {Chores.Money(BoxCentsMax)}.";
+        cents = Math.Min(Math.Min(cents, c.MoneyCents), MoneyRoom(c));
         if (cents <= 0) return "You have no money to put away.";
         c.MoneyCents -= cents;
         c.BoxCents += cents;
@@ -117,11 +124,14 @@ public static class Jumpers
     /// <summary>All the gold in her poke goes in; the poke is emptied.</summary>
     public static string PutGold(Character c)
     {
-        int grains = c.GoldGrains;
-        if (grains <= 0) return "Your poke is empty.";
+        if (c.GoldGrains <= 0) return "Your poke is empty.";
+        if (GoldRoom(c) <= 0) return $"Your strongbox holds all the gold it can, {Rules.SpokenGold(BoxGoldMax)}.";
+        int grains = Math.Min(c.GoldGrains, GoldRoom(c)), left = c.GoldGrains - grains;
         Rules.EmptyPoke(c);
+        if (left > 0) Rules.AddGreedy(c, left);
         c.BoxGold += grains;
-        return $"You pour {Rules.SpokenGold(grains)} into your strongbox. {Holds(c)}.";
+        var full = left > 0 ? $" The box is full, so {Rules.SpokenGold(left)} stays in your poke." : "";
+        return $"You pour {Rules.SpokenGold(grains)} into your strongbox.{full} {Holds(c)}.";
     }
 
     /// <summary>Gold comes out as far as her poke has room.</summary>
