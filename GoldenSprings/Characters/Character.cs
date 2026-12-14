@@ -79,6 +79,10 @@ public sealed class Character
     // Sewing (World/Sewing.cs)
     public int SewingPoints { get; set; }
     public int PiecesSewn { get; set; }
+    public int ThreadYards { get; set; }
+    public int Needles { get; set; }
+    public string BabyName { get; set; } = "";
+    public bool BabyNameAsked { get; set; }
     public bool HasBabyClothes { get; set; }
 
     // Garden (World/Garden.cs)

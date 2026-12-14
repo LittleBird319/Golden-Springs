@@ -42,6 +42,8 @@ many dollars out west).
 | Thing | Value in game | Why |
 |---|---|---|
 | Needle, thread and thimble | 15 cents | Estimate for before the price rise. No reliable 1840s store price was found. A much repeated mining camp list gives $7.50 for needle and thread, with no clear source. |
+| Spool of thread, 200 yards | 6 cents | Estimate; no 1848 price or spool length was found. |
+| Paper of 5 needles | 6 cents | Estimate. How often needles break (1 piece in 12) is a game choice. |
 
 ## Researched for later (store, tools, lodging)
 

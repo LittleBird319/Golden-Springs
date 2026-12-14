@@ -15,7 +15,7 @@ public static class Family
 
     public static string Status(Character c)
     {
-        if (c.BabyBorn) return $"You have a baby {(c.BabyIsGirl ? "girl" : "boy")}. Widow Bell minds {(c.BabyIsGirl ? "her" : "him")} while you work.";
+        if (c.BabyBorn) return $"You have a baby {(c.BabyIsGirl ? "girl" : "boy")}{(c.BabyName.Length > 0 ? ", " + c.BabyName : "")}. Widow Bell minds {(c.BabyIsGirl ? "her" : "him")} while you work.";
         if (!Expecting(c)) return "";
         int days = Math.Max(1, DueDay - c.Day);
         return $"You are expecting. The baby is due in about {Say.Count(days, "day")}.";

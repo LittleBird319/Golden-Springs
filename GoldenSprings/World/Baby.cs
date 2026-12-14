@@ -13,7 +13,7 @@ public static class Baby
 
     public static bool Applies(Character c) => c.BabyBorn || Family.Expecting(c);
 
-    public static string Name(Character c) => c.BabyIsGirl ? "your daughter" : "your son";
+    public static string Name(Character c) => c.BabyName.Length > 0 ? c.BabyName : c.BabyIsGirl ? "your daughter" : "your son";
     private static string She(Character c) => c.BabyIsGirl ? "She" : "He";
     private static string Her(Character c) => c.BabyIsGirl ? "her" : "him";
 

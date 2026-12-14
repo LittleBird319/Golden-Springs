@@ -502,6 +502,13 @@ public sealed class GameWindow : Form
     private void WakeWhereSheSlept(string place, string report)
     {
         var c = _character!;
+        if (c.BabyBorn && c.BabyName.Length == 0 && !c.BabyNameAsked)
+        {
+            c.BabyNameAsked = true;
+            _scene = "baby-rock";
+            NameBaby($"{report.TrimEnd('.')}. ", said => { _scene = null; WakeWhereSheSlept(place, said); }, report);
+            return;
+        }
         if (place == "bed")
         {
             _placeId = Place.BoardingHouse;
@@ -1052,6 +1059,23 @@ public sealed class GameWindow : Form
         Menu(said, new List<(string, Action)> { ("Wake up", Wake) }, Wake);
     }
 
+    /// <summary>She types her baby's name. Escape leaves it for later.</summary>
+    private void NameBaby(string before, Action<string> then, string unchanged)
+    {
+        var c = _character!;
+        var child = c.BabyIsGirl ? "daughter" : "son";
+        Go(new NameScreen(_speech, $"{before}What will you name your {child}? Type a name, then press Enter. Escape to decide later.", _settings.KeyboardEcho,
+            name =>
+            {
+                if (name.Length == 0) { then(unchanged); return; }
+                c.BabyName = name;
+                c.BabyNameAsked = true;
+                SaveStore.Save(c);
+                then($"You name your {child} {name}.");
+            },
+            () => then(unchanged)));
+    }
+
     private void ShowBaby(string message, Action<string> back)
     {
         var c = _character!;
@@ -1071,6 +1095,7 @@ public sealed class GameWindow : Form
             ShowBaby(said, back);
         }
         items.Add(($"Check on {Baby.Name(c)}", () => { _scene = null; if (Baby.Crying(c)) _speech.LeadWith("baby-cry"); ShowBaby(Baby.Check(c), back); }));
+        items.Add((c.BabyName.Length > 0 ? "Change the baby's name" : "Name your baby", () => NameBaby("", said => ShowBaby(said, back), "The name stays as it is")));
         items.Add(("Nurse the baby", () => Do(() => Baby.Nurse(c), "baby-nurse")));
         items.Add(("Change the diaper", () => Do(() => Baby.Change(c), "baby-change", "put-away")));
         items.Add((c.HasCradle ? "Rock the cradle" : "Walk and soothe the baby", () => Do(() => Baby.Rock(c), "baby-rock")));
@@ -1600,6 +1625,9 @@ public sealed class GameWindow : Form
             if (item.Id == Gear.Soap && c.SoapWashes > 0) continue;
             if (item.Id is Gear.Hoe or Gear.Seeds && !c.HasCabin) continue;
             if (item.Id == Gear.Seeds && c.SeedPapers > 0) continue;
+            // Thread and needles only matter once she sews, and only when she is running short.
+            if (item.Id == Gear.Thread && (!Sewing.HasKit(c) || c.ThreadYards >= Sewing.SpoolYards)) continue;
+            if (item.Id == Gear.Needles && (!Sewing.HasKit(c) || c.Needles >= Sewing.PaperNeedles)) continue;
             if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
             if (item.Id == Gear.RockerBox && Rules.PanningLevel(c) < Workers.RockerLevel) continue;
             if (item.Id == Gear.CabinNails && (c.HasCabin || Rules.PanningLevel(c) < Homestead.CabinLevel)) continue;
@@ -1697,10 +1725,14 @@ public sealed class GameWindow : Form
         c.MoneyCents -= cents;
         if (item.Id == Gear.Soap) c.SoapWashes += Baby.WashesPerCake; // soap gets used up, so it isn't carried as an item
         else if (item.Id == Gear.Seeds) c.SeedPapers++;
+        else if (item.Id == Gear.Thread) c.ThreadYards += Sewing.SpoolYards;
+        else if (item.Id == Gear.Needles) c.Needles += Sewing.PaperNeedles;
         else c.Items.Add(item.Id);
         if (Baby.HasSupplies(c)) c.HadBabySupplies = true;
         string hold = item.Id is Gear.Shovel or Gear.Axe or Gear.Pick ? " Press Shift+E on the street to take it in your hands." : "";
         if (item.Id == Gear.Poke) c.PokeCapacityGrains += 200;
+        // The first purchase comes threaded: a spool and a few needles with the thimble.
+        if (item.Id == Gear.SewingKit) (c.ThreadYards, c.Needles) = (Sewing.SpoolYards, Sewing.KitNeedles);
         var goal = Goals.Advance(c);
         _speech.LeadWith("coins");
         if (goal.Length > 0) _speech.AlsoLeadWith("goal-chime");
