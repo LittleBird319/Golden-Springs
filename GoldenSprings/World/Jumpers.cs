@@ -130,7 +130,7 @@ public static class Jumpers
         Rules.EmptyPoke(c);
         if (left > 0) Rules.AddGreedy(c, left);
         c.BoxGold += grains;
-        var full = left > 0 ? $" The box is full, so {Rules.SpokenGold(left)} stays in your poke." : "";
+        var full = left > 0 ? $" The box is full, so {Rules.SpokenGold(left)} {(left == 1 ? "stays" : "stay")} in your poke." : "";
         return $"You pour {Rules.SpokenGold(grains)} into your strongbox.{full} {Holds(c)}.";
     }
 
