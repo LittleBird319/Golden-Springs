@@ -7,7 +7,8 @@
 - rocker.wav: pan-swirl.wav mixed with Kenney "RPG Audio" (creak1), CC0, kenney.nl
 - coins.wav: Kenney "RPG Audio" (handleCoins), CC0, kenney.nl
 - footsteps.wav: Kenney "RPG Audio" (footstep00, 03, 05, 08 joined), CC0, kenney.nl
-- dog-eat.wav: "R01-21 Dog Lapping" by craigsmith, freesound.org, CC0, trimmed.
+- dog-eat.wav: "R01-21 Dog Lapping" by craigsmith, freesound.org, CC0, trimmed and levelled.
+- stable-door.wav: from Kenney "RPG Audio" (creak1, doorClose_1, metalLatch), CC0, kenney.nl
 - wedding-bells.wav: Kenney "Impact Sounds" (impactBell_heavy_001, struck three times), CC0, kenney.nl
 - creek.wav: "Creek 06 (loop)" by VKProduktion, freesound.org/s/231536, CC0 (first 8 seconds, faded)
 - opening-music.mp3: original music generated for this game with ElevenLabs Music (created by the developer)
@@ -29,6 +30,7 @@
 - dusty-*.mp3: Dusty's lines, made with Eleven Labs speech using the voice "Dusty Gray", designed for this game (see docs/DUSTY-LINES.md).
 - hattie-*.mp3, ezra-*.mp3 and bell-*.mp3: Hattie Mercer's, Ezra Penny's and Widow Bell's lines, made with Eleven Labs speech using the library voices "Kai - Warm Southern Woman", "Professor Nathaniel Mandrake" and "Blue - Commander with Grit". Their haggling lines (and Tom Ashby's, tom-haggle-*) use the same voices as their other lines.
 - toby-*, silas-* and mabel-*.mp3: the partners' lines, made with Eleven Labs speech using the library voices "Hayden" (Toby), "Mister Gruff - Miserable old neighbor" (Silas) and "Allison - Cowgirl with a Southern Accent" (Mabel).
+- pike-*.mp3: Reverend Pike's lines, made with Eleven Labs speech using the library voice "Brother Wayne Hudson". Generated on a paid Eleven Labs plan, which includes a commercial licence.
 - hen-*.mp3: Hen Pike's lines, made with Eleven Labs speech using the library voice "CiCi - Sweet, Loving and Accepting" (see docs/HEN-LINES.md). Generated on a paid Eleven Labs plan, which includes a commercial licence.
 - sawmill.mp3: "Sawmill #1" (S1536), cabin.mp3: "Forest #4" (S2749), boarding-house.mp3: "Restaurant #3" (S3377), goose.mp3: "Atmosphere Bar #2" (S0481, by DavidGreck), assayer.mp3: "Coins #2" (S0194). BigSoundBank.com, CC0; all by Joseph Sardin unless noted. Trimmed, looped and levelled.
 - goose-honk.wav: cut from "Canada Geese Honks" by Kinoton, freesound.org/s/423346, Creative Commons 0.
@@ -58,4 +60,5 @@
 - coffee.mp3: "Hot water in mug #1" from BigSoundBank (bigsoundbank.com, sound 1155, CC0), followed by "sipping a coffee" by florianreichelt on Freesound (447388, CC0).
 - build.wav and build-stone.wav (hammering and stonework): made from Kenney "Impact Sounds" and "RPG Audio" (creak3), CC0, kenney.nl
 - satchel.wav (buckskin satchel): from Kenney "RPG Audio" (handleSmallLeather, dropLeather), CC0, kenney.nl
+- mule-eat.wav: "Horse eats carrot #2" (S1846) by Joseph Sardin, BigSoundBank.com, CC0. Trimmed, faded and levelled.
 - mule.wav: "Donkey braying #1" (S1549) by Joseph Sardin, BigSoundBank.com, CC0. Trimmed, faded and levelled.

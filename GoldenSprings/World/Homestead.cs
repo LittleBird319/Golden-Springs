@@ -22,6 +22,27 @@ public static class Homestead
         return cup;
     }
 
+    public const int BeanCups = 10;
+
+    /// <summary>Coffee the 1848 way: green beans roasted in a skillet, crushed, and boiled in a pot over her own fire.</summary>
+    /// <summary>The pot can be in her pack, in one of her chests, or set down at the cabin.</summary>
+    public static bool PotAtHome(Character c) =>
+        Gear.Has(c, Gear.CoffeePot) || c.Chests.Any(x => x.Items.Contains(Gear.CoffeePot)) ||
+        (c.LeftAt.TryGetValue(Place.Cabin, out var pile) && pile.Items.Contains(Gear.CoffeePot));
+
+    public static string HomeCoffee(Character c)
+    {
+        if (!PotAtHome(c)) return "You need your coffee pot. Hattie Mercer's general store sells them.";
+        if (c.CoffeeCups <= 0) return "You are out of coffee beans. Hattie Mercer's general store sells them by the sack.";
+        if (!Hearth.Burning(c)) return "Light a fire first, so you have something to boil it on.";
+        c.CoffeeCups--;
+        c.CoffeeMade = true;
+        c.Thirst = Math.Max(0, c.Thirst - CoffeeThirst);
+        c.Fatigue = Math.Max(0, c.Fatigue - CoffeeFatigue);
+        var left = c.CoffeeCups == 0 ? "That was the last of your beans." : $"You have beans for {Say.Count(c.CoffeeCups, "more cup")}.";
+        return $"You roast a handful of green beans in the skillet, crush them in a cloth with a stone, and boil them in your pot. It is strong and hot. {left}";
+    }
+
     /// <summary>Places she has reason to know are put on her map, even if she has never walked up to them.</summary>
     public static void LearnPlaces(Character c)
     {

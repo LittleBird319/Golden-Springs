@@ -130,6 +130,8 @@ public sealed class WalkScreen : IScreen, IReadableScreen
                 else _onEnter(spot);
                 return true;
             case Keys.Escape:
+                // While she is walking on her own, Escape only stops her. Press it again for the game menu.
+                if (_autoDirection != 0 || _goal != null) { StopAuto(); Say("You stop."); return true; }
                 StopAuto();
                 _onBack();
                 return true;

@@ -73,16 +73,18 @@ public static class Skimming
         }
         c.SkimProof = false;
         int back = Math.Min(c.Skimmed, Math.Max(0, Rules.PokeRoom(c)));
+        int before = c.GoldGrains;
         Rules.AddGreedy(c, back);
+        var bags = Rules.BagNews(c, before);
         c.LeftInCreek = Math.Min(Rules.MaxLeftInCreek, c.LeftInCreek + c.Skimmed - back);
         c.Skimmed = 0;
         r.Caught++;
-        if (r.Caught == 1) return "You show Corbin the count. He hands the gold back, and you warn him that there will be no second chance.";
+        if (r.Caught == 1) return "You show Corbin the count. He hands the gold back, and you warn him that there will be no second chance." + bags;
         r.Fired = true;
         c.HiredWorker = "";
         c.CanShare = false;
         foreach (var (id, other) in c.Workers)
             if (id != Corbin) other.Loyalty++;
-        return $"You show {w.Name} the count. He hands the gold back, and you let him go. He leaves without a word, and the town will hear of it.";
+        return $"You show {w.Name} the count. He hands the gold back, and you let him go. He leaves without a word, and the town will hear of it." + bags;
     }
 }

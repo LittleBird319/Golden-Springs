@@ -36,6 +36,8 @@ public static class Gear
     public const string StableNails = "stable-nails";
     public const string Saddlebags = "saddlebags";
     public const string Oats = "oats";
+    public const string CoffeePot = "coffee-pot";
+    public const string CoffeeBeans = "coffee-beans";
 
     /// <summary>Only offered to a woman who is expecting or has a baby.</summary>
     public static readonly string[] ForBaby = { DiaperCloth, DiaperPins, WashTub, Soap };
@@ -70,6 +72,8 @@ public static class Gear
         new(StableNails, "Sack of stable nails", 40, "Enough nails to put up a stable beside your cabin.", 3),
         new(Saddlebags, "Leather saddlebags", 150, "A pair for your mule to wear. They hold a thousand grains of gold, on top of what you carry.", 0),
         new(Oats, "Sack of oats", 10, "A week of feed for your mule.", 0),
+        new(CoffeePot, "Tin coffee pot", 75, "For boiling coffee over your own fire.", 1.5),
+        new(CoffeeBeans, "Sack of green coffee beans", 40, "Ten cups' worth. You roast them in a skillet, crush them and boil them.", 0),
         new(ChestNails, "Paper of chest nails", 20, "Enough nails to build one chest for your cabin.", 1),
     };
 

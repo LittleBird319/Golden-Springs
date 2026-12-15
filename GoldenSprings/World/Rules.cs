@@ -55,11 +55,13 @@ public static class Rules
     {
         int take = Math.Min(c.LeftInCreek, PokeRoom(c));
         if (take <= 0) return "Your poke is full. Sell some gold first.";
+        int before = c.GoldGrains;
         AddGreedy(c, take);
         c.LeftInCreek -= take;
-        return c.LeftInCreek > 0
+        var bags = BagNews(c, before);
+        return bags.TrimStart() + (bags.Length > 0 ? " " : "") + (c.LeftInCreek > 0
             ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInCreek)} still {(c.LeftInCreek == 1 ? "waits" : "wait")} in the creek. {PokeText(c)}"
-            : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}";
+            : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}");
     }
 
     public static string GatherRockText(Character c) =>
@@ -70,11 +72,13 @@ public static class Rules
     {
         int take = Math.Min(c.LeftInRock, PokeRoom(c));
         if (take <= 0) return "Your poke is full. Sell some gold first.";
+        int before = c.GoldGrains;
         AddGreedy(c, take);
         c.LeftInRock -= take;
-        return c.LeftInRock > 0
+        var bags = BagNews(c, before);
+        return bags.TrimStart() + (bags.Length > 0 ? " " : "") + (c.LeftInRock > 0
             ? $"You gather {SpokenGold(take)} from where you left it. Your poke is full again, and {SpokenGold(c.LeftInRock)} still {(c.LeftInRock == 1 ? "waits" : "wait")} at the rock face. {PokeText(c)}"
-            : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}";
+            : $"You gather {SpokenGold(take)} from where you left it. {PokeText(c)}");
     }
 
     /// <summary>
@@ -290,6 +294,12 @@ public static class Rules
 
     public static string ThirstWord(int thirst) =>
         thirst < 25 ? "not thirsty" : thirst < 50 ? "a little thirsty" : thirst < 80 ? "thirsty" : "parched";
+
+    /// <summary>Whether food is worth offering: not once the H key would call her not hungry.</summary>
+    public static bool WantsFood(Character c) => c.Hunger >= 25;
+
+    /// <summary>Coffee is for thirst and for weariness, so it stays while either one is bothering her.</summary>
+    public static bool WantsCoffee(Character c) => c.Thirst >= 25 || !Fresh(c);
 
     /// <summary>Rested enough to be called fresh. A fresh body starts a whole new session of work.</summary>
     public static bool Fresh(Character c) => c.Fatigue < 20;
@@ -615,6 +625,28 @@ public static class Rules
 
     /// <summary>The key line for gold: a nugget is 12 grains or more, a flake 3 to 11, fine dust 1 or 2 at a time.</summary>
     public const string KindsNote = "A nugget is 12 grains or more, a flake is 3 to 11 grains, and fine dust is found 1 or 2 grains at a time.";
+
+    /// <summary>
+    /// Gold goes into her saddlebags first, then the satchel, and her pokes last. When one of the first two fills up,
+    /// this says so. When everything is full, the message that her poke is full covers it.
+    /// </summary>
+    public static string BagNews(Character c, int before)
+    {
+        var news = "";
+        int full = 0;
+        void Fill(bool owns, int size, string says, string next)
+        {
+            if (!owns) return;
+            full += size;
+            if (before < full && c.GoldGrains >= full && c.GoldGrains < c.PokeCapacityGrains)
+                news += $" {says}, so the rest goes in your {next}.";
+        }
+        bool satchel = Gear.Has(c, Gear.Satchel);
+        string pokes = Gear.Has(c, Gear.Poke) ? "pokes" : "poke";
+        Fill(Gear.Has(c, Gear.Saddlebags), Mule.SaddlebagGrains, "Your saddlebags are full", satchel ? "satchel" : pokes);
+        Fill(satchel, Gear.SatchelGrains, "Your satchel is full", pokes);
+        return news;
+    }
 
     public static int PokeRoom(Character c) => Math.Max(0, c.PokeCapacityGrains - c.GoldGrains);
 

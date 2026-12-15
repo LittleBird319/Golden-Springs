@@ -24,16 +24,27 @@ public sealed partial class GameWindow
         ShowBoardingHouse("You swallow Doc Whitfield's tonic. It is dreadful, and you feel much less tired");
     }
 
-    private (string, Action) FeedDogItem(Action<string> show) => ($"Give {Jumpers.DogName(_character!)} your table scraps", () =>
+    private (string, Action) FeedDogItem(Action<string> show, string quiet) => ($"Give {Jumpers.DogName(_character!)} your table scraps", () =>
     {
         var c = _character!;
+        bool hungry = Jumpers.DogHungry(c) && c.HasScraps;
         var said = Jumpers.FeedDog(c);
-        _speech.LeadWith("dog-eat");
+        if (hungry) _speech.LeadWith("dog-eat");
         SaveStore.Save(c);
-        show(said);
+        show(hungry ? Food(said, quiet) : said);
     });
 
     // ---- The mule
+
+    private string MuleEating => _speech.HasSound("mule-eat") ? "mule-eat" : "mule";
+
+    /// <summary>Feeds her mule. News that the oats have run out is always said.</summary>
+    private string FeedMule(Character c)
+    {
+        bool hungry = Mule.Hungry(c) && c.MuleOats > 0;
+        var said = Mule.Feed(c);
+        return hungry && c.MuleOats > 0 ? Food(said, "") : said;
+    }
 
     private string StableText()
     {
@@ -44,14 +55,14 @@ public sealed partial class GameWindow
     private void ShowStable(string message)
     {
         var c = _character!;
-        void Back() { _scene = null; ShowCabin("You shut the half door"); }
+        void Back() { _scene = null; if (c.HasStable) _speech.LeadWith("stable-door"); ShowCabin(c.HasStable ? "You shut the half door" : "Your cabin"); }
         _scene = c.HasMule ? "mule" : "stable";
         var items = new List<(string, Action)>();
         if (!c.HasStable)
             items.Add(($"Build the stable, {Say.Count(Mule.StableLogs, "log")} and a sack of stable nails", () => Act(Mule.BuildStable, ShowStable, "build")));
         if (c.HasMule)
         {
-            if (Mule.Hungry(c)) items.Add(($"Feed {Mule.Name(c)}", () => Act(Mule.Feed, ShowStable, "mule")));
+            if (Mule.Hungry(c)) items.Add(($"Feed {Mule.Name(c)}", () => Act(x => { var said = FeedMule(x); return said.Length > 0 ? said : "Your stable"; }, ShowStable, MuleEating)));
             items.Add(($"Pet {Mule.Name(c)}", () => { _speech.LeadWith("mule"); ShowStable(Mule.Pet(c)); }));
             items.Add((c.MuleName.Length > 0 ? "Change your mule's name" : "Name your mule", () => NameMule("", ShowStable)));
         }
