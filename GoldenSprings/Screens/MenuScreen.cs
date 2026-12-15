@@ -26,19 +26,27 @@ public class MenuScreen : IScreen, IReadableScreen, ILetterList
     /// <summary>True where P is a choice of its own (a chest's "Put things in"), so it doesn't pause there.</summary>
     public bool KeepsP { get; init; }
 
-    public bool HasItemFor(Keys key) => ListNavigator.StartsAny(key, _items.Select(i => i.Label));
-
     public void Enter()
     {
         _index = 0;
-        _speech.Browse($"{_title.TrimEnd('.')}. {Describe()}");
+        _speech.Browse(string.IsNullOrWhiteSpace(_title) ? Describe() : $"{_title.TrimEnd('.')}. {Describe()}");
     }
 
     public string? ReadableText =>
         _title + "\n\n" + string.Join("\n", _items.Select((item, i) => $"{i + 1}. {item.Label}"));
 
+    /// <summary>Keys that do a job at once in this menu instead of jumping to an item, such as T for the free test scoop.</summary>
+    public Dictionary<Keys, Action>? Hotkeys { get; init; }
+
+    public bool HasItemFor(Keys key) => Hotkeys?.ContainsKey(key) != true && ListNavigator.StartsAny(key, _items.Select(i => i.Label));
+
     public bool HandleKey(Keys key, Keys modifiers)
     {
+        if (Hotkeys != null && (modifiers & (Keys.Control | Keys.Alt | Keys.Shift)) == 0 && Hotkeys.TryGetValue(key, out var hot))
+        {
+            hot();
+            return true;
+        }
         var labels = _items.Select(i => i.Label).ToList();
         if (_instantLetters)
         {

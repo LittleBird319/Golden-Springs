@@ -11,7 +11,7 @@ public static class Sweetheart
     public sealed record Person(string Id, string First, string Last, bool Man, string About, int WeeklyCents,
         string Meet, string[] Friend, string[] Courting, string Proposal, string[] Married);
 
-    public const int FirstDay = 4, FriendTalks = 3, CourtingTalks = 6, ProposalTalks = 10, ProposalDays = 18, WeddingWait = 3;
+    public const int FirstDay = 4, FriendTalks = 3, CourtingTalks = 3, ProposalTalks = 10, ProposalDays = 18, WeddingWait = 3;
     public const int PayEvery = 7, FamilyAfterDays = 10, BabyChance = 8;
 
     public static readonly Person[] All =

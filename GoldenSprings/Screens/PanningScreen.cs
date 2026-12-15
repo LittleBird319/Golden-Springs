@@ -44,6 +44,9 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
 
     public bool HasItemFor(Keys key) => _phase == Phase.ChooseSpot && ListNavigator.StartsAny(key, _spots.Select(s => s.Name));
 
+    /// <summary>Set when she pressed A on the street: she climbs in and does all her pans at once.</summary>
+    public bool AutoAtStart { get; init; }
+
     public void Enter()
     {
         _phase = Phase.ChooseSpot;
@@ -117,6 +120,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         _total = _finds = _events = 0;
         _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;
+        if (AutoAtStart && Rules.AutoPanUnlocked(_character)) { AutoPan(); return; }
         _lastText = ShowHints
             ? $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {Say.Count(_pansLeft, "pan")}. Press Enter to pan, T to test the gravel, or Escape to stop early."
             : $"{_spot.Name}. {Say.Count(_pansLeft, "pan")}.";

@@ -36,6 +36,9 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
     /// <summary>Chance, in percent, that a log left lying at the woodlot is gone when she comes back for it, for each log.</summary>
     public const int LeftLogLossPercent = 12;
 
+    /// <summary>Set when she pressed A on the street: she goes straight to the trees and does all her swings.</summary>
+    public bool AutoAtStart { get; init; }
+
     public void Enter()
     {
         _swingsLeft = _character.SessionChopsLeft > 0 && !Rules.Fresh(_character) ? _character.SessionChopsLeft : Rules.ChopSwingsPerSession(_character);
@@ -50,6 +53,7 @@ public sealed class ChoppingScreen : IScreen, IReadableScreen
         _lastText = intro + CollectLeftLogs() +
                     $"You have strength for {Say.Count(_swingsLeft, "swing")}. Press Enter to swing the axe, or Escape to stop." +
                     (Rules.AutoChopUnlocked(_character) ? " Press A to do all your swings at once." : "");
+        if (AutoAtStart && Rules.AutoChopUnlocked(_character)) { AutoChop(); return; }
         _speech.Speak(_lastText);
     }
 
