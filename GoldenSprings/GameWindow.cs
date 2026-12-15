@@ -763,7 +763,7 @@ public sealed partial class GameWindow : Form
         var id = _placeId;
         if (id != null && _character!.LeftAt.TryGetValue(id, out var pile) && !Storage.IsEmpty(pile))
             items.Add(("Pick up things you left here", () => ShowPickUp(pile, "Things you left here")));
-        items.Add(("Game menu", ShowPackMenu));
+        items.Add(("Open the game menu", ShowPackMenu));
         items.Add(("Back to the street", Back));
         Go(new MenuScreen(_speech, title, items, Back, instantLetters: false));
     }
@@ -1834,7 +1834,7 @@ public sealed partial class GameWindow : Form
         if (c.Produce > 0)
             items.Add(($"Sell your garden baskets, {c.Produce} for {Chores.Money(Garden.SellPrice(c))}", () => Act(Garden.Sell, ShowStore, "coins")));
         if (People.Worth(c, People.HattieMercer)) items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
-        items.Add(("Game menu", ShowPackMenu));
+        items.Add(("Open the game menu", ShowPackMenu));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
             () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }, instantLetters: false);
@@ -2170,7 +2170,7 @@ public sealed partial class GameWindow : Form
             items.Insert(items.Count - 1, ($"Buy Hen's pup, {Chores.Money(News.Cost(c, Jumpers.PuppyCents))}", () => Act(Jumpers.BuyPuppy, ShowGoose, "puppy")));
         if (Workers.CanFeed(c)) items.Insert(items.Count - 1, PartnerMeal(true, ShowGoose));
         if (!henTalks) items.RemoveAll(i => i.Item1 == "Talk to Hen");
-        items.Insert(items.Count - 1, ("Game menu", ShowPackMenu));
+        items.Insert(items.Count - 1, ("Open the game menu", ShowPackMenu));
         var prompt = message.Length > 0 ? message : "At the Golden Goose";
         Go(new MenuScreen(_speech, $"{prompt.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));
     }

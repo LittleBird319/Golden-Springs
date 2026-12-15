@@ -12,7 +12,7 @@ MENUS
 Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene. In most menus, a letter that starts only one item chooses it right away. Place menus, stores and prices never do that, so a slip can't spend your money. Quit always needs Enter.
 
 THE GAME MENU
-Escape on the street opens the game menu: eat from your pack, rest, places you know, change your tool, review how you are doing, save, or go back to the main menu. Every place also has a "Game menu" choice, so you can use it without going back to the street. When you close it, you are back where you were.
+Escape on the street opens the game menu: eat from your pack, rest, places you know, change your tool, review how you are doing, save, or go back to the main menu. Every place also has a "Open the game menu" choice, so you can use it without going back to the street. When you close it, you are back where you were.
 
 KEYS THAT WORK ANYWHERE IN THE GAME
 F1: the help menu. F2: how to play and keys. F3: the read me. F4: what's new. Each opens this help page in your web browser, at its own heading.
