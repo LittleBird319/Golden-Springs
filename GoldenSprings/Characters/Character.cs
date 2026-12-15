@@ -95,6 +95,9 @@ public sealed class Character
     public int SweetTalkedDay { get; set; }
     public int SweetTalks { get; set; }
     public int ProposeAfterDay { get; set; }
+
+    /// <summary>The last day she can ask her friend to walk out together, before the friendship fades. Zero when nothing is open.</summary>
+    public int WalkOutDeadline { get; set; }
     public int WeddingDay { get; set; }
     public int MarriedDay { get; set; }
     public bool WantsFamily { get; set; }
@@ -116,6 +119,13 @@ public sealed class Character
     public int PiecesSewn { get; set; }
     public int ThreadYards { get; set; }
     public int Needles { get; set; }
+
+    /// <summary>Yards of cloth bought for sewing pieces, and pieces of flannel bought for a baby's gown. Both are used up.</summary>
+    public int ClothYards { get; set; }
+
+    /// <summary>The last morning report, so Shift+R can read it again whenever she likes.</summary>
+    public string MorningReportText { get; set; } = "";
+    public int Flannel { get; set; }
     public string BabyName { get; set; } = "";
     public bool BabyNameAsked { get; set; }
     public bool HasBabyClothes { get; set; }

@@ -226,7 +226,6 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
                 _character.PanningNuggets++;
                 result += " " + AddGold(e.Grains) + Rules.BoostNews(_character);
             }
-            if (e.Cents > 0) _character.MoneyCents += e.Cents;
             if (e.Thirst != 0) _character.Thirst = Math.Clamp(_character.Thirst + e.Thirst, 0, 100);
             _pansLeft = Math.Max(0, _pansLeft + e.Pans);
         }

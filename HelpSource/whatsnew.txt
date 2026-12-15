@@ -1,5 +1,21 @@
 WHAT'S NEW
 
+VERSION 0.37.0
+Doc Whitfield now has a voice.
+The help file now tells the story and your goals.
+New setting: Morning report. It is on by default. Turn it off and the game tells you each morning to press Shift+R to hear it, and Shift+R reads it again any time.
+Backspace always tells you what it deleted when you type a character's name.
+You can test the creek gravel with a free scoop from the bank before wading in: choose it in the creek menu, or press T on the creek bank facing the water.
+A creek event no longer hands you a stray cent. Money comes only from selling your gold.
+Hattie now sells a bolt of cloth for sewing and flannel for a baby's gown. Sewing uses up cloth instead of charging you each time.
+Strength and Endurance together give you more pans in a session.
+Coffee is offered only while you are thirsty.
+The Golden Goose honk plays again.
+Starting to walk with Control and Up or Down right after leaving a door turns you along the street first. Auto walk also stops safely if anything goes wrong.
+The game menu is available in every place, not just on the street.
+Talk to Dusty sits near the top of the creek menu.
+When a friend is ready to walk out together, you now have a week to ask, on the Golden Goose menu. After that they may leave town or lose interest.
+
 VERSION 0.36.0
 Escape stops you when you are walking on your own. Press it again for the game menu.
 Choosing to pan now takes you straight into the water, with one Enter less.

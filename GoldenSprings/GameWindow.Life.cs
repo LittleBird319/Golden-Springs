@@ -164,6 +164,12 @@ public sealed partial class GameWindow
             }));
         if (Sweetheart.Of(c) is not { } p || Sweetheart.Married(c)) return;
         if (Sweetheart.CanTalk(c)) Add(($"Visit with {p.First}", () => Visit(ShowGoose)));
+        if (Sweetheart.ReadyToWalkOut(c))
+        {
+            // The question stays on the menu for a week, so one missed chance is not the end of it.
+            Sweetheart.OpenWalkOut(c);
+            Add(($"Ask {p.First} to walk out with you, {Say.Count(Sweetheart.WalkOutDaysLeft(c), "day")} left to ask", () => WalkOut(p, ShowGoose)));
+        }
         if (c.Gender == Gender.Male && Sweetheart.ReadyToPropose(c))
             Add(($"Ask {p.First} to marry you", () => Wed($"You ask, and {p.First} answers before you have quite finished. \"Yes.\"", ShowGoose)));
     }
@@ -178,6 +184,17 @@ public sealed partial class GameWindow
             items.Add(($"Talk with {p.First} about children", () => AskFamily(show)));
     }
 
+    /// <summary>They agree to walk out together: courting begins.</summary>
+    private void WalkOut(Sweetheart.Person p, Action<string> show)
+    {
+        var c = _character!;
+        c.Courting = true;
+        c.WalkOutDeadline = 0;
+        var goal = Goals.Advance(c);
+        SaveStore.Save(c);
+        show($"You and {p.First} are courting now. {goal}".Trim());
+    }
+
     private void Visit(Action<string> show)
     {
         var c = _character!;
@@ -190,23 +207,18 @@ public sealed partial class GameWindow
 
         if (Sweetheart.ReadyToWalkOut(c))
         {
+            Sweetheart.OpenWalkOut(c);
             void Friends()
             {
-                c.SweetTalks = Sweetheart.CourtingTalks - 4; // ask again after a few more visits, not every day
+                // Not a no. The question stays on the Golden Goose menu until the week is up.
                 SaveStore.Save(c);
-                show($"You stay good friends with {p.First}");
+                show($"You and {p.First} stay good friends. You have {Say.Count(Sweetheart.WalkOutDaysLeft(c), "day")} left to ask {Him(p)} to walk out with you, and the choice stays on this menu");
             }
             Menu($"{said} It seems {p.First} is fond of you, and you of {Him(p)}. Would you like to walk out together?",
                 new List<(string, Action)>
                 {
-                    ("Yes, walk out together", () =>
-                    {
-                        c.Courting = true;
-                        var goal = Goals.Advance(c);
-                        SaveStore.Save(c);
-                        show($"You and {p.First} are courting now. {goal}".Trim());
-                    }),
-                    ("Stay friends for now", Friends),
+                    ("Yes, walk out together", () => WalkOut(p, show)),
+                    ("Not just yet", Friends),
                 }, Friends);
             return;
         }

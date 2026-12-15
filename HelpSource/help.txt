@@ -2,8 +2,17 @@ GOLDEN SPRINGS: HOW TO PLAY AND KEYS
 
 Everything in the game is done with the keyboard. The game speaks through your screen reader. The window also keeps the current text in one line, so your screen reader's "say line" key reads what the game just said.
 
+THE STORY AND YOUR GOALS
+It is 1848, and word of gold has begun to spread. You have left home, for a reason you chose at the start, and arrive on the outskirts of Golden Springs, a small mining town beside a creek. You have a little money, a borrowed gold pan, and an old prospector named Dusty who will teach you to use it.
+Your first work is panning for gold at the creek. You sell what you find to Ezra Penny at the assayer's office, and spend the money on better tools at Hattie Mercer's general store, on meals at Widow Bell's boarding house or the Golden Goose, and in time on a cabin of your own. Along the way you level up your skills together, pick up woodcutting, mining, sewing and gardening, make friends in town, and may marry and raise a family if you choose.
+There is no single way to win. The aim is to build a life in Golden Springs: earn a living, grow stronger, get a home, a claim of your own, and a place in the town. Press G at any time to hear your current goal. Goals walk you through the next steps, including what to buy for each. Shift+G lists the goals you have finished.
+The creator's long-term plan is for your family to carry the work on through the generations, as the world changes around the town, all the way to the stars. That part of the game is still to come.
+
 MENUS
 Up and Down move through a list. Home and End jump to the first and last item. Typing a letter jumps to the next item starting with that letter. Enter chooses. Escape goes back, or skips a scene. In most menus, a letter that starts only one item chooses it right away. Place menus, stores and prices never do that, so a slip can't spend your money. Quit always needs Enter.
+
+THE GAME MENU
+Escape on the street opens the game menu: eat from your pack, rest, places you know, change your tool, review how you are doing, save, or go back to the main menu. Every place also has a "Open the game menu" choice, so you can use it without going back to the street. When you close it, you are back where you were.
 
 KEYS THAT WORK ANYWHERE IN THE GAME
 F1: the help menu. F2: how to play and keys. F3: the read me. F4: what's new. Each opens this help page in your web browser, at its own heading.
@@ -11,6 +20,8 @@ F8: settings. F9: learn game sounds. Escape returns you to exactly where you wer
 Ctrl+R: shows what was just said in a window you can read with your screen reader's keys.
 Ctrl+H: the history, newest first, one message to a line. Enter copies the message you are on to the clipboard. Ctrl+Shift+C copies the whole history. Escape closes it.
 Ctrl+S: saves your game.
+Shift+R: reads your morning report again. If you turn the morning report off in settings (F8), the game tells you each morning to press Shift+R to hear it.
+T: on the creek bank, facing the water, takes a free test scoop without wading in. At the creek menu, choose the test scoop to do the same.
 
 REVIEWING HOW YOU ARE DOING
 In town, choose "Review how you are doing." Up and Down read it one line at a time: your stats, how you feel, your money and gold, your panning level and your goal. Escape goes back to town.
@@ -25,7 +36,7 @@ D: the date and time of day, including "night" once night has fallen.
 C: your cash, and what your pokes hold.
 I: a short line of what you carry. Ctrl+I: a list of each thing with its weight. Press Enter on a tool, nails or bread and bacon to put it in a chest or set it down.
 W: your workers. L on a name tells that worker's loyalty. In a list that has something starting with W, such as the creek with your rocker box, press Shift+W.
-1, 2, 3 and 4: take a tool in hand. 1 is the gold pan, 2 the shovel and pan, 3 the felling axe, 4 the miner's pick.
+1 to 6: take a tool in hand. 1 is the gold pan, 2 the shovel and pan, 3 the felling axe, 4 the miner's pick, 5 the garden hoe, 6 the needle and thread.
 Y: your stats: Strength, Endurance, Wits and Charm, and what hunger, thirst or tiredness has taken off.
 Shift+S: your skills: panning, woodcutting and mining, with levels.
 L: your panning, woodcutting and mining levels, and how many points you need for the next one.
@@ -44,7 +55,7 @@ A woman who left home expecting has her baby on day 60. Hattie sells cloth for d
 Once the baby arrives, choose "Tend" at your cabin, or at the boarding house if you have no cabin yet. Check on the baby, nurse, change the diaper, soothe, and give a bath. Wash the dirty diapers when you need clean ones. A cake of soap is good for five washes or baths. You hear crying when the baby is hungry or wet. Widow Bell minds the baby while you work, so no harm comes if you are late.
 
 SEWING
-Anyone can learn to sew. Buy a needle, thread and thimble at Hattie's, then choose "Sit down and sew" at your cabin, or at the boarding house until you have one. A woman mends shirts, hems kerchiefs and sews new shirts. A man patches tents and stitches canvas gold pokes and wagon covers. The pay is the same. Harder pieces open at sewing levels 2 and 3, and their cloth costs money. Your first purchase comes with 200 yards of thread and 5 needles. Sewing uses up thread, and a needle snaps now and then, so buy more from Hattie when you run short. L tells you how much you have. Your boost grows as you sew. At 25 percent you unlock auto sew. If you have a baby, you can sew it a flannel gown.
+Anyone can learn to sew. Buy a needle, thread and thimble at Hattie's, then choose "Sit down and sew" at your cabin, or at the boarding house until you have one. A woman mends shirts, hems kerchiefs and sews new shirts. A man patches tents and stitches canvas gold pokes and wagon covers. The pay is the same. Harder pieces open at sewing levels 2 and 3, and they use up cloth. Hattie sells it by the bolt, ten yards for 40 cents. Your first purchase comes with 200 yards of thread and 5 needles. Sewing uses up thread, and a needle snaps now and then, so buy more from Hattie when you run short. L tells you how much you have. Your boost grows as you sew. At 25 percent you unlock auto sew. If you have a baby, buy a piece of flannel from Hattie and sew it a gown.
 
 A historical note: men did patch and stitch in the gold camps, since there was often no one else to do it. But sewing and keeping house for pay were seen as women's work, and many men thought it shameful to be paid for it. The creator took a bit of creative license with sewing, so that every character can earn from it.
 
@@ -55,7 +66,7 @@ PLAYED OUT CLAIMS
 A claim wears thin the more you pan it, and in time it plays out. You will be warned. Then you can stake a new claim with Ezra Penny. Your old claim is still yours. At Ezra's you can sell it to another miner, and haggle over the price, or put a partner on it for half the gold, which you find each morning. At the sawmill, lumber for a long tom on the old claim makes your share bigger. A long tom came a little later than 1848 in most camps, so that is creative license too.
 
 SEWING AND GARDENING
-Both are skills, and the L and S keys tell you how you are doing. Each level adds 5 percent: sewing pays more, and your garden gives bigger harvests. At 25 percent you unlock auto sew, which you choose while sewing, and auto tend, which you choose in your garden. Auto tend picks, plants, sets out berries and waters, whatever the garden needs that day.
+Both are skills, and L and Shift+S tell you how you are doing. Each level adds 5 percent: sewing pays more, and your garden gives bigger harvests. At 25 percent you unlock auto sew, which you choose while sewing, and auto tend, which you choose in your garden. Auto tend picks, plants, sets out berries and waters, whatever the garden needs that day.
 
 CARRYING MORE GOLD
 At panning level 6, Hattie sells a buckskin satchel for 2 dollars. It weighs one pound and holds 500 grains of gold on top of what your pokes hold. Gold fills your saddlebags first, then your satchel, and your pokes last.
@@ -70,7 +81,7 @@ THE DOCTOR AND THE PREACHER
 Doc Whitfield takes his meals at the boarding house, and sells a tonic when you are weary. Reverend Josiah Pike is often at the Golden Goose.
 
 COURTING, MARRIAGE AND FAMILY
-All of this is your choice. After the first few days, someone new may stop you by the creek, at the boarding house, the store or the Golden Goose, or on the road by your cabin. You can stop and talk, walk on, or say you are not looking for courting. If you talk, visit them at the Golden Goose, once a day. After a few visits you are friends, and then you can choose to walk out together. In time there is a proposal: a man asks, and a woman is asked and may say yes, not yet, or no. The wedding is three days later. A married woman takes her husband's last name. Your spouse brings home pay every week, and you can sit a while together at home. If you both hope for children, a baby may come in time. If you turned courting down, Reverend Pike can change that.
+All of this is your choice. After the first few days, someone new may stop you by the creek, at the boarding house, the store or the Golden Goose, or on the road by your cabin. You can stop and talk, walk on, or say you are not looking for courting. If you talk, visit them at the Golden Goose, once a day. After a few visits you are friends, and then you can choose to walk out together. If you are not ready, the choice stays on the Golden Goose menu for a week. If the week passes without an answer, your friend may leave town, or the friendship may cool, and someone new may cross your path later. In time there is a proposal: a man asks, and a woman is asked and may say yes, not yet, or no. The wedding is three days later. A married woman takes her husband's last name. Your spouse brings home pay every week, and you can sit a while together at home. If you both hope for children, a baby may come in time. If you turned courting down, Reverend Pike can change that.
 
 CLAIM JUMPERS, THE STRONGBOX AND YOUR DOG
 Once you have a claim, a claim jumper may turn up now and then. In truth, claim jumping was rare in 1848, when miners mostly knew one another. The creator took creative license here. You are told in the morning. Go to your claim to stand and fight, or back away. If you win, the jumper flees and drops a little money. If you lose, they take the gold in your poke and half your money, and you wake up at home with a sore head.
@@ -109,14 +120,14 @@ Enter: go in, when you are at a door and facing it.
 R: rest, when you are tired.
 K: kneel and drink, at the creek end of the street.
 M: places you know, nearest first. Press Enter on one and you walk there, with footsteps. Press Ctrl+Up to stop on the way.
-E: choose the tool in your hands.
+Shift+E: choose the tool in your hands.
 Escape: stops you if you are walking on your own. Otherwise, the game menu, with food from your pack, resting, places, tools, review, save and the main menu.
 Main Street runs from the creek at the west end to the sawmill at the east end. From west to east you pass the rock face, the boarding house, the assayer's office, the general store, the Golden Goose, your cabin site and the woodlot. Doors are on the north and south sides. As you pass one, you hear which side it is on and how many steps away. You can hear the creek when you are near the west end.
 
 THE CREEK BANK
 The street brings you to the shallows. The creek runs north and south from there, and you pan whichever part you are standing by. Face north or south and walk along the bank, or side step with Shift plus Left or Right while facing the water. The bend is 8 steps north, the gravel bar 8 steps south, and once you have a claim, it is 16 steps north, past the bend. Press Enter facing west to stop at the water. Space tells you what lies north and south. The map walks you to any of them.
 
-YOUR TOOLS: THE E KEY
+YOUR TOOLS
 Your gold pan and your shovel are for panning. The shovel is used together with the pan: you dig the gravel and wash it, so every find is two grains bigger, but each pan tires you more. The felling axe is for chopping wood, and the miner's pick is for the rock face. Press Shift+E on the street, or a number key anywhere, to change tools: 1 pan, 2 pan and shovel, 3 axe, 4 pick, 5 garden hoe, 6 needle and thread. Hold the hoe to dig your garden plot, and the needle and thread to sit down and sew. You must hold the right tool before you can work. If you hold the wrong one, the game tells you which to take up. Buying a tool does not put it in your hands.
 
 PANNING
@@ -162,7 +173,7 @@ SLEEP
 From 5 in the evening you can go to bed. A bed at Widow Bell's boarding house costs 50 cents and makes you grow one and a half times as much overnight: walk to her door and press Enter. You can also choose to sleep rough by the creek. If you have not gone to bed by 10, you sleep rough by the creek automatically. That is free and never costs you stats, but you rest less well, and now and then the creek rises in the night and halves your growth. From day 10, about one rough night in 8 a thief may take half the money in your pockets. The gold poke you sleep on and your strongbox are safe, and a grown dog chases the thief off. A snore and crickets play for about half a minute, then a rooster and birds wake you at 6. Press P to pause the scene. Press Escape to skip it. Skipping costs nothing, and your stats still rise.
 
 STATS
-Strength makes each find bigger. Endurance gives you more pans per session. Wits make you likelier to find gold in each pan. Charm gets you better prices. Stats rise through what you do. Panning builds Strength and Endurance, reading the sand and learning build Wits, and dealing with people builds Charm. Each morning you hear how you are growing, and when a stat rises by a point. Each point takes longer than the one before.
+Strength makes each find bigger. Strength and Endurance together give you more pans per session, and boots add one more. Wits make you likelier to find gold in each pan. Charm gets you better prices. Stats rise through what you do. Panning builds Strength and Endurance, reading the sand and learning build Wits, and dealing with people builds Charm. Each morning you hear how you are growing, and when a stat rises by a point. Each point takes longer than the one before.
 
 SETTINGS WORTH KNOWING
 Ambient town messages: off by default. Choose one about every 5, 10, 15 or 20 minutes of play. They are small touches, like a heron at the creek, and they come wherever you are. Copy one from the history with Ctrl+H.

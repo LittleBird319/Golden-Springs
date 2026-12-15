@@ -214,6 +214,10 @@ public sealed class Announcer : ISpeech
         _speech.Speak(text);
     }
 
+    /// <summary>Plays a sound after a short wait, on its own, so words and other sounds starting meanwhile can't cut it off.</summary>
+    public void PlayKeptAfter(string sound, int delayMs) =>
+        Task.Delay(delayMs).ContinueWith(_ => _audio.PlayKeep(sound), TaskScheduler.Default);
+
     public void PlayMusic(string name) => _audio.PlayMusic(name);
 
     public void PlayAmbient(string name) => _audio.PlayAmbient(name);

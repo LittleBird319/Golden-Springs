@@ -495,7 +495,20 @@ public sealed partial class GameWindow : Form
     private void BeginSleepScene(string before)
     {
         var place = _character!.SleepPlace; // waking clears it
-        Go(new SleepScreen(_speech, _character!, before, () => _paused || _dialogsOpen > 0, report => WakeWhereSheSlept(place, report)));
+        Go(new SleepScreen(_speech, _character!, before, () => _paused || _dialogsOpen > 0, report => WakeWhereSheSlept(place, MorningReportFor(report))));
+    }
+
+    /// <summary>
+    /// Keeps the morning report for Shift+R. With the setting on, it is read as it always was. With it off, she hears the time
+    /// and is told which key reads it.
+    /// </summary>
+    private string MorningReportFor(string report)
+    {
+        var c = _character!;
+        c.MorningReportText = report;
+        SaveStore.Save(c);
+        if (_settings.MorningReport) return report;
+        return $"It is 6 o'clock in the morning on day {c.Day}. Press Shift R to hear your morning report.";
     }
 
     /// <summary>A rented bed or her own leaves her indoors in the morning; sleeping rough leaves her out by the creek.</summary>
@@ -593,17 +606,21 @@ public sealed partial class GameWindow : Form
         ShowStreet($"{message.TrimEnd('.')}. {Rules.Clock(_character)}");
     }
 
-    /// <summary>Escape on the street: the things she can do anywhere.</summary>
+    /// <summary>
+    /// The game menu: the things she can do anywhere. Escape opens it on the street, and every place has a "Game menu" choice
+    /// too, so she needn't go back to the street first. Whatever she does there, she is returned to where she was.
+    /// </summary>
     private void ShowPackMenu()
     {
         var c = _character!;
-        void Back() => ShowGameMenu("Back on the street");
-        var items = new List<(string, Action)> { ("Back to the street", Back) };
+        bool here = _place != null;
+        void Back() => Stay(here ? "You close the game menu" : "Back on the street");
+        var items = new List<(string, Action)> { (here ? "Back" : "Back to the street", Back) };
         if (c.Provisions > 0)
             items.Add(($"Eat bread and bacon from your pack, {c.Provisions} left", EatProvisions));
         if (Mule.Hungry(c) && c.MuleOats > 0)
-            items.Add(($"Feed {Mule.Name(c)} from your oats", () => { var said = FeedMule(c); _speech.LeadWith(MuleEating); SaveStore.Save(c); ShowGameMenu(said.Length > 0 ? said : "Back on the street"); }));
-        if (Jumpers.DogHungry(c) && c.HasScraps) items.Add(FeedDogItem(ShowGameMenu, "Back on the street"));
+            items.Add(($"Feed {Mule.Name(c)} from your oats", () => { var said = FeedMule(c); _speech.LeadWith(MuleEating); SaveStore.Save(c); Stay(said.Length > 0 ? said : "Back on the street"); }));
+        if (Jumpers.DogHungry(c) && c.HasScraps) items.Add(FeedDogItem(Stay, "Back on the street"));
         items.Add(("Sit in the shade and rest", RestAwhile));
         items.Add(("Places you know", ShowMap));
         items.Add(($"Change the tool in your hands. You are holding {Rules.EquippedName(c)}", ShowEquipMenu));
@@ -680,7 +697,8 @@ public sealed partial class GameWindow : Form
             Place.Cabin => ShowCabin,
             Place.Woodlot => ShowWoodlot,
             Place.RockFace => ShowRockFace,
-            _ => null, // the Golden Goose looks after itself
+            Place.GoldenGoose => ShowGoose,
+            _ => null,
         };
         // Her dog goes where she goes, and waits outside while she is indoors.
         var pal = Jumpers.HasDog(c) ? $". {Jumpers.DogBeside(c)}" : "";
@@ -745,6 +763,7 @@ public sealed partial class GameWindow : Form
         var id = _placeId;
         if (id != null && _character!.LeftAt.TryGetValue(id, out var pile) && !Storage.IsEmpty(pile))
             items.Add(("Pick up things you left here", () => ShowPickUp(pile, "Things you left here")));
+        items.Add(("Open the game menu", ShowPackMenu));
         items.Add(("Back to the street", Back));
         Go(new MenuScreen(_speech, title, items, Back, instantLetters: false));
     }
@@ -789,7 +808,11 @@ public sealed partial class GameWindow : Form
         var items = new List<(string, Action)>
         {
             Work(Rules.ShovelOn(c) ? "Pan for gold, with your shovel" : "Pan for gold", "pan", StartPanning),
+            ("Test the gravel with a scoop from the bank, free. You stay dry", () => TestFromBank(_water)),
         };
+        // Dusty is at the creek whichever part of it she stands at, so he sits near the top of the menu everywhere.
+        if (People.Worth(c, People.Dusty)) items.Add(("Talk to Dusty", () => TalkTo(People.Dusty)));
+
         if (c.LeftInCreek > 0 && Rules.PokeRoom(c) > 0)
             items.Add((Rules.GatherText(c), () =>
             {
@@ -843,12 +866,31 @@ public sealed partial class GameWindow : Form
             }));
         if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCreek)));
         items.Add(("Kneel and drink from the creek", DrinkFromCreek));
-        if (People.Worth(c, People.Dusty)) items.Add(("Talk to Dusty", () => TalkTo(People.Dusty)));
         if (Gear.Has(c, Gear.Axe) && !c.Skills.Contains(Rules.WoodcuttingSkill))
             items.Add(("Ask Dusty to show you how to swing your axe", AxeLesson));
         if (c.Fatigue >= 20) items.Add(("Sit in the shade and rest", RestAwhile));
         if (Rules.CanGoToBed(c)) items.Add(("Sleep rough here, free", () => SleepRough("")));
         PlaceMenu(message, items);
+    }
+
+    /// <summary>
+    /// A free test scoop of the water in front of her, taken from the bank. She stays dry, so a poor spot costs her nothing,
+    /// and the words are the same ones the T key gives once she has waded in.
+    /// </summary>
+    private void TestFromBank(Street.Spot water)
+    {
+        var c = _character!;
+        var spot = Rules.SpotsFor(c).FirstOrDefault(s => s.Name == water.Water) ?? Rules.Spots[0];
+        if (Rules.SpotClosed(c, spot))
+        {
+            _speech.Speak("The snowmelt has the gravel bar under water today. There is nothing to scoop.");
+            return;
+        }
+        var (text, level) = Rules.TestPan(c, spot, Random.Shared);
+        var mode = _settings.ScoopFeedback;
+        if (mode == ScoopFeedback.SpeechOnly || !_speech.EffectsOn) _speech.Speak(text);
+        else if (mode == ScoopFeedback.SoundOnly) _speech.SoundOnly($"test-scoop-{level}", text);
+        else _speech.SoundThenSpeak($"test-scoop-{level}", text);
     }
 
     private void ShowHire()
@@ -935,7 +977,7 @@ public sealed partial class GameWindow : Form
         show(said);
     }
 
-    private static string Snapshot(Character c) => string.Join(",", c.MoneyCents, c.BoxCents, c.BoxGold, c.GoldGrains, c.SewingPoints, c.PiecesSewn, c.GardenDug, c.PlantedDay,
+    private static string Snapshot(Character c) => string.Join(",", c.MoneyCents, c.BoxCents, c.BoxGold, c.GoldGrains, c.SewingPoints, c.PiecesSewn, c.GardenDug, c.PlantedDay, c.ClothYards, c.Flannel,
         c.WateredDay, c.Produce, c.BerryDay, c.Hunger, c.HasOldClaim, c.SharePartner, c.HasLongTom, c.HasStrongbox, c.HasPen, c.DogDay,
         c.HasStable, c.HasMule, c.MuleFedDay);
 
@@ -952,13 +994,12 @@ public sealed partial class GameWindow : Form
         foreach (var job in Sewing.Jobs.Where(j => Sewing.Level(c) >= j.Level))
         {
             var picked = job;
-            var cost = Sewing.Materials(c, job);
-            items.Add(($"{job.Name(c)}, pays {Chores.Money(Sewing.Pay(c, job))}{(cost > 0 ? $", cloth {Chores.Money(cost)}" : "")}, {Say.Count(job.Minutes / 60, "hour")}{(job.Minutes % 60 > 0 ? " and a half" : "")}",
+            items.Add(($"{job.Name(c)}, pays {Chores.Money(Sewing.Pay(c, job))}{(job.ClothYards > 0 ? $", uses {Say.Count(job.ClothYards, "yard")} of cloth" : "")}, {Say.Count(job.Minutes / 60, "hour")}{(job.Minutes % 60 > 0 ? " and a half" : "")}",
                 () => Act(x => Sewing.Do(x, picked), Again, "sew")));
         }
         if (Sewing.AutoUnlocked(c)) items.Add(("Auto sew until you are tired or it gets late", () => Act(Sewing.Auto, Again, "sew", "coins")));
         if (Baby.Applies(c) && !c.HasBabyClothes)
-            items.Add(($"Sew a gown for the baby, flannel {Chores.Money(News.Cost(c, Sewing.GownCents))}", () => Act(Sewing.Gown, Again, "sew")));
+            items.Add((c.Flannel > 0 ? "Sew a gown for the baby, from your flannel" : "Sew a gown for the baby. You need flannel from the general store", () => Act(Sewing.Gown, Again, "sew")));
         items.Add(("Put your sewing away", Back));
         Menu($"{message.TrimEnd('.')}. {Sewing.Status(c)}", items, Back);
     }
@@ -1630,7 +1671,7 @@ public sealed partial class GameWindow : Form
         if (Gear.Has(c, Gear.Hoe)) Add("hoe", "Garden hoe, for digging your garden plot");
         if (Gear.Has(c, Gear.SewingKit)) Add("sewing", "Needle, thread and thimble, for sewing");
         Go(new MenuScreen(_speech, $"What will you take in hand? You are holding {Rules.EquippedName(c)}", items,
-            () => ShowGameMenu("Back on the street"), instantLetters: false));
+            () => Stay("Back on the street"), instantLetters: false));
     }
 
     private void Equip(string id)
@@ -1638,12 +1679,12 @@ public sealed partial class GameWindow : Form
         var c = _character!;
         if (c.Equipped == id)
         {
-            ShowGameMenu($"You are already holding {Rules.EquippedName(c)}");
+            Stay($"You are already holding {Rules.EquippedName(c)}");
             return;
         }
         c.Equipped = id;
         SaveStore.Save(c);
-        ShowGameMenu($"You take up {Rules.EquippedName(c)}. Your work is now {Rules.EquippedWork(c)}");
+        Stay($"You take up {Rules.EquippedName(c)}. Your work is now {Rules.EquippedWork(c)}");
     }
 
     private void TalkTo(string personId, Action<string>? show = null)
@@ -1774,6 +1815,8 @@ public sealed partial class GameWindow : Form
             // Thread and needles only matter once she sews, and only when she is running short.
             if (item.Id == Gear.Thread && (!Sewing.HasKit(c) || c.ThreadYards >= Sewing.SpoolYards)) continue;
             if (item.Id == Gear.Needles && (!Sewing.HasKit(c) || c.Needles >= Sewing.PaperNeedles)) continue;
+            if (item.Id == Gear.Cloth && (!Sewing.HasKit(c) || c.ClothYards >= Sewing.BoltYards)) continue;
+            if (item.Id == Gear.Flannel && (!Baby.Applies(c) || c.HasBabyClothes || c.Flannel > 0)) continue;
             if (item.Id == Gear.Pick && !Rules.MiningUnlocked(c)) continue; // the pick appears once she is ready for the rock face
             if (item.Id == Gear.Satchel && Rules.PanningLevel(c) < Gear.SatchelLevel) continue;
             if (item.Id == Gear.RockerBox && Rules.PanningLevel(c) < Workers.RockerLevel) continue;
@@ -1791,6 +1834,7 @@ public sealed partial class GameWindow : Form
         if (c.Produce > 0)
             items.Add(($"Sell your garden baskets, {c.Produce} for {Chores.Money(Garden.SellPrice(c))}", () => Act(Garden.Sell, ShowStore, "coins")));
         if (People.Worth(c, People.HattieMercer)) items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
+        items.Add(("Open the game menu", ShowPackMenu));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
         _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
             () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }, instantLetters: false);
@@ -1874,6 +1918,8 @@ public sealed partial class GameWindow : Form
         else if (item.Id == Gear.Seeds) c.SeedPapers++;
         else if (item.Id == Gear.Thread) c.ThreadYards += Sewing.SpoolYards;
         else if (item.Id == Gear.Needles) c.Needles += Sewing.PaperNeedles;
+        else if (item.Id == Gear.Cloth) c.ClothYards += Sewing.BoltYards;
+        else if (item.Id == Gear.Flannel) c.Flannel++;
         else if (item.Id == Gear.Oats) c.MuleOats += Mule.OatsFeeds;
         else if (item.Id == Gear.CoffeeBeans) c.CoffeeCups += Homestead.BeanCups;
         else c.Items.Add(item.Id);
@@ -1939,7 +1985,7 @@ public sealed partial class GameWindow : Form
     {
         var said = EatOne();
         _speech.LeadWith("eat");
-        ShowGameMenu(Food(said, "Back on the street").TrimEnd('.'));
+        Stay(Food(said, "Back on the street").TrimEnd('.'));
     }
 
     /// <summary>E: eat without leaving the menu or the spot she is in.</summary>
@@ -2068,7 +2114,9 @@ public sealed partial class GameWindow : Form
     private void EnterGoose()
     {
         var c = _character!;
-        _speech.LeadWith("door-open", "goose-honk");
+        _speech.LeadWith("door-open");
+        // The honk plays on its own a moment later, so Hen's voice and the menu can't cut it off.
+        _speech.PlayKeptAfter("goose-honk", 450);
         var text = PlayVoice(Goose.Welcome(c));
         if (News.Hen(c))
             text = $"{text.TrimEnd('.')}. {Told("Hen leans in close", "She says", VoiceLines.HenGold)}".TrimStart('.', ' ');
@@ -2122,6 +2170,7 @@ public sealed partial class GameWindow : Form
             items.Insert(items.Count - 1, ($"Buy Hen's pup, {Chores.Money(News.Cost(c, Jumpers.PuppyCents))}", () => Act(Jumpers.BuyPuppy, ShowGoose, "puppy")));
         if (Workers.CanFeed(c)) items.Insert(items.Count - 1, PartnerMeal(true, ShowGoose));
         if (!henTalks) items.RemoveAll(i => i.Item1 == "Talk to Hen");
+        items.Insert(items.Count - 1, ("Open the game menu", ShowPackMenu));
         var prompt = message.Length > 0 ? message : "At the Golden Goose";
         Go(new MenuScreen(_speech, $"{prompt.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));
     }
@@ -2523,6 +2572,24 @@ public sealed partial class GameWindow : Form
             (_screen as WalkScreen)?.Halt();
             var back = _screen;
             Go(new WorkersScreen(_speech, _character, () => { _screen = back; FocusForScreen(); _speech.Speak("Back to the game."); }));
+            return;
+        }
+        if (e.KeyCode == Keys.R && e.Shift && !e.Control && !e.Alt && _inWorld && !_inOpening && _creation == null
+            && _character != null && _screen is not SleepScreen)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            _speech.Speak(_character.MorningReportText.Length > 0
+                ? _character.MorningReportText
+                : "There is no morning report yet. You get one each morning after you sleep.");
+            return;
+        }
+        if (e.KeyCode == Keys.T && !e.Control && !e.Alt && !e.Shift && _screen is WalkScreen && _character != null)
+        {
+            // On the creek bank, facing the water: a free test scoop, without wading in.
+            e.Handled = e.SuppressKeyPress = true;
+            var water = Street.Here(_character.StreetX, _character.StreetY, _character.Facing, _character);
+            if (water is { Water.Length: > 0 }) TestFromBank(water);
+            else _speech.Speak("Stand on the creek bank, facing the water, to test the gravel with a scoop.");
             return;
         }
         if (e.KeyCode == Keys.M && !e.Control && !e.Alt && !listLetter && _screen is WalkScreen && _character != null)
