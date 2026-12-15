@@ -1,6 +1,7 @@
 WHAT'S NEW
 
 VERSION 0.37.0
+Doc Whitfield now has a voice.
 The help file now tells the story and your goals.
 New setting: Morning report. It is on by default. Turn it off and the game tells you each morning to press Shift+R to hear it, and Shift+R reads it again any time.
 Backspace always tells you what it deleted when you type a character's name.
