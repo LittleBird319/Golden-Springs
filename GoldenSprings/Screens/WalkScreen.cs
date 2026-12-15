@@ -33,7 +33,8 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     /// <summary>Asked each step: whether to say her position along the street.</summary>
     public Func<bool>? Coordinates { get; init; }
 
-    private bool CoordsOn => Coordinates?.Invoke() == true;
+    public bool CoordsOn => Coordinates?.Invoke() == true;
+    public string CoordText() => $"You are at {Coord()}.";
     private string Coord() => Street.Coordinate(_c.StreetX, _c.StreetY);
 
     /// <summary>"Where am I?": the street or the creek bank, her position, which way she faces and what lines up with her.</summary>
@@ -41,7 +42,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
     {
         var where = _c.StreetY < Street.South || _c.StreetY > Street.North ? "on the creek bank" : "on Main Street";
         var lined = Street.Lined(_c.StreetX, _c.StreetY, _c.Facing, _c);
-        return $"You are {where}, at {Coord()}, facing {_c.Facing}. {lined}".Trim();
+        return $"You are {where}, {(CoordsOn ? $"at {Coord()}, " : "")}facing {_c.Facing}. {lined}".Trim();
     }
 
     public WalkScreen(Announcer speech, Character character, string message, bool hints,
@@ -229,7 +230,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
             _c.KnownPlaces.Add(spot.PlaceId);
             found = "You have found a new place. ";
         }
-        Say($"{found}You are at {Street.NameFor(_c, spot)}{(CoordsOn ? $", position {Coord()}" : "")}. Press Enter.");
+        Say($"{found}You are at {Street.NameFor(_c, spot)}. Press Enter.");
     }
 
     private void Step(int direction) => Move(direction > 0 ? _c.Facing : Street.Turn(_c.Facing, 2));
@@ -262,7 +263,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         }
         var lined = Street.Lined(x, y, _c.Facing, _c);
         // With coordinates on, every step says its number. Walking on her own it says only every fifth, so it isn't a blur.
-        bool say = CoordsOn && (_autoDirection == 0 || x % 5 == 0);
+        bool say = false;
         if (lined.Length > 0 || say) Say(say ? $"{lined} {Coord()}".Trim() : lined);
     }
 

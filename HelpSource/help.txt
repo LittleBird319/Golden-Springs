@@ -116,7 +116,7 @@ Up and Down: step forward or back.
 Ctrl+Up and Ctrl+Down: start or stop auto walk. It also stops at the end of the street or at a door ahead.
 Shift+Up and Shift+Down: start or stop running, which stops at the same places. While the map is walking you somewhere, Shift+Up runs the rest of the way.
 Shift+Left and Shift+Right: side step.
-Street coordinates, in settings, are off by default. When on, each step on Main Street says your position, and auto walk says it every fifth step. The creek bank gives how far north or south of the shallows you are.
+X: says your coordinates. Turn on Street coordinates in settings (off by default) and the question mark key also gives them, and the map gives each place's coordinates. The creek bank gives how far north or south of the shallows you are.
 Ctrl+Left and Ctrl+Right: turn. The new direction is spoken.
 Space: what is around you.
 Enter: go in, when you are at a door and facing it.

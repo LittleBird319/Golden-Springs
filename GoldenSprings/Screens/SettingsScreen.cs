@@ -26,7 +26,7 @@ public sealed class SettingsScreen : IScreen, ILetterList
                 () => _settings.MorningReport ? "on, it is read to you every morning" : "off, you are told to press Shift+R to hear it",
                 () => _settings.MorningReport = !_settings.MorningReport, null),
             ("Street coordinates",
-                () => _settings.Coordinates ? "on, your position along the street is said as you walk, and is in the map" : "off",
+                () => _settings.Coordinates ? "on, the question mark key and the map also give coordinates. The X key always does" : "off",
                 () => _settings.Coordinates = !_settings.Coordinates, null),
             ("Keyboard echo when typing",
                 () => _settings.KeyboardEcho ? "on" : "off",

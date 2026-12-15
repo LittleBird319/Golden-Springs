@@ -822,7 +822,7 @@ public sealed partial class GameWindow : Form
             var name = _placeId == Place.Creek ? Street.NameFor(c, _water)
                 : _placeId == Place.Cabin && c.HasCabin ? "your cabin"
                 : Place.All.FirstOrDefault(p => p.Id == _placeId)?.Name ?? "a place in town";
-            return $"You are at {name}.";
+            return _settings.Coordinates ? $"You are at {name}, {Street.Coordinate(c.StreetX, c.StreetY)}." : $"You are at {name}.";
         }
         return (_screen as WalkScreen)?.WhereText() ?? "You are in Golden Springs.";
     }
@@ -2704,6 +2704,13 @@ public sealed partial class GameWindow : Form
         {
             e.Handled = e.SuppressKeyPress = true;
             _speech.Speak(WhereAmI());
+            return;
+        }
+        if (e.KeyCode == Keys.X && !e.Control && !e.Alt && !e.Shift && _inWorld && !_inOpening && _creation == null
+            && _character != null && _screen is not SleepScreen)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            _speech.Speak($"You are at {Street.Coordinate(_character.StreetX, _character.StreetY)}.");
             return;
         }
         if (e.KeyCode == Keys.A && !e.Control && !e.Alt && !e.Shift && _screen is WalkScreen && _character != null)
