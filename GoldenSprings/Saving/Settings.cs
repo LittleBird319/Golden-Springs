@@ -87,6 +87,9 @@ public sealed class Settings
     /// <summary>Read the morning report every morning. When off, the game tells you to press Shift+R to hear it. On by default.</summary>
     public bool MorningReport { get; set; } = true;
 
+    /// <summary>Says where she stands along the street as she walks, and in the map. Off unless she wants it.</summary>
+    public bool Coordinates { get; set; }
+
     /// <summary>What the T test scoop gives: a sound, speech, or both.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public ScoopFeedback ScoopFeedback { get; set; } = ScoopFeedback.SoundAndSpeech;

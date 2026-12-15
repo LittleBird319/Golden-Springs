@@ -39,6 +39,7 @@ public sealed class Announcer : ISpeech
     /// <summary>Speaks a menu item while the player moves about a list. It is not kept in the history.</summary>
     public void Browse(string text)
     {
+        if (WaitForAmbient(() => Browse(text))) return;
         if (_leadSounds != null && text.Length > 1)
         {
             var lead = _leadSounds;
@@ -59,7 +60,35 @@ public sealed class Announcer : ISpeech
     {
         if (_history.Count == 0 || _history[^1] != text) _history.Add(text);
         if (_history.Count > HistoryLimit) _history.RemoveAt(0);
+        // A guess at how long it takes to say, so a meal or a drink can wait for it instead of cutting it off.
+        var now = DateTime.UtcNow;
+        _ambientUntil = (_ambientUntil > now ? _ambientUntil : now).AddMilliseconds(500 + text.Length * 65);
         _speech.Speak(text, false);
+    }
+
+    private DateTime _ambientUntil = DateTime.MinValue;
+    private bool _letAmbientFinish;
+    private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
+
+    /// <summary>
+    /// Eating and drinking words wait for an ambient message that is still being said, so it isn't cut off. Returns true when
+    /// the speech has been put off, and it will run again once the message is done.
+    /// </summary>
+    private bool WaitForAmbient(Action again)
+    {
+        if (!_letAmbientFinish) return false;
+        _letAmbientFinish = false;
+        var wait = _ambientUntil - DateTime.UtcNow;
+        if (wait <= TimeSpan.Zero || wait > TimeSpan.FromSeconds(15)) return false;
+        var token = _pending.Token;
+        var lead = _leadSounds;
+        Task.Delay(wait, token).ContinueWith(t =>
+        {
+            if (t.IsCanceled) return;
+            void Run() { if (lead != null && _leadSounds == null) _leadSounds = lead; again(); }
+            if (_ui != null) _ui.Post(_ => Run(), null); else Run();
+        }, TaskScheduler.Default);
+        return true;
     }
 
     public Announcer(ISpeech speech, GameAudio audio, Settings settings)
@@ -72,10 +101,23 @@ public sealed class Announcer : ISpeech
     private string[]? _leadSounds;
 
     /// <summary>The next thing spoken waits for this sound to finish first. Used for the goal chime.</summary>
-    public void LeadWith(params string[] sounds) => _leadSounds = sounds;
+    public void LeadWith(params string[] sounds)
+    {
+        _leadSounds = sounds;
+        NoteFood(sounds);
+    }
+
+    private void NoteFood(string[] sounds)
+    {
+        if (sounds.Any(s => s is "eat" or "drink" or "coffee")) _letAmbientFinish = true;
+    }
 
     /// <summary>Adds sounds after any already waiting to lead the next speech.</summary>
-    public void AlsoLeadWith(params string[] sounds) => _leadSounds = (_leadSounds ?? Array.Empty<string>()).Concat(sounds).ToArray();
+    public void AlsoLeadWith(params string[] sounds)
+    {
+        _leadSounds = (_leadSounds ?? Array.Empty<string>()).Concat(sounds).ToArray();
+        NoteFood(sounds);
+    }
 
     public bool EffectsOn => _audio.EffectsOn;
 
@@ -100,6 +142,7 @@ public sealed class Announcer : ISpeech
 
     public void Speak(string text, bool interrupt = true)
     {
+        if (interrupt && WaitForAmbient(() => Speak(text, interrupt))) return;
         if (_leadSounds != null && text.Length > 1)
         {
             var lead = _leadSounds;

@@ -34,7 +34,11 @@ public sealed class MapScreen : IScreen, IReadableScreen, ILetterList
 
     private int Steps(Entry p) => Street.StepsTo(_x, _y, p.Spot);
 
-    private string Distance(Entry p) => Steps(p) == 0 ? "right here" : $"{Say.Count(Steps(p), "step")} away";
+    /// <summary>Set to show each place's position along the street.</summary>
+    public Func<bool>? Coordinates { get; init; }
+
+    private string Distance(Entry p) => (Steps(p) == 0 ? "right here" : $"{Say.Count(Steps(p), "step")} away")
+        + (Coordinates?.Invoke() == true ? $", at {Street.Coordinate(p.Spot.X, p.Spot.Y)}" : "");
 
     private static string Called(Entry p) => p.Name;
 

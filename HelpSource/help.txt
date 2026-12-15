@@ -20,8 +20,10 @@ F8: settings. F9: learn game sounds. Escape returns you to exactly where you wer
 Ctrl+R: shows what was just said in a window you can read with your screen reader's keys.
 Ctrl+H: the history, newest first, one message to a line. Enter copies the message you are on to the clipboard. Ctrl+Shift+C copies the whole history. Escape closes it.
 Ctrl+S: saves your game.
+Ctrl+Q: saves your game and quits, from anywhere.
+Question mark: where am I. In a place it names the place. On the street it gives your position, the way you are facing, and what is around you.
 Shift+R: reads your morning report again. If you turn the morning report off in settings (F8), the game tells you each morning to press Shift+R to hear it.
-T: on the creek bank, facing the water, takes a free test scoop without wading in. At the creek menu, choose the test scoop to do the same.
+T: on the creek bank, facing the water, takes a free test scoop without wading in. In the creek menu, T takes the test scoop at once, with no Enter.
 
 REVIEWING HOW YOU ARE DOING
 In town, choose "Review how you are doing." Up and Down read it one line at a time: your stats, how you feel, your money and gold, your panning level and your goal. Escape goes back to town.
@@ -81,7 +83,7 @@ THE DOCTOR AND THE PREACHER
 Doc Whitfield takes his meals at the boarding house, and sells a tonic when you are weary. Reverend Josiah Pike is often at the Golden Goose.
 
 COURTING, MARRIAGE AND FAMILY
-All of this is your choice. After the first few days, someone new may stop you by the creek, at the boarding house, the store or the Golden Goose, or on the road by your cabin. You can stop and talk, walk on, or say you are not looking for courting. If you talk, visit them at the Golden Goose, once a day. After a few visits you are friends, and then you can choose to walk out together. If you are not ready, the choice stays on the Golden Goose menu for a week. If the week passes without an answer, your friend may leave town, or the friendship may cool, and someone new may cross your path later. In time there is a proposal: a man asks, and a woman is asked and may say yes, not yet, or no. The wedding is three days later. A married woman takes her husband's last name. Your spouse brings home pay every week, and you can sit a while together at home. If you both hope for children, a baby may come in time. If you turned courting down, Reverend Pike can change that.
+All of this is your choice. After the first few days, someone new may stop you by the creek, at the boarding house, the store or the Golden Goose, or on the road by your cabin. You can stop and talk, walk on, or say you are not looking for courting. If you talk, visit them at the Golden Goose, once a day. After three visits you are friends, and then you can choose to walk out together. If you are not ready, the choice stays on the Golden Goose menu for a week. If the week passes without an answer, your friend may leave town, or the friendship may cool, and someone new may cross your path later. In time there is a proposal: a man asks, and a woman is asked and may say yes, not yet, or no. The wedding is three days later. A married woman takes her husband's last name. Your spouse brings home pay every week, and you can sit a while together at home. If you both hope for children, a baby may come in time. If you turned courting down, Reverend Pike can change that.
 
 CLAIM JUMPERS, THE STRONGBOX AND YOUR DOG
 Once you have a claim, a claim jumper may turn up now and then. In truth, claim jumping was rare in 1848, when miners mostly knew one another. The creator took creative license here. You are told in the morning. Go to your claim to stand and fight, or back away. If you win, the jumper flees and drops a little money. If you lose, they take the gold in your poke and half your money, and you wake up at home with a sore head.
@@ -114,13 +116,15 @@ Up and Down: step forward or back.
 Ctrl+Up and Ctrl+Down: start or stop auto walk. It also stops at the end of the street or at a door ahead.
 Shift+Up and Shift+Down: start or stop running, which stops at the same places. While the map is walking you somewhere, Shift+Up runs the rest of the way.
 Shift+Left and Shift+Right: side step.
+X: says your coordinates. Turn on Street coordinates in settings (off by default) and the question mark key also gives them, and the map gives each place's coordinates. Coordinates always give both numbers: steps east of the creek, then steps north or south of the middle of the street, like 38 east, 0 north. The street runs from 0 to 56 east.
 Ctrl+Left and Ctrl+Right: turn. The new direction is spoken.
 Space: what is around you.
 Enter: go in, when you are at a door and facing it.
 R: rest, when you are tired.
 K: kneel and drink, at the creek end of the street.
-M: places you know, nearest first. Press Enter on one and you walk there, with footsteps. Press Ctrl+Up to stop on the way.
+M: places you know, nearest first. If street coordinates are on in settings, each place also gives its position. Press Enter on one and you walk there, with footsteps. Press Ctrl+Up to stop on the way.
 Shift+E: choose the tool in your hands.
+A: once auto work is unlocked, takes the tool in your hands to its place and does all the work at once: pan or shovel at the creek, axe at the woodlot, pick at the rock face. If you are already there it starts at once.
 Escape: stops you if you are walking on your own. Otherwise, the game menu, with food from your pack, resting, places, tools, review, save and the main menu.
 Main Street runs from the creek at the west end to the sawmill at the east end. From west to east you pass the rock face, the boarding house, the assayer's office, the general store, the Golden Goose, your cabin site and the woodlot. Doors are on the north and south sides. As you pass one, you hear which side it is on and how many steps away. You can hear the creek when you are near the west end.
 
@@ -164,7 +168,7 @@ MINING
 At panning level 5 the rock face opens up. You need a miner's pick from Hattie Mercer for 4 dollars and Strength 8. Walk to the rock face, press Enter, and choose to work it. Each swing tires you twice as much as a pan, but a find is bigger. A swing on plain rock earns 1 point and a gold strike 2. Every 25 points is a mining level, which makes strikes likelier and bigger.
 
 PRACTICE BOOST AND AUTO WORK
-Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. In woodcutting and mining, each level after the first adds 5 percent, so level 6 gives 25 percent. At 25 percent the auto feature for that work unlocks: press A and you do all your remaining pans or swings at once.
+Every ten nuggets you find adds 5 percent to your panning, up to 25 percent. In woodcutting and mining, each level after the first adds 5 percent, so level 6 gives 25 percent. At 25 percent the auto feature for that work unlocks: press A and you do all your remaining pans or swings at once. On the street, A with the tool in your hands walks you to its place and starts the work.
 
 YOUR CABIN AND BED
 At panning level 4 you can raise a cabin. Carry logs to your cabin site and stack them there. When 40 logs are stacked and you have 3 dollars for nails, choose to raise the cabin. It takes eight hours, so start before 1 in the afternoon. With a cabin, stack 3 more logs and build a bed. Sleeping in your own bed is free, and you grow one and a quarter times as much overnight.

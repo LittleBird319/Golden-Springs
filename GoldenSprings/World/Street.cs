@@ -54,6 +54,10 @@ public static class Street
         return best.Nearness > 0 ? (best.Sound, best.Nearness, creek) : (null, 0f, creek);
     }
 
+    /// <summary>Where she stands, always both numbers: steps east of the creek, then steps north or south of the middle of the street.</summary>
+    public static string Coordinate(int x, int y) =>
+        $"{x} east, {Math.Abs(y)} {(y < 0 ? "south" : "north")}";
+
     public static Spot At(string placeId) => Spots.First(s => s.PlaceId == placeId);
 
     /// <summary>Steps from where she stands to a place: along the street, then across to the door.</summary>

@@ -1,5 +1,18 @@
 WHAT'S NEW
 
+VERSION 0.38.0
+The load menu and Continue as now tell you each character's day, money and gold.
+The Golden Goose and other places say the place and your cash once, not on every menu.
+Question mark tells you where you are.
+Ctrl+Q saves and quits from anywhere.
+Ambient town messages are no longer cut off by eating and drinking messages.
+T in the creek menu takes the free test scoop at once.
+A on the street, with auto work unlocked, walks to the place for the tool in your hands and starts the work.
+New key: X says your coordinates. New setting: Street coordinates, off by default. When on, the question mark key and the map give coordinates too. Coordinates always give both numbers, like 38 east, 0 north.
+Friends now offer to walk out together after three visits, so the visiting no longer seems to start over.
+At ten at night in your own cabin, you lie down in your own bed.
+Goals: panning level 5 and the pick, then the stable and the mule, then the chimney.
+
 VERSION 0.37.0
 Doc Whitfield now has a voice.
 The help file now tells the story and your goals.

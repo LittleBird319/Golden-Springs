@@ -25,6 +25,9 @@ public sealed class MiningScreen : IScreen, IReadableScreen
 
     public string? ReadableText => _lastText.Length > 0 ? _lastText : null;
 
+    /// <summary>Set when she pressed A on the street: she goes straight to the rock face and does all her swings.</summary>
+    public bool AutoAtStart { get; init; }
+
     public void Enter()
     {
         _swingsLeft = _character.SessionMineSwingsLeft > 0 && !Rules.Fresh(_character) ? _character.SessionMineSwingsLeft : Rules.SwingsPerSession(_character);
@@ -32,6 +35,7 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         _speech.PlayBackground("rockface");
         _lastText = $"You climb to the rock face and set your feet. You have strength for {Say.Count(_swingsLeft, "swing")}. Press Enter to swing the pick, or Escape to stop." +
                     (Rules.AutoMineUnlocked(_character) ? " Press A to do all your swings at once." : "");
+        if (AutoAtStart && Rules.AutoMineUnlocked(_character)) { AutoMine(); return; }
         _speech.Speak(_lastText);
     }
 

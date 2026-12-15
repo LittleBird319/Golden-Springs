@@ -308,7 +308,7 @@ public sealed partial class GameWindow : Form
         var items = new List<(string, Action)>();
         if (saves.Count > 0)
         {
-            items.Add(($"Continue as {saves[0].Save.Character.Name}", () => LoadGame(saves[0].Save)));
+            items.Add(($"Continue as {saves[0].Save.Character.Name}, {SaveSummary(saves[0].Save.Character)}", () => LoadGame(saves[0].Save)));
             items.Add(("Load game", () => ShowLoadMenu(saves)));
         }
         items.Add(("New game", StartNewGame));
@@ -327,7 +327,7 @@ public sealed partial class GameWindow : Form
     private void ShowDeleteMenu(List<SaveStore.Entry> saves)
     {
         var items = saves.Select(e => (
-            $"{e.Save.Character.Name}, saved {e.Save.SavedAt:MMMM d} at {e.Save.SavedAt:h:mm tt}",
+            $"{e.Save.Character.Name}, {SaveSummary(e.Save.Character)}, saved {e.Save.SavedAt:MMMM d} at {e.Save.SavedAt:h:mm tt}",
             (Action)(() => ConfirmDelete(e)))).ToList();
         Go(new MenuScreen(_speech, "Delete a character. Choose who to delete, or press Escape to go back", items, () => ShowMainMenu()));
     }
@@ -376,6 +376,10 @@ public sealed partial class GameWindow : Form
         };
         Go(new MenuScreen(_speech, $"Delete {name}? This cannot be undone", items, () => ShowMainMenu(), instantLetters: false));
     }
+
+    /// <summary>A character in the load list: the day, the cash and the gold, so she can tell them apart.</summary>
+    private static string SaveSummary(Character c) =>
+        $"day {c.Day}, {OpeningContent.SpokenMoney(c.MoneyCents)}, {(c.GoldGrains > 0 ? Rules.SpokenGold(c.GoldGrains) : "no gold")}";
 
     private void ShowLoadMenu(List<SaveStore.Entry> saves)
     {
@@ -440,6 +444,12 @@ public sealed partial class GameWindow : Form
     {
         _inWorld = true;
         var c = _character!;
+        if (c.SleepPlace == "" && _placeId == Place.Cabin && c.HasCabin && c.HasBunk)
+        {
+            // Bedtime came while she was already indoors at her own cabin: she lies down in her own bed.
+            GoToOwnBed();
+            return;
+        }
         if (c.SleepPlace == "")
         {
             // Bedtime came and she had not found a bed.
@@ -635,7 +645,7 @@ public sealed partial class GameWindow : Form
         (_screen as WalkScreen)?.Halt();
         Homestead.LearnPlaces(_character!);
         Go(new MapScreen(_speech, _character!,
-            spot => ShowStreet("You set off", spot), () => ShowGameMenu("Back on the street")));
+            spot => ShowStreet("You set off", spot), () => ShowGameMenu("Back on the street")) { Coordinates = () => _settings.Coordinates });
     }
 
     /// <summary>"Review how you are doing": one fact to a line, so Up and Down read them one at a time.</summary>
@@ -659,7 +669,7 @@ public sealed partial class GameWindow : Form
         c.StreetMoved = true;
     }
 
-    private void ShowStreet(string message, Street.Spot? goal = null)
+    private void ShowStreet(string message, Street.Spot? goal = null, bool autoOnArrival = false)
     {
         _inWorld = true;
         _scene = null;
@@ -675,13 +685,20 @@ public sealed partial class GameWindow : Form
             RestAwhile,
             DrinkFromCreek,
             () => { SaveStore.Save(c); ShowPackMenu(); },
-            goal));
+            goal)
+        {
+            Coordinates = () => _settings.Coordinates,
+            OnArrived = autoOnArrival ? (spot => { _autoNext = true; EnterSpot(spot); }) : null,
+        });
     }
 
     /// <summary>Enter at a door, the creek or the sawmill.</summary>
     private void EnterSpot(Street.Spot spot)
     {
         var c = _character!;
+        _cashSaid = false;
+        bool auto = _autoNext;
+        _autoNext = false;
         SaveStore.Save(c);
         Rules.FixEquipped(c);
         if (CrossPaths(spot)) return;
@@ -700,6 +717,7 @@ public sealed partial class GameWindow : Form
             Place.GoldenGoose => ShowGoose,
             _ => null,
         };
+        if (auto && TryAutoWork(spot)) return;
         // Her dog goes where she goes, and waits outside while she is indoors.
         var pal = Jumpers.HasDog(c) ? $". {Jumpers.DogBeside(c)}" : "";
         switch (spot.PlaceId)
@@ -746,7 +764,82 @@ public sealed partial class GameWindow : Form
         }
     }
 
+    private bool _autoNext;
+
+    /// <summary>A on the street: take the work in her hands to its place and do all of it at once, once auto is unlocked.</summary>
+    private void AutoWorkFromStreet()
+    {
+        var c = _character!;
+        Rules.FixEquipped(c);
+        string place, work;
+        bool unlocked;
+        switch (c.Equipped)
+        {
+            case "pan" or "shovel": place = Place.Creek; work = "panning"; unlocked = Rules.AutoPanUnlocked(c); break;
+            case "axe": place = Place.Woodlot; work = "chopping"; unlocked = Rules.AutoChopUnlocked(c); break;
+            case "pick": place = Place.RockFace; work = "mining"; unlocked = Rules.AutoMineUnlocked(c); break;
+            default:
+                _speech.Speak("A does all your work at once. Take up your pan, axe or pick first, with 1, 3 or 4.");
+                return;
+        }
+        if (!unlocked)
+        {
+            _speech.Speak($"Auto {work} is not unlocked yet. It opens when your {work} boost reaches 25 percent.");
+            return;
+        }
+        (_screen as WalkScreen)?.Halt();
+        var here = Street.Here(c.StreetX, c.StreetY, c.Facing, c);
+        var spot = here != null && here.PlaceId == place ? here : place == Place.Creek ? _water : Street.At(place);
+        if (here != null && here == spot) { _autoNext = true; EnterSpot(spot); }
+        else ShowStreet("You set off", spot, autoOnArrival: true);
+    }
+
+    /// <summary>At the place, with auto unlocked: straight to the work, with no menu in between.</summary>
+    private bool TryAutoWork(Street.Spot spot)
+    {
+        var c = _character!;
+        switch (spot.PlaceId)
+        {
+            case Place.Creek when c.Equipped is "pan" or "shovel" && Rules.AutoPanUnlocked(c) && !(spot.Water == "Your claim" && Jumpers.Waiting(c)):
+                StartPanning(true);
+                return true;
+            case Place.Woodlot when c.Equipped == "axe" && Rules.AutoChopUnlocked(c) && Gear.Has(c, Gear.Axe):
+                StartChopping(true);
+                return true;
+            case Place.RockFace when c.Equipped == "pick" && Rules.AutoMineUnlocked(c):
+                StartMining(true);
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>"Where am I?": the place, or the street with her position and what is around.</summary>
+    private string WhereAmI()
+    {
+        var c = _character!;
+        if (_placeId != null)
+        {
+            var name = _placeId == Place.Creek ? Street.NameFor(c, _water)
+                : _placeId == Place.Cabin && c.HasCabin ? "your cabin"
+                : Place.All.FirstOrDefault(p => p.Id == _placeId)?.Name ?? "a place in town";
+            return _settings.Coordinates ? $"You are at {name}, {Street.Coordinate(c.StreetX, c.StreetY)}." : $"You are at {name}.";
+        }
+        return (_screen as WalkScreen)?.WhereText() ?? "You are in Golden Springs.";
+    }
+
     private Action<string>? _place; // the menu of the place she is in, or null out on the street
+
+    /// <summary>Whether the cash has been said since she came in. A shop says it once, not at every menu.</summary>
+    private bool _cashSaid;
+
+    private string WithCash(string message)
+    {
+        var said = message.Trim().TrimEnd('.');
+        if (_cashSaid) return said;
+        _cashSaid = true;
+        var cash = $"You have {OpeningContent.SpokenMoney(_character!.MoneyCents)}";
+        return said.Length > 0 ? $"{said}. {cash}" : cash;
+    }
     private string? _placeId;
     private Street.Spot _water = Street.At(Place.Creek); // which part of the creek she is at
 
@@ -757,7 +850,7 @@ public sealed partial class GameWindow : Form
         else _place(message.TrimEnd('.'));
     }
 
-    private void PlaceMenu(string title, List<(string, Action)> items)
+    private void PlaceMenu(string title, List<(string, Action)> items, Dictionary<Keys, Action>? hotkeys = null)
     {
         void Back() => ShowGameMenu("Back on the street");
         var id = _placeId;
@@ -765,7 +858,7 @@ public sealed partial class GameWindow : Form
             items.Add(("Pick up things you left here", () => ShowPickUp(pile, "Things you left here")));
         items.Add(("Open the game menu", ShowPackMenu));
         items.Add(("Back to the street", Back));
-        Go(new MenuScreen(_speech, title, items, Back, instantLetters: false));
+        Go(new MenuScreen(_speech, title, items, Back, instantLetters: false) { Hotkeys = hotkeys });
     }
 
     /// <summary>Work that needs a tool: if she holds something else, choosing it takes the right one up first.</summary>
@@ -870,7 +963,7 @@ public sealed partial class GameWindow : Form
             items.Add(("Ask Dusty to show you how to swing your axe", AxeLesson));
         if (c.Fatigue >= 20) items.Add(("Sit in the shade and rest", RestAwhile));
         if (Rules.CanGoToBed(c)) items.Add(("Sleep rough here, free", () => SleepRough("")));
-        PlaceMenu(message, items);
+        PlaceMenu(message, items, new Dictionary<Keys, Action> { [Keys.T] = () => TestFromBank(_water) });
     }
 
     /// <summary>
@@ -1752,7 +1845,9 @@ public sealed partial class GameWindow : Form
         Stay(spoken);
     }
 
-    private void StartChopping()
+    private void StartChopping() => StartChopping(false);
+
+    private void StartChopping(bool auto)
     {
         var c = _character!;
         if (Rules.CarriedLb(c) + Rules.LogWeightLb > Rules.CarryLimitLb(c))
@@ -1765,7 +1860,7 @@ public sealed partial class GameWindow : Form
             SaveStore.Save(c);
             if (c.SleepPending) StartSleep(summary);
             else ShowGameMenu(summary);
-        }));
+        }) { AutoAtStart = auto });
     }
 
     private void SellLogs()
@@ -1836,7 +1931,7 @@ public sealed partial class GameWindow : Form
         if (People.Worth(c, People.HattieMercer)) items.Add(("Talk to Hattie Mercer", () => TalkTo(People.HattieMercer)));
         items.Add(("Open the game menu", ShowPackMenu));
         items.Add(("Walk out of the store", () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }));
-        _storeScreen = new MenuScreen(_speech, $"{message.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items,
+        _storeScreen = new MenuScreen(_speech, WithCash(message), items,
             () => { _speech.LeadWith("door-close"); ShowGameMenu("You step back out onto the road"); }, instantLetters: false);
         Go(_storeScreen);
     }
@@ -2028,7 +2123,9 @@ public sealed partial class GameWindow : Form
         Stay($"Ezra Penny writes your name in his book. The claim is yours. It lies north up the creek bank, past the bend. {goal}".Trim());
     }
 
-    private void StartPanning()
+    private void StartPanning() => StartPanning(false);
+
+    private void StartPanning(bool auto)
     {
         if (Rules.PokeRoom(_character!) == 0)
         {
@@ -2042,7 +2139,7 @@ public sealed partial class GameWindow : Form
                 if (_character!.SleepPending) StartSleep(summary);
                 else ShowGameMenu(summary);
             },
-            () => Stay("You decide not to pan just yet")));
+            () => Stay("You decide not to pan just yet")) { AutoAtStart = auto });
     }
 
     /// <summary>Ctrl+I: everything she carries and wears, with weights. Escape returns to where she was.</summary>
@@ -2068,7 +2165,9 @@ public sealed partial class GameWindow : Form
             items, () => { _screen = back; _speech.Speak("Back to the game."); }, instantLetters: false));
     }
 
-    private void StartMining()
+    private void StartMining() => StartMining(false);
+
+    private void StartMining(bool auto)
     {
         var c = _character!;
         var blocker = Rules.MiningBlocker(c);
@@ -2079,7 +2178,7 @@ public sealed partial class GameWindow : Form
             SaveStore.Save(c);
             if (c.SleepPending) StartSleep(summary);
             else ShowGameMenu(summary);
-        }));
+        }) { AutoAtStart = auto });
     }
 
     private void EatMeal()
@@ -2171,8 +2270,9 @@ public sealed partial class GameWindow : Form
         if (Workers.CanFeed(c)) items.Insert(items.Count - 1, PartnerMeal(true, ShowGoose));
         if (!henTalks) items.RemoveAll(i => i.Item1 == "Talk to Hen");
         items.Insert(items.Count - 1, ("Open the game menu", ShowPackMenu));
-        var prompt = message.Length > 0 ? message : "At the Golden Goose";
-        Go(new MenuScreen(_speech, $"{prompt.TrimEnd('.')}. You have {OpeningContent.SpokenMoney(c.MoneyCents)}", items, Leave, instantLetters: false));
+        // The place is said once, on the way in; later menus only say what just happened.
+        var prompt = message.TrimEnd('.') == "At the Golden Goose" ? "" : message;
+        Go(new MenuScreen(_speech, WithCash(prompt), items, Leave, instantLetters: false));
     }
 
     private void EatAtGoose()
@@ -2392,6 +2492,22 @@ public sealed partial class GameWindow : Form
         _speech.Speak("Back to the game.");
     }
 
+    /// <summary>Ctrl+Q: saves and closes the game from anywhere, saying goodbye first.</summary>
+    private async void QuitGame()
+    {
+        try
+        {
+            (_screen as WalkScreen)?.Halt();
+            if (_character is { OpeningDone: true } playing) SaveStore.Save(playing);
+            await _speech.SpeakAndWaitAsync(_character is { OpeningDone: true } ? "Your game is saved. Goodbye." : "Goodbye.");
+        }
+        catch (Exception)
+        {
+            // Quit anyway.
+        }
+        Close();
+    }
+
     /// <summary>Closing the window (Alt+F4, or Quit) saves where she is.</summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
@@ -2581,6 +2697,32 @@ public sealed partial class GameWindow : Form
             _speech.Speak(_character.MorningReportText.Length > 0
                 ? _character.MorningReportText
                 : "There is no morning report yet. You get one each morning after you sleep.");
+            return;
+        }
+        if (e.KeyCode == Keys.OemQuestion && !e.Control && !e.Alt && _inWorld && !_inOpening && _creation == null
+            && _character != null && _screen is not SleepScreen)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            _speech.Speak(WhereAmI());
+            return;
+        }
+        if (e.KeyCode == Keys.X && !e.Control && !e.Alt && !e.Shift && _inWorld && !_inOpening && _creation == null
+            && _character != null && _screen is not SleepScreen)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            _speech.Speak($"You are at {Street.Coordinate(_character.StreetX, _character.StreetY)}.");
+            return;
+        }
+        if (e.KeyCode == Keys.A && !e.Control && !e.Alt && !e.Shift && _screen is WalkScreen && _character != null)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            AutoWorkFromStreet();
+            return;
+        }
+        if (e.KeyCode == Keys.Q && e.Control && !e.Alt && !e.Shift && _creation == null)
+        {
+            e.Handled = e.SuppressKeyPress = true;
+            QuitGame();
             return;
         }
         if (e.KeyCode == Keys.T && !e.Control && !e.Alt && !e.Shift && _screen is WalkScreen && _character != null)
