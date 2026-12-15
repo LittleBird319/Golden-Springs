@@ -148,28 +148,34 @@ public static class Jumpers
         return $"You take {Chores.Money(cents)} from your strongbox. {Holds(c)}.";
     }
 
-    /// <summary>All the gold in her poke goes in; the poke is emptied.</summary>
-    public static string PutGold(Character c)
+    /// <summary>What it could still take, said each time she is at the box.</summary>
+    public static string RoomLeft(Character c) =>
+        $"There is room for {Chores.Money(MoneyRoom(c))} more in coin, and {Say.Count(GoldRoom(c), "more grain")} of gold";
+
+    /// <summary>Gold from her poke goes in: all of it, or as many grains as she chooses.</summary>
+    public static string PutGold(Character c, int most = int.MaxValue)
     {
         if (c.GoldGrains <= 0) return "Your poke is empty.";
         if (GoldRoom(c) <= 0) return $"Your strongbox holds all the gold it can, {Rules.SpokenGold(BoxGoldMax)}.";
-        int grains = Math.Min(c.GoldGrains, GoldRoom(c)), left = c.GoldGrains - grains;
+        int grains = Math.Min(Math.Min(most, c.GoldGrains), GoldRoom(c)), left = c.GoldGrains - grains;
+        if (grains <= 0) return "You keep your gold.";
         Rules.EmptyPoke(c);
         if (left > 0) Rules.AddGreedy(c, left);
         c.BoxGold += grains;
-        var full = left > 0 ? $" The box is full, so {Rules.SpokenGold(left)} {(left == 1 ? "stays" : "stay")} in your poke." : "";
+        var full = GoldRoom(c) - grains <= 0 && left > 0 ? $" The box is full, so {Rules.SpokenGold(left)} {(left == 1 ? "stays" : "stay")} in your poke." : "";
         return $"You pour {Rules.SpokenGold(grains)} into your strongbox.{full} {Holds(c)}.";
     }
 
     /// <summary>Gold comes out as far as her poke has room.</summary>
-    public static string TakeGold(Character c)
+    public static string TakeGold(Character c, int most = int.MaxValue)
     {
         if (c.BoxGold <= 0) return "There is no gold in your strongbox.";
-        int take = Math.Min(c.BoxGold, Rules.PokeRoom(c));
+        int take = Math.Min(Math.Min(most, c.BoxGold), Rules.PokeRoom(c));
         if (take <= 0) return "Your poke is full.";
         c.BoxGold -= take;
+        int before = c.GoldGrains;
         Rules.AddGreedy(c, take);
-        return $"You fill your poke with {Rules.SpokenGold(take)}. {Holds(c)}.";
+        return $"You put {Rules.SpokenGold(take)} in your poke.{Rules.BagNews(c, before)} {Holds(c)}.";
     }
 
     public static string BuildPen(Character c)

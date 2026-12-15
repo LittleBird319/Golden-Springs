@@ -75,7 +75,9 @@ public static class SoundCatalog
         new("satchel", "Satchel", "Soft leather being handled. You hear this when you buy the buckskin satchel or saddlebags."),
         new("dog-eat", "Dog at the dish", "Your dog lapping up every scrap. You hear this when you feed your dog."),
         new("wedding-bells", "Wedding bells", "Three strokes of a bell. You hear this on your wedding morning."),
-        new("mule", "Mule", "A mule braying. You hear this when you feed or pet your mule."),
+        new("mule", "Mule", "A mule braying. You hear this when you pet your mule."),
+        new("mule-eat", "Mule eating", "Your mule munching. You hear this when you feed her."),
+        new("stable-door", "Stable door", "The half door shutting and its latch dropping. You hear this when you leave the stable."),
         new("coins", "Coins paid", "A few coins changing hands. You hear this when you buy something, sell something or pay a worker."),
         new("footsteps", "Footsteps", "Boots walking on dirt and gravel. You hear this when you travel."),
     };

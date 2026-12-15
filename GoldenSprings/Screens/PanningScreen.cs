@@ -49,6 +49,8 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         _phase = Phase.ChooseSpot;
         _speech.SetScenePan(0f);
         _spotIndex = 0;
+        // She has already chosen where to pan, so with one spot she wades straight in.
+        if (_spots.Length == 1 && !Rules.SpotClosed(_character, _spots[0])) { StartPanning(); return; }
         _lastText = (ShowHints
             ? "Press Enter to wade in and pan here. T tests the gravel for free. Escape goes back. "
             : "") + DescribeSpot();
@@ -116,7 +118,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         _levelAtStart = Rules.PanningLevel(_character);
         _phase = Phase.Panning;
         _lastText = ShowHints
-            ? $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {Say.Count(_pansLeft, "pan")}. Press Enter to pan, or Escape to stop early."
+            ? $"You wade into the creek at the {_spot.Name.ToLowerInvariant()}. You have strength for {Say.Count(_pansLeft, "pan")}. Press Enter to pan, T to test the gravel, or Escape to stop early."
             : $"{_spot.Name}. {Say.Count(_pansLeft, "pan")}.";
         _speech.LeadWith("wade-in");
         _speech.PlayBackground("creek");
@@ -148,6 +150,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         int nuggets = 0, flakes = 0, sand = 0;
         var extras = new List<string>();
         string voice = _character.Gender == Gender.Female ? "female" : "male";
+        int had = _character.GoldGrains;
         while (_pansLeft > 0)
         {
             var (result, _, kind) = DoPan();
@@ -156,6 +159,7 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         }
         var summary = $"Your practiced hands work the pans on their own: {Say.Count(nuggets, "nugget")}, " +
                       $"{Say.Count(flakes, "flake")}, and {Say.Count(sand, "sandy pan")}.";
+        summary += Rules.BagNews(_character, had);
         if (extras.Count > 0) summary += " " + extras[0];
         _lastText = summary;
         _speech.LeadWith("pan-swirl", nuggets > 0 ? "find-nugget" : flakes > 0 ? "find-flake" : "find-sand", $"{(_total > 0 ? "cheer" : "sigh")}-{voice}");
@@ -241,9 +245,10 @@ public sealed class PanningScreen : IScreen, IReadableScreen, ILetterList
         // Into the poke at once, so closing the game in the middle of a session never loses it.
         var find = new Rules.Haul();
         find.Add(kept);
+        int before = _character.GoldGrains;
         find.ApplyTo(_character);
         if (kept > 0) _finds++;
-        var text = Rules.FindText(grains);
+        var text = Rules.FindText(grains) + Rules.BagNews(_character, before);
         if (kept < grains)
         {
             // What does not fit stays where she found it. She can gather it once there is room, without panning again.

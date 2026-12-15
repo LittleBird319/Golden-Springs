@@ -602,8 +602,8 @@ public sealed partial class GameWindow : Form
         if (c.Provisions > 0)
             items.Add(($"Eat bread and bacon from your pack, {c.Provisions} left", EatProvisions));
         if (Mule.Hungry(c) && c.MuleOats > 0)
-            items.Add(($"Feed {Mule.Name(c)} from your oats", () => { var said = Mule.Feed(c); _speech.LeadWith("mule"); SaveStore.Save(c); ShowGameMenu(said); }));
-        if (Jumpers.DogHungry(c) && c.HasScraps) items.Add(FeedDogItem(ShowGameMenu));
+            items.Add(($"Feed {Mule.Name(c)} from your oats", () => { var said = FeedMule(c); _speech.LeadWith(MuleEating); SaveStore.Save(c); ShowGameMenu(said.Length > 0 ? said : "Back on the street"); }));
+        if (Jumpers.DogHungry(c) && c.HasScraps) items.Add(FeedDogItem(ShowGameMenu, "Back on the street"));
         items.Add(("Sit in the shade and rest", RestAwhile));
         items.Add(("Places you know", ShowMap));
         items.Add(($"Change the tool in your hands. You are holding {Rules.EquippedName(c)}", ShowEquipMenu));
@@ -989,7 +989,7 @@ public sealed partial class GameWindow : Form
             if (Garden.Ripe(c) || Garden.BerriesRipe(c)) items.Add(("Pick what is ripe", () => Act(Garden.Harvest, ShowGarden, "pick-crop")));
         }
         if (Garden.AutoUnlocked(c) && c.GardenDug) items.Add(("Auto tend, everything the garden needs today", () => Act(Garden.Auto, ShowGarden, "dig", "wash")));
-        if (c.Produce > 0) items.Add(($"Eat from your baskets, {c.Produce} put by", () => Act(x => { var had = x.Produce; var said = Garden.Eat(x); return x.Produce < had ? AfterFood(said) : said; }, ShowGarden, "eat")));
+        if (c.Produce > 0 && Rules.WantsFood(c)) items.Add(($"Eat from your baskets, {c.Produce} put by", () => Act(x => { var had = x.Produce; var said = Garden.Eat(x); return x.Produce < had ? Food(AfterFood(said), "Your garden") : said; }, ShowGarden, "eat")));
         items.Add(("Leave the garden", Back));
         Menu(message, items, Back);
     }
@@ -1001,14 +1001,15 @@ public sealed partial class GameWindow : Form
         void Back() { _scene = null; ShowCabin("You lock the strongbox"); }
         var items = new List<(string, Action)>();
         if (c.MoneyCents > 0) items.Add(($"Put money in, you have {Chores.Money(c.MoneyCents)}", () => ShowBoxMoney(true)));
-        if (c.GoldGrains > 0) items.Add(($"Put in the gold from your poke, {Rules.SpokenGold(c.GoldGrains)}", () => Act(Jumpers.PutGold, ShowStrongbox, "strongbox")));
+        if (c.GoldGrains > 0) items.Add(($"Put gold in, your poke has {Rules.SpokenGold(c.GoldGrains)}", () => ShowBoxGold(true)));
         if (c.BoxCents > 0) items.Add(($"Take money out, {Chores.Money(c.BoxCents)} inside", () => ShowBoxMoney(false)));
-        if (c.BoxGold > 0) items.Add(($"Take gold out, {Rules.SpokenGold(c.BoxGold)} inside", () => Act(Jumpers.TakeGold, ShowStrongbox, "strongbox")));
+        if (c.BoxGold > 0) items.Add(($"Take gold out, {Rules.SpokenGold(c.BoxGold)} inside", () => ShowBoxGold(false)));
         items.Add(("Close the strongbox", Back));
         var said = message.TrimEnd('.');
         // After putting in or taking out, the news already says what is inside.
         if (!said.Contains(Jumpers.Holds(c))) said = $"{said}. {Jumpers.Holds(c)}";
         if (message == "Your strongbox") said = $"{said}. {Jumpers.Capacity}";
+        said = $"{said.TrimEnd('.')}. {Jumpers.RoomLeft(c)}";
         Menu(said, items, Back);
     }
 
@@ -1021,12 +1022,29 @@ public sealed partial class GameWindow : Form
         if (have <= 0) { ShowStrongbox(Jumpers.PutMoney(c, 1)); return; }
         var sums = new List<int> { have };
         if (have / 2 > 0) sums.Add(have / 2);
-        foreach (var s in new[] { 500, 100, 25 }) if (s < have && !sums.Contains(s)) sums.Add(s);
+        foreach (var s in new[] { 2000, 1000, 500, 100, 25, 5 }) if (s < have && !sums.Contains(s)) sums.Add(s);
         var items = sums.Select(s => (s == have ? (putting && have < c.MoneyCents ? $"As much as fits, {Chores.Money(s)}" : $"All of it, {Chores.Money(s)}") : Chores.Money(s), (Action)(() =>
             Act(x => putting ? Jumpers.PutMoney(x, s) : Jumpers.TakeMoney(x, s), ShowStrongbox, "strongbox")))).ToList();
         void Back() => ShowStrongbox(putting ? "You keep your money" : "You leave it locked away");
         items.Add(("Never mind", Back));
         Menu(putting ? "How much will you lock away?" : "How much will you take out?", items, Back);
+    }
+
+    /// <summary>How much gold to put in or take out: all of it, half, or a round number of grains.</summary>
+    private void ShowBoxGold(bool putting)
+    {
+        var c = _character!;
+        int owned = putting ? c.GoldGrains : c.BoxGold;
+        int have = Math.Min(owned, putting ? Jumpers.GoldRoom(c) : Rules.PokeRoom(c));
+        if (have <= 0) { ShowStrongbox(putting ? Jumpers.PutGold(c) : Jumpers.TakeGold(c)); return; }
+        var sums = new List<int> { have };
+        if (have / 2 > 0) sums.Add(have / 2);
+        foreach (var s in new[] { 500, 100, 50, 10, 1 }) if (s < have && !sums.Contains(s)) sums.Add(s);
+        var items = sums.Select(s => (s == have ? $"{(have < owned ? "As much as fits" : "All of it")}, {Rules.SpokenGold(s)}" : Rules.SpokenGold(s), (Action)(() =>
+            Act(x => putting ? Jumpers.PutGold(x, s) : Jumpers.TakeGold(x, s), ShowStrongbox, "strongbox")))).ToList();
+        void Back() => ShowStrongbox(putting ? "You keep your gold" : "You leave it locked away");
+        items.Add(("Never mind", Back));
+        Menu(putting ? "How much gold will you lock away?" : "How much gold will you take out?", items, Back);
     }
 
     private void PetDog(Action<string> back)
@@ -1053,7 +1071,7 @@ public sealed partial class GameWindow : Form
         if (Jumpers.HasDog(c))
         {
             items.Add(("Pet your dog", () => { _speech.LeadWith(Jumpers.DogGrown(c) ? "guard-dog" : "puppy"); ShowPen($"{Jumpers.DogName(c)} leans into your hand, tail thumping"); }));
-            if (Jumpers.DogHungry(c) && c.HasScraps) items.Add(FeedDogItem(ShowPen));
+            if (Jumpers.DogHungry(c) && c.HasScraps) items.Add(FeedDogItem(ShowPen, "Your dog pen"));
             items.Add(("Name your dog", () => Go(new NameScreen(_speech, "Type a name for your dog, then press Enter. Escape leaves it as it was.", _settings.KeyboardEcho,
                 name => { if (name.Length > 0) c.DogName = name; SaveStore.Save(c); ShowPen($"Your dog is {Jumpers.DogName(c)}"); },
                 () => ShowPen("The name stays")))));
@@ -1195,9 +1213,11 @@ public sealed partial class GameWindow : Form
                 var said = Homestead.Coffee(c, goose: false);
                 if (said != null) _speech.LeadWith("coins", "coffee");
                 SaveStore.Save(c);
-                ShowBoardingHouse(said == null ? "You can't afford coffee" : AfterFood(said));
+                ShowBoardingHouse(said == null ? "You can't afford coffee" : Food(AfterFood(said), "Widow Bell's boarding house"));
             }),
         };
+        if (!Rules.WantsCoffee(c)) items.RemoveAt(1);
+        if (!Rules.WantsFood(c)) items.RemoveAt(0);
         if (Workers.CanFeed(c)) items.Add(PartnerMeal(false, ShowBoardingHouse));
         if (Rules.CanGoToBed(c)) items.Add(BedItem());
         if (c.BabyBorn && !c.HasCabin) items.Add(TendItem(ShowBoardingHouse));
@@ -1300,7 +1320,7 @@ public sealed partial class GameWindow : Form
         {
             if (Sewing.HasKit(c)) items.Add(Work("Sit down and sew", "sewing", () => ShowSewing("Your sewing", ShowCabin)));
             if (Jumpers.HasDog(c)) items.Add(($"Pet {Jumpers.DogName(c)}", () => PetDog(ShowCabin)));
-            if (Jumpers.DogHungry(c) && c.HasScraps) items.Add(FeedDogItem(ShowCabin));
+            if (Jumpers.DogHungry(c) && c.HasScraps) items.Add(FeedDogItem(ShowCabin, "Your own ground"));
             AddHomeItems(items, ShowCabin);
             items.Add((c.HasStable ? "Visit the stable" : $"Build a stable, {Say.Count(Mule.StableLogs, "log")}", () => ShowStable(c.HasStable ? StableText() : "")));
             items.Add(("Tend your garden", () => ShowGarden(Garden.Check(c))));
@@ -1382,6 +1402,21 @@ public sealed partial class GameWindow : Form
                 if (Hearth.Burning(c)) items.Add(("Put out the fire", () => Do(Hearth.PutOut(c))));
                 else items.Add(("Light a fire, 1 log", () => Do(Hearth.Light(c))));
             }
+            if (Homestead.PotAtHome(c) && c.CoffeeCups > 0 && Rules.WantsCoffee(c))
+                items.Add(($"Make a cup of coffee, beans for {Say.Count(c.CoffeeCups, "cup")}", () =>
+                {
+                    int had = c.CoffeeCups;
+                    var said = Homestead.HomeCoffee(c);
+                    if (c.CoffeeCups == had) { ShowCabin(said); return; }
+                    _speech.LeadWith("coffee");
+                    var goal = Goals.Advance(c);
+                    var words = Food(AfterFood(said), c.CoffeeCups == 0 ? "That was the last of your beans" : "Your cabin");
+                    if (goal.Length > 0) { _speech.AlsoLeadWith("goal-chime"); words = $"{words.TrimEnd('.')}. {goal}"; }
+                    SaveStore.Save(c);
+                    _scene = "coffee"; // the picture of the pot on the fire, until she does something else
+                    ShowCabin(words);
+                    _scene = null;
+                }));
             if (c.Fatigue >= 20) items.Add(("Sit on your step and rest", RestAwhile));
         }
         PlaceMenu(c.HasCabin && message == "Your own ground" ? "Your cabin" : message, items);
@@ -1733,6 +1768,8 @@ public sealed partial class GameWindow : Form
             if (item.Id == Gear.Seeds && c.SeedPapers > 0) continue;
             if (item.Id == Gear.StableNails && (!c.HasCabin || c.HasStable)) continue;
             if (item.Id == Gear.Saddlebags && !c.HasMule) continue;
+            if (item.Id == Gear.CoffeePot && !c.HasCabin) continue;
+            if (item.Id == Gear.CoffeeBeans && (!c.HasCabin || c.CoffeeCups > 2)) continue;
             if (item.Id == Gear.Oats && (!c.HasStable || c.MuleOats > 2)) continue;
             // Thread and needles only matter once she sews, and only when she is running short.
             if (item.Id == Gear.Thread && (!Sewing.HasKit(c) || c.ThreadYards >= Sewing.SpoolYards)) continue;
@@ -1838,6 +1875,7 @@ public sealed partial class GameWindow : Form
         else if (item.Id == Gear.Thread) c.ThreadYards += Sewing.SpoolYards;
         else if (item.Id == Gear.Needles) c.Needles += Sewing.PaperNeedles;
         else if (item.Id == Gear.Oats) c.MuleOats += Mule.OatsFeeds;
+        else if (item.Id == Gear.CoffeeBeans) c.CoffeeCups += Homestead.BeanCups;
         else c.Items.Add(item.Id);
         if (item.Id == Gear.Saddlebags) c.PokeCapacityGrains += Mule.SaddlebagGrains;
         if (Baby.HasSupplies(c)) c.HadBabySupplies = true;
@@ -1891,7 +1929,18 @@ public sealed partial class GameWindow : Form
     /// <summary>After food or drink she hears how she is. The setting chooses the full H key report or just one line.</summary>
     private string AfterFood(string said) => $"{said} {(_settings.ConditionAfterFood ? Rules.Condition(_character!) : Rules.ShortCondition(_character!))}";
 
-    private void EatProvisions() => ShowGameMenu(EatOne().TrimEnd('.'));
+    /// <summary>Words about a meal or a drink, or only where she is when she would rather just hear it.
+    /// With sound effects off the words are always said, so something tells her it happened.</summary>
+    private string Food(string said, string quiet) => QuietFood ? quiet : said;
+
+    private bool QuietFood => !_settings.FoodWords && _speech.EffectsOn;
+
+    private void EatProvisions()
+    {
+        var said = EatOne();
+        _speech.LeadWith("eat");
+        ShowGameMenu(Food(said, "Back on the street").TrimEnd('.'));
+    }
 
     /// <summary>E: eat without leaving the menu or the spot she is in.</summary>
     private void EatFromPack()
@@ -1900,7 +1949,8 @@ public sealed partial class GameWindow : Form
         else
         {
             var said = EatOne();
-            _speech.Speak(said);
+            if (QuietFood) _speech.SoundOnly("eat", said);
+            else { _speech.LeadWith("eat"); _speech.Speak(said); }
         }
     }
 
@@ -1909,7 +1959,6 @@ public sealed partial class GameWindow : Form
         var c = _character!;
         c.Provisions--;
         c.HasScraps = true;
-        _speech.LeadWith("eat");
         c.Hunger = Math.Max(0, c.Hunger - Gear.ProvisionRelief);
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.ProvisionFatigueRelief);
         SaveStore.Save(c);
@@ -2001,7 +2050,7 @@ public sealed partial class GameWindow : Form
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("coins", "eat");
         SaveStore.Save(c);
-        Stay(AfterFood($"You eat a plain, hot meal at the boarding house and feel better. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left."));
+        Stay(Food(AfterFood($"You eat a plain, hot meal at the boarding house and feel better. You have {OpeningContent.SpokenMoney(c.MoneyCents)} left."), "Widow Bell's boarding house"));
     }
 
     private void DrinkFromCreek()
@@ -2011,7 +2060,7 @@ public sealed partial class GameWindow : Form
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.DrinkFatigueRelief);
         _speech.LeadWith("drink");
         SaveStore.Save(c);
-        Stay(AfterFood("You kneel at the creek and drink the cold water."));
+        Stay(Food(AfterFood("You kneel at the creek and drink the cold water."), "At the creek"));
     }
 
     // ---- The Golden Goose
@@ -2052,7 +2101,7 @@ public sealed partial class GameWindow : Form
                 var said = Homestead.Coffee(c, goose: true);
                 if (said != null) _speech.LeadWith("coins", "coffee");
                 SaveStore.Save(c);
-                ShowGoose(said == null ? "You can't afford coffee." : AfterFood(said));
+                ShowGoose(said == null ? "You can't afford coffee." : Food(AfterFood(said), "At the Golden Goose"));
             }),
             ("Talk to Hen", () =>
             {
@@ -2066,6 +2115,8 @@ public sealed partial class GameWindow : Form
             ("Back to the street", Leave),
         };
         bool henTalks = People.Worth(c, People.Hen);
+        if (!Rules.WantsCoffee(c)) items.RemoveAt(1);
+        if (!Rules.WantsFood(c)) items.RemoveAt(0);
         AddGooseItems(items);
         if (c.HasPen && !Jumpers.HasDog(c))
             items.Insert(items.Count - 1, ($"Buy Hen's pup, {Chores.Money(News.Cost(c, Jumpers.PuppyCents))}", () => Act(Jumpers.BuyPuppy, ShowGoose, "puppy")));
@@ -2089,7 +2140,7 @@ public sealed partial class GameWindow : Form
         c.Fatigue = Math.Max(0, c.Fatigue - Rules.MealFatigueRelief);
         _speech.LeadWith("coins", "eat");
         SaveStore.Save(c);
-        ShowGoose(PlayVoice(AfterFood($"{VoiceLines.HenMeal} You eat a hearty hot meal and feel much better.")));
+        ShowGoose(QuietFood ? "At the Golden Goose" : PlayVoice(AfterFood($"{VoiceLines.HenMeal} You eat a hearty hot meal and feel much better.")));
     }
 
     private void SellGold()

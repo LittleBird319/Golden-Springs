@@ -34,6 +34,7 @@ public static class Goals
         new($"Build a stable beside your cabin. It takes {Say.Count(Mule.StableLogs, "log")} and a sack of stable nails from the general store.", c => c.HasStable, "Built a stable."),
         new($"Save {OpeningContent.SpokenMoney(Mule.PriceCents)} and buy Tom Ashby's mule at the sawmill. Buy her a sack of oats at the general store.", c => c.HasMule, "Bought a mule."),
         new("Buy leather saddlebags for your mule at the general store.", c => Storage.Owns(c, Gear.Saddlebags), "Bought saddlebags."),
+        new("Buy a tin coffee pot and green coffee beans at the general store, and boil coffee over your own fire.", c => c.CoffeeMade, "Made your own coffee."),
         new("Work your claim until you have earned fifty dollars from gold.", c => c.EarnedCents >= 5000, "Earned fifty dollars from gold."),
         new("Visit your sweetheart at the Golden Goose until the time is right to marry.", c => c.WeddingDay > 0, "Got engaged.", c => Sweetheart.Courting(c) || c.WeddingDay > 0),
     };

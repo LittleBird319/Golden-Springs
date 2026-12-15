@@ -435,7 +435,19 @@ def wedding(x):
     for _ in range(90): oval(x, r.uniform(120, 840), r.uniform(60, 590), 5, 4, r.choice((0xffffff, 0xd96a8a, 0xf2c23e)))
     dog(x, 120, 560, .9); mule_beast(x, 790, 555, .8, bags=False)
 
-for name, draw in (('stable', lambda x: stable_scene(x, False)), ('mule', lambda x: stable_scene(x, True)), ('wedding', wedding),
+def coffee(x):
+    indoors(x, 0x9a6a42, 0x74502f); window(x, 90, 100, 130, 110, lit=True)
+    rect(x, 520, 190, 320, 340, 0x777068); rect(x, 570, 270, 220, 250, 0x2a1d16)
+    for c, w, h in ((0xd9531e, 90, 110), (0xf2a11e, 60, 80), (0xf8dc6a, 30, 45)):
+        poly(x, c, [(680-w, 500), (680, 500-h*2), (680+w, 500)])
+    line(x, 0x333333, 8, (590, 300), (770, 300)); line(x, 0x333333, 4, (680, 300), (680, 330))
+    poly(x, 0xb9bec4, [(632, 420), (648, 330), (712, 330), (728, 420)]); line(x, 0xb9bec4, 12, (640, 370), (600, 335))
+    rect(x, 650, 318, 60, 14, 0x8f959c); oval(x, 680, 312, 10, 10, 0x6e4326)
+    person(x, 340, 540, 0x6f7f4f, None, 1.6, skirt=True)
+    rect(x, 384, 420, 40, 46, 0xb9bec4); oval(x, 404, 420, 20, 6, 0x4a2c18)
+    for cx in (392, 410): line(x, 0xffffff, 3, (cx, 402), (cx-8, 385), (cx, 368))
+
+for name, draw in (('coffee', coffee), ('stable', lambda x: stable_scene(x, False)), ('mule', lambda x: stable_scene(x, True)), ('wedding', wedding),
                    ('sweetheart-man', lambda x: meeting(x, True)), ('sweetheart-woman', lambda x: meeting(x, False)), ('thief', lambda x: thief(x, False)), ('thief-chased', lambda x: thief(x, True)), ('creek-bend', bend), ('gravel-bar', gravel_bar), ('claim-ground', claim_ground), ('sewing', sewing),
                    ('garden-dug', lambda x: garden(x, 'dug')), ('garden-growing', lambda x: garden(x, 'growing')), ('garden-ripe', lambda x: garden(x, 'ripe')),
                    ('garden-winter', lambda x: garden(x, 'winter')), ('strongbox', strongbox), ('dog-pen', dog_pen),

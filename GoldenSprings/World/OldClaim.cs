@@ -80,8 +80,9 @@ public static class OldClaim
     {
         int take = Math.Min(c.ShareGold, Rules.PokeRoom(c));
         if (take <= 0) return "Your share is waiting, but your poke is full.";
+        int before = c.GoldGrains;
         Rules.AddGreedy(c, take);
         c.ShareGold -= take;
-        return $"Your half is {Rules.SpokenGold(take)}.";
+        return $"Your half is {Rules.SpokenGold(take)}.{Rules.BagNews(c, before)}";
     }
 }

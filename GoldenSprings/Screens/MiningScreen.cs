@@ -71,9 +71,11 @@ public sealed class MiningScreen : IScreen, IReadableScreen
     private void AutoMine()
     {
         int strikes = _character.GoldStrikes, total = _total, points = _points, level = Rules.MiningSkillLevel(_character), waiting = _character.LeftInRock;
+        int had = _character.GoldGrains;
         while (!Done) Strike();
         _lastText = $"Your practiced arms work on their own. You strike gold {Say.Count(_character.GoldStrikes - strikes, "time")}, " +
                     $"take {Rules.SpokenGold(_total - total)}, and earn {Say.Count(_points - points, "point")}.";
+        _lastText += Rules.BagNews(_character, had);
         if (_character.LeftInRock > waiting) _lastText += " Your poke is full, so some gold waits at the rock face for you to gather later.";
         if (Rules.MiningSkillLevel(_character) > level) _lastText += $" You reach mining level {Rules.MiningSkillLevel(_character)}." + Rules.SkillBoostNews(Rules.MiningSkillLevel(_character), "auto mine");
         _speech.LeadWith(_total > total ? new[] { "pick-hit", "find-nugget" } : new[] { "pick-hit" });
@@ -96,11 +98,13 @@ public sealed class MiningScreen : IScreen, IReadableScreen
         _character.LeftInRock = Math.Min(Rules.MaxLeftInCreek, _character.LeftInRock + (grains - kept));
         var find = new Rules.Haul();
         find.Add(kept);
+        int before = _character.GoldGrains;
         find.ApplyTo(_character);
         Rules.AddEffort(_character, 2, 2);
         Gain(2);
         _character.GoldStrikes++;
         var text = $"The rock splits and gold shows in the seam. You pry loose {(Rules.KindOfFind(grains) == "nugget" ? $"a nugget of {Say.Count(grains, "grain")}" : Rules.SpokenGold(grains))}.";
+        text += Rules.BagNews(_character, before);
         if (kept < grains) text += kept == 0 ? " Your poke is full, so the rest stays in the rock." : $" Your poke is nearly full, so you keep {Rules.SpokenGold(kept)}.";
         return ("find-nugget", text);
     }

@@ -181,9 +181,11 @@ public static class Workers
         bool corbin = skimming && Hired(c)?.Id == Skimming.Corbin;
         if (corbin) grains = Skimming.Take(c, grains, rng ?? Random.Shared);
         int kept = Math.Min(grains, Math.Max(0, Rules.PokeRoom(c)));
+        int before = c.GoldGrains;
         Rules.AddGreedy(c, kept);
+        var bags = Rules.BagNews(c, before);
         c.LeftInCreek = Math.Min(Rules.MaxLeftInCreek, c.LeftInCreek + grains - kept);
-        var text = $"At cleanup you find {Rules.SpokenGold(grains)} behind the riffles.";
+        var text = $"At cleanup you find {Rules.SpokenGold(grains)} behind the riffles.{bags}";
         if (kept < grains) text += " Your poke can't hold it all, so some stays at the creek for you to gather later.";
         if (corbin && c.Skimmed > 0 && Rules.PanningLevel(c) >= Skimming.SharpEyeLevel)
             text += $" That's light, {c.Name.Split(' ')[0]}.";

@@ -63,6 +63,7 @@ many dollars out west).
 - Garrett Collection, History of United States Coinage, chapter 11 (gold dust at $16 in San Francisco, $18 or more in the East, September 1848): pcgs.com/books/garret/chapter11
 - University of Missouri library guide, Prices and Wages 1840-1849: libraryguides.missouri.edu/pricesandwages/1840-1849
 - Old Stone Fort wage data, 18th and 19th century wages: theoldstonefort.org
+- Home coffee: tin pot 75 cents and ten cups of green beans 40 cents are game prices, within a wide range of real ones. Beans were usually sold green, roasted in a skillet, crushed in cloth or leather with a stone, and boiled in a pot.
 - Mule, $12; saddlebags, $1.50; stable nails, 40 cents; a week of oats, 10 cents; the doctor's tonic, 50 cents: game prices, not researched. Real mules cost far more.
 - NBER, Wage Trends 1800-1900: nber.org/system/files/chapters/c2486/c2486.pdf
 - National Park Service, Fort Scott sutler prices, 1845: nps.gov/fosc/learn/education/sutler9.htm

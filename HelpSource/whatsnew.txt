@@ -1,5 +1,18 @@
 WHAT'S NEW
 
+VERSION 0.36.0
+Escape stops you when you are walking on your own. Press it again for the game menu.
+Choosing to pan now takes you straight into the water, with one Enter less.
+Meals and coffee leave the menu once you have had your fill.
+A new setting turns off the spoken words for eating and drinking, for people and animals, and leaves the sounds.
+The dog at the dish no longer has a voice talking over the start.
+Gold fills your saddlebags first, then your satchel, and your pokes last, and you are told when each of the first two fills.
+The strongbox says how much room it has, and you can put in or take out part of your gold or money.
+Coffee at home: Hattie sells a tin coffee pot and green coffee beans. Light a fire and boil your own, and there is a goal for it.
+The stable door shuts with a sound.
+Reverend Pike has a voice.
+When you feed your mule, you hear her munching.
+
 VERSION 0.35.0
 Hattie sells a buckskin satchel at panning level 6. It holds 500 more grains of gold, and there is a goal for it.
 Gardening is now a skill. Each level makes your harvests a little bigger, and at 25 percent you unlock auto tend.

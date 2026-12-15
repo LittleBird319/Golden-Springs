@@ -51,6 +51,9 @@ public sealed class Settings
     /// <summary>After eating or drinking, say everything the H key says. On by default.</summary>
     public bool ConditionAfterFood { get; set; } = true;
 
+    /// <summary>Speak about eating and drinking, for people and animals. Off leaves just the sounds. On by default.</summary>
+    public bool FoodWords { get; set; } = true;
+
     /// <summary>After selling gold, gather any gold left at the creek straight away. Off by default.</summary>
     public bool AutoGatherGold { get; set; } = false;
 

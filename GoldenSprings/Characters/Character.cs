@@ -82,6 +82,8 @@ public sealed class Character
     public string MuleName { get; set; } = "";
     public int MuleFedDay { get; set; }
     public int MuleOats { get; set; }
+    public int CoffeeCups { get; set; }
+    public bool CoffeeMade { get; set; }
 
     // Courting and marriage (World/Sweetheart.cs)
     public string Sweetheart { get; set; } = "";
