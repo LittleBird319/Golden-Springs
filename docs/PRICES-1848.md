@@ -45,6 +45,8 @@ many dollars out west).
 | Needle, thread and thimble | 15 cents | Estimate for before the price rise. No reliable 1840s store price was found. A much repeated mining camp list gives $7.50 for needle and thread, with no clear source. |
 | Spool of thread, 200 yards | 6 cents | Estimate; no 1848 price or spool length was found. |
 | Paper of 5 needles | 6 cents | Estimate. How often needles break (1 piece in 12) is a game choice. |
+| Bolt of sewing cloth, 10 yards | 40 cents | Game price at 4 cents a yard, within the range of 1840s cotton and linen (calico was about 16 cents a yard in an Indiana store, plain cotton much less). A kerchief job uses 2 yards and a shirt 5. |
+| Flannel for a baby gown | 30 cents | Estimate for a small piece of cotton flannel. |
 
 ## Researched for later (store, tools, lodging)
 

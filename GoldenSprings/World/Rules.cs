@@ -298,8 +298,8 @@ public static class Rules
     /// <summary>Whether food is worth offering: not once the H key would call her not hungry.</summary>
     public static bool WantsFood(Character c) => c.Hunger >= 25;
 
-    /// <summary>Coffee is for thirst and for weariness, so it stays while either one is bothering her.</summary>
-    public static bool WantsCoffee(Character c) => c.Thirst >= 25 || !Fresh(c);
+    /// <summary>Coffee is offered only while she is thirsty. It still takes the edge off weariness when she drinks it.</summary>
+    public static bool WantsCoffee(Character c) => c.Thirst >= 25;
 
     /// <summary>Rested enough to be called fresh. A fresh body starts a whole new session of work.</summary>
     public static bool Fresh(Character c) => c.Fatigue < 20;
@@ -421,7 +421,15 @@ public static class Rules
         return string.Join(" ", parts);
     }
 
-    public static int PansPerSession(Character c) => 3 + Effective(c).Endurance / 4 + (Gear.Has(c, Gear.Boots) ? 1 : 0);
+    /// <summary>
+    /// Pans in a session. Strength and Endurance both count: every six points between them is one more pan, and Endurance alone
+    /// still gives one more for every four. Boots add one. An even start (5 and 5) still gives 4, or 5 in boots.
+    /// </summary>
+    public static int PansPerSession(Character c)
+    {
+        var e = Effective(c);
+        return 3 + Math.Max(e.Endurance / 4, (e.Strength + e.Endurance) / 6) + (Gear.Has(c, Gear.Boots) ? 1 : 0);
+    }
 
     /// <summary>Chance, in percent, that a pan holds gold on an ordinary day. Wits help her read the sand; practice helps too.</summary>
     private static int UsualChance(Character c, Spot spot) =>

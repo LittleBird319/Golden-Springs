@@ -45,8 +45,16 @@ public sealed class WalkScreen : IScreen, IReadableScreen
         {
             // Pause and open windows hold her still; going anywhere else ends the walk.
             if (_frozen(this)) return;
-            if (_goal != null) TowardGoal();
-            else Step(_autoDirection);
+            try
+            {
+                if (_goal != null) TowardGoal();
+                else Step(_autoDirection);
+            }
+            catch (Exception)
+            {
+                // Never let a hiccup leave her walking on her own with no way to stop.
+                StopAuto();
+            }
         };
     }
 
@@ -103,6 +111,7 @@ public sealed class WalkScreen : IScreen, IReadableScreen
                     if (_autoDirection == direction && _auto.Interval == pace) StopAuto();
                     else
                     {
+                        TurnFromDoor(direction);
                         _autoDirection = direction;
                         _auto.Interval = pace;
                         _auto.Start();
@@ -137,6 +146,19 @@ public sealed class WalkScreen : IScreen, IReadableScreen
                 return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// Stepping out of a door she is still facing the door, so walking forward would only bump it. Starting a walk there
+    /// turns her along the street first.
+    /// </summary>
+    private void TurnFromDoor(int direction)
+    {
+        if (direction <= 0 || _c.Facing is not ("north" or "south") || _c.StreetX == Street.West) return;
+        var (dx, dy) = Street.Delta(_c.Facing);
+        if (Street.Inside(_c.StreetX + dx, _c.StreetY + dy, _c)) return;
+        _c.Facing = _c.StreetX < Street.East ? "east" : "west";
+        Say($"You turn to face {_c.Facing}.");
     }
 
     /// <summary>Stops auto walk when the game takes her somewhere else.</summary>

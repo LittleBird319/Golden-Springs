@@ -159,6 +159,32 @@ public sealed class GameAudio : IDisposable
         }
     }
 
+    /// <summary>
+    /// A short sound that plays on its own and is never cut off by the sounds and speech that follow it, like a goose
+    /// honking as a door opens. Returns how long it lasts (zero if it can't be played).
+    /// </summary>
+    public TimeSpan PlayKeep(string name)
+    {
+        var path = Find(name);
+        if (path == null || !_settings.SoundsOn) return TimeSpan.Zero;
+        try
+        {
+            var reader = new AudioFileReader(path) { Volume = _settings.EffectsVolume / 100f };
+            var output = new WaveOutEvent();
+            output.Init(Place(reader, name).ToWaveProvider());
+            output.PlaybackStopped += (_, _) =>
+            {
+                try { output.Dispose(); reader.Dispose(); } catch (Exception) { /* already disposed */ }
+            };
+            output.Play();
+            return reader.TotalTime;
+        }
+        catch (Exception)
+        {
+            return TimeSpan.Zero;
+        }
+    }
+
     /// <summary>Starts background music at the music volume. It plays under speech and doesn't delay it.</summary>
     public void PlayMusic(string name)
     {

@@ -156,6 +156,18 @@ public static class Sweetheart
     /// <summary>True when friendship is deep enough to ask whether they will walk out together.</summary>
     public static bool ReadyToWalkOut(Character c) => c.Sweetheart.Length > 0 && !c.Courting && !c.CourtingOff && c.WeddingDay == 0 && c.SweetTalks >= CourtingTalks;
 
+    /// <summary>How many days the question of walking out stays open once the friendship is deep enough.</summary>
+    public const int WalkOutDays = 7;
+
+    /// <summary>Starts the week, if it has not started: from the first day the friendship is ready.</summary>
+    public static void OpenWalkOut(Character c)
+    {
+        if (c.WalkOutDeadline == 0) c.WalkOutDeadline = c.Day + WalkOutDays - 1;
+    }
+
+    /// <summary>Days she still has to ask, counting today.</summary>
+    public static int WalkOutDaysLeft(Character c) => Math.Max(0, c.WalkOutDeadline - c.Day + 1);
+
     public static bool ReadyToPropose(Character c) =>
         Courting(c) && c.WeddingDay == 0 && c.SweetTalks >= ProposalTalks && c.Day - c.SweetMetDay >= ProposalDays && c.Day >= c.ProposeAfterDay;
 
@@ -185,6 +197,18 @@ public static class Sweetheart
     public static string Morning(Character c, Random rng)
     {
         if (Of(c) is not { } p) return "";
+        // A friend who is ready to walk out and is never asked does not wait for ever.
+        if (ReadyToWalkOut(c) && c.WalkOutDeadline > 0 && c.Day > c.WalkOutDeadline)
+        {
+            c.Sweetheart = "";
+            c.SweetTalks = 0;
+            c.WalkOutDeadline = 0;
+            c.PassedBy = p.Id;
+            c.NextMeetDay = c.Day + 7;
+            return rng.Next(2) == 0
+                ? $"Word comes that {p.First} {p.Last} has left Golden Springs for good. You never did say what was in your heart, and now it is too late."
+                : $"You realize you have not thought of {p.First} in days. The warmth between you has cooled, and the two of you have drifted apart.";
+        }
         if (Engaged(c) && c.Day >= c.WeddingDay)
         {
             c.MarriedDay = c.Day;

@@ -29,6 +29,8 @@ public static class Gear
     public const string WashTub = "wash-tub";
     public const string Soap = "soap";
     public const string SewingKit = "sewing-kit";
+    public const string Cloth = "sewing-cloth";
+    public const string Flannel = "flannel";
     public const string Thread = "thread";
     public const string Needles = "needles";
     public const string Hoe = "garden-hoe";
@@ -65,6 +67,8 @@ public static class Gear
         new(WashTub, "Wooden wash tub", 75, "For washing diapers and bathing the baby.", 6),
         new(Soap, "Cake of soap", 6, "Good for five washes or baths.", 0.5),
         new(SewingKit, "Needle, thread and thimble", 15, "For mending and sewing, at your cabin or boarding house.", 0.2),
+        new(Cloth, "Bolt of cloth for sewing", 40, "Ten yards of plain cotton and linen for the shirts, kerchiefs and goods you sew for pay. Each piece uses some.", 2),
+        new(Flannel, "Flannel for a baby's gown", 30, "Soft cotton flannel, enough for one little gown. You sew it at your cabin or the boarding house.", 0.5),
         new(Thread, "Spool of cotton thread", 6, "Two hundred yards.", 0.1),
         new(Needles, "Paper of needles", 6, "Five needles.", 0.1),
         new(Hoe, "Garden hoe", 50, "For digging a garden beside your cabin.", 3),

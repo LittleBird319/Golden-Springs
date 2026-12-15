@@ -21,7 +21,7 @@ public static class CreekEvents
             case 2:
                 return new Effect("A cold rain sweeps down the valley. You are soaked and it takes the heart out of you, but at least you can drink your fill. You lose one pan.", Pans: -1, Thirst: -100);
             case 3:
-                return new Effect("A glint in the sand turns out to be a copper cent, lost by some earlier digger. You pocket it.", Cents: 1);
+                return new Effect("A glint in the sand turns out to be a bent bit of tin, lost by some earlier digger. You toss it back into the creek.");
             case 4:
                 return new Effect("A heron stalks the shallows and stares at you as if you owe it money. It leaves without a fish.");
             case 5:

@@ -84,6 +84,9 @@ public sealed class Settings
     /// <summary>False: the sounds of one event play one after another. True: they play layered, all at once.</summary>
     public bool LayerSounds { get; set; } = false;
 
+    /// <summary>Read the morning report every morning. When off, the game tells you to press Shift+R to hear it. On by default.</summary>
+    public bool MorningReport { get; set; } = true;
+
     /// <summary>What the T test scoop gives: a sound, speech, or both.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public ScoopFeedback ScoopFeedback { get; set; } = ScoopFeedback.SoundAndSpeech;

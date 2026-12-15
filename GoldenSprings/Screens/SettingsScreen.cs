@@ -22,6 +22,9 @@ public sealed class SettingsScreen : IScreen, ILetterList
         _audio = audio;
         _items = new()
         {
+            ("Morning report",
+                () => _settings.MorningReport ? "on, it is read to you every morning" : "off, you are told to press Shift+R to hear it",
+                () => _settings.MorningReport = !_settings.MorningReport, null),
             ("Keyboard echo when typing",
                 () => _settings.KeyboardEcho ? "on" : "off",
                 () => _settings.KeyboardEcho = !_settings.KeyboardEcho, null),

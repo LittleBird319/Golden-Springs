@@ -114,11 +114,17 @@ public sealed class CharacterCreationScreen : IScreen, IReadableScreen
 
     private bool HandleName(Keys key)
     {
-        if (key == Keys.Back && _name.Length > 0)
+        if (key == Keys.Back)
         {
+            // Always say what happened. With keyboard echo off, a silent Backspace sounded like it did nothing.
+            if (_name.Length == 0)
+            {
+                _announcer.Speak("The name is empty. Type a name, then press Enter.");
+                return true;
+            }
             char removed = _name[^1];
             _name = _name[..^1];
-            if (_settings.KeyboardEcho) _announcer.Speak($"{removed} deleted");
+            _announcer.Speak($"{(removed == ' ' ? "space" : removed.ToString())} deleted");
             return true;
         }
         if (key == Keys.Enter)
